@@ -1,4 +1,4 @@
-<!doctype html><html dir=rtl lang=fa><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -14,8 +14,12 @@
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182e43;font:15px/1.9 Tahoma,Arial,sans-serif}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102e41;color:white;padding:16px 5%;justify-content:space-between}header b{font-size:24px}header span{color:#ade4d7;font-size:13px}main{max-width:1120px;margin:26px auto;padding:0 16px}aside,article,dialog{background:white;border:1px solid #dce4ec;border-radius:20px;padding:22px}dialog{color:inherit;width:min(410px,94vw);text-align:center}dialog::backdrop{background:#0d233a94;backdrop-filter:blur(4px)}
 h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;background:white;font:inherit;color:inherit;padding:8px 14px;border:1px solid #ccd8df;border-radius:11px}button:hover{background:#ebfaf6;border-color:#028578}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:#05796b;color:white;border-color:transparent;font-weight:bold}.primary:hover{background:#045d55}nav{margin:18px 0}nav b{margin-left:auto}#drop{display:block;width:100%;border:2px dashed #7eb9b1;background:#effaf8;padding:26px;margin-top:18px;color:#08695f}#drop strong{font-size:19px;display:block}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}article{min-width:0}article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figure{margin:14px 0;background:#e6edf2;padding:18px;display:grid;place-items:center;border-radius:12px}section{background:white;box-shadow:0 3px 12px #20304021;width:100%;max-width:390px;display:grid;place-items:center}canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;cursor:zoom-in}section{grid-template: minmax(0,1fr)/minmax(0,1fr)}article button{padding:5px 10px;font-size:14px}input{accent-color:#05796b}input[type=range]{flex:1;min-width:90px;direction:ltr}article .row{margin-top:10px;gap:7px}#choose button{width:100%;margin:5px 0}#zoom{width:96vw;max-width:1250px}#zoom img{width:100%}#msg{white-space:pre-line;color:#925218}#paper{display:none}
 @media print{body{background:white;margin:0}header,main,dialog{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{display:block;object-fit:contain;print-color-adjust:exact}}
+</style><style>
+footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text-align:right;width:min(580px,94vw)}
+:focus-visible{outline:3px solid #168fcb;outline-offset:3px}#msg{overflow-wrap:anywhere}
+@media screen and (max-width:620px){main{margin:10px auto;padding:0 10px}aside,article,dialog{padding:14px}header{padding:9px 14px}header b{font-size:20px}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}nav b{grid-column:1/-1;grid-row:1}nav button{padding:7px 4px}#library{grid-column:1/-1}#grid{grid-template-columns:minmax(0,1fr)}#cam,#drop{margin-top:10px}#drop{padding:14px 6px}aside .row label{min-width:42%}select{max-width:100%}#edit button{min-height:44px}}
 </style><style id=rule></style>
-<header><b>▣ چاپیار ۹</b><span>پردازش آفلاین روی دستگاه شما</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار ۱۱</b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>تنظیمات چاپ</h3><div class=row>
 <label>کاغذ <select id=size><option>A5</option><option>A4</option><option>A3</option><option>Letter</option></select></label>
 <label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
@@ -24,26 +28,28 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 </div><button class=primary id=cam>◉　اسکن با دوربین</button><input id=capture type=file accept="image/*" capture=environment hidden>
 <button id=drop><strong>＋ افزودن عکس یا PDF</strong>فایل‌ها را اینجا بکشید یا از دستگاه انتخاب کنید</button><input hidden type=file multiple accept="image/*,.pdf" id=files><div class=row><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div>
 <small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. پیش از بستن، صفحات را از «بایگانی و پشتیبان» ذخیره کنید.</small><div id=msg role=status></div></aside>
-<nav><button id=library>بایگانی و پشتیبان</button><b id=count></b><button id=sort>ترتیب نام فایل</button><button id=save>دانلود PDF</button><button class=primary id=send>چاپ مستقیم</button></nav>
+<nav><button id=library>بایگانی و پشتیبان</button><b id=count></b><button id=clear>سند جدید</button><button id=sort>ترتیب نام فایل</button><button id=save>دانلود PDF</button><button class=primary id=send>چاپ مستقیم</button></nav>
 <p>برای اعداد محو، پردازش «متن کم‌رنگ» را انتخاب کنید. حالت «اصلی» رنگ و نور را تغییر نمی‌دهد. در پنجرهٔ چاپ، اندازهٔ کاغذ را بررسی کنید و مقیاس را روی ۱۰۰٪ بگذارید.</p>
-<div id=grid></div></main><div id=paper></div>
+<div id=grid></div><footer><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>نسخهٔ ۱٫۰٫۰ • ذخیرهٔ صفحات دستی است</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
+<dialog id=privacy><h3>حریم خصوصی و نگهداری اسناد</h3><p>اسکن، اصلاح تصویر و خواندن متن روی دستگاه انجام می‌شوند. برنامه فایل‌ها را برای پردازش به سرور نمی‌فرستد. در نسخهٔ وب میزبان درخواست‌های عادی وب را دریافت می‌کند. در صورت انتخاب اشتراک یا چاپ، فایل به مقصد انتخابی شما می‌رود.</p><p>دسترسی به دوربین اختیاری است. می‌توانید از انتخاب فایل استفاده کنید. نسخهٔ بایگانی محلی رمزگذاری جداگانه ندارد. از قفل دستگاه استفاده کنید. بایگانی وب و اپ جدا هستند.</p><p>قبل از پاک کردن داده‌ها یا حذف برنامه پشتیبان بگیرید. برای حذف سند به بایگانی بروید. فایل‌های دانلودشده را جداگانه حذف کنید. متن استخراج‌شده و ارقام را با اصل سند بررسی کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog><div id=paper></div>
 <dialog id=how><h3>نصب چاپیار</h3><p>لینک امن برنامه را در مرورگر اصلی دستگاه باز کنید.</p><p>اندروید و ویندوز • در منوی Chrome یا Edge گزینهٔ Install app یا Add to Home screen را بزنید.</p><p>آیفون • در Safari از منوی اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog>
 <dialog id=edit><h3>تنظیم کادر و اصلاح زاویه</h3><div id=guide style="height:4em;overflow:auto">گوشه‌های سبز را تا لبه‌های کاغذ بکشید.</div><canvas id=board></canvas><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص خودکار</button><button id=all>عکس کامل</button><button onclick="this.parentNode.close()">انصراف</button></div></dialog><style>
 #vault{width:min(720px,97vw);text-align:right;padding:16px}#vault fieldset{border:none;margin:0;padding:0;min-width:0}#vault input:not([hidden]){padding:10px;border:1px solid #c3d1db;border-radius:9px;font:inherit;width:100%;margin:5px 0}#vault label{display:block;flex:1;min-width:130px}#docs>div{border-top:1px solid #d5dee4;padding:12px 0;overflow-wrap:anywhere}#docs small,#docs b{display:block}#docs button{margin:4px;padding:4px 9px}#notice{color:#765109}#vault .row{margin-bottom:10px}
 </style>
 <dialog id=vault><div class=row><b>بایگانی این دستگاه</b><button onclick="this.closest('dialog').close()">بستن ×</button></div>
-<p>فایل‌ها فقط در این مرورگر ذخیره می‌شوند. پاک کردن داده‌های سایت می‌تواند آن‌ها را حذف کند. نسخهٔ پشتیبان رمز ندارد، آن را در جای امن نگه دارید.</p>
+<p>فایل‌ها فقط در این مرورگر ذخیره می‌شوند. پاک کردن داده‌های سایت می‌تواند آن‌ها را حذف کند. فایل ZIP بدون رمز است. برای اسناد حساس پشتیبان رمزدار بگیرید.</p>
 <fieldset id=actions><div class=row><label>نام اسکن<input id=titleDoc maxlength=150></label><label>پوشه<input id=folderDoc placeholder="عمومی" maxlength=90></label></div>
 <div class=row><button class=primary id=storeDoc>ذخیرهٔ PDF صفحات فعلی</button><button onclick="document.getElementById('imports').click()">ورود PDF اصلی</button><input id=imports type=file hidden multiple accept=".pdf"></div>
 <p>برای انتقال از کم‌اسکن، فایل‌های PDF بدون رمز را با «ورود PDF اصلی» انتخاب کنید. این گزینه فایل را بدون پردازش مجدد نگه می‌دارد.</p>
-<div class=row><button id=backup>پشتیبان ZIP</button><button onclick="document.getElementById('restore').click()">بازیابی ZIP</button><input id=restore type=file hidden accept=".zip"></div>
+<details id=protect><summary>پشتیبان رمزدار و بازیابی آن</summary><p>رمز حداقل ۱۲ نویسه باشد. بازیابی رمز فراموش‌شده ممکن نیست. برای بازیابی فقط کادر اول را پر کنید.</p><input type=password id=pass1 autocomplete=new-password placeholder="رمز پشتیبان"><input type=password id=pass2 autocomplete=new-password placeholder="تکرار رمز برای ساخت پشتیبان"><button class=primary id=locked>ساخت پشتیبان رمزدار</button> <button onclick="document.getElementById('restore').click()">بازیابی فایل رمزدار</button></details>
+<div class=row><button id=backup>پشتیبان ZIP</button><button onclick="document.getElementById('restore').click()">بازیابی ZIP</button><input id=restore type=file hidden accept=".zip,.cyb,application/octet-stream"></div>
 <div role=status id=notice></div><input id=searchDocs type=search placeholder="جست‌وجوی نام یا پوشه"><div id=docs></div></fieldset></dialog>
 <dialog id=choose><h2>روی چه کاغذی چاپ می‌کنید؟</h2><p>بعداً هم می‌توانید اندازه را تغییر دهید.</p></dialog>
 <style>
-#live{width:min(660px,96vw);padding:14px}#stage{position:relative;width:fit-content;margin:auto;background:#102e41;border-radius:12px;overflow:hidden}#video{display:block;max-height:55dvh;max-width:100%;width:auto}#overlay{position:absolute;inset:0;pointer-events:none}#comparison{width:min(1080px,96vw)}#comparison div{display:grid;grid-template-columns:1fr 1fr;gap:12px}#comparison img{display:block;width:100%;height:auto}#live .row{justify-content:center}#hint{margin:8px;color:#09675e}#live button{padding:7px 10px}
+#live [hidden]{display:none}#live:has(#strip:not([hidden])) video{max-height:39dvh}#live{width:min(660px,96vw);padding:14px}#stage{position:relative;width:fit-content;margin:auto;background:#102e41;border-radius:12px;overflow:hidden}#video{display:block;max-height:55dvh;max-width:100%;width:auto}#overlay{position:absolute;inset:0;pointer-events:none}#comparison{width:min(1080px,96vw)}#comparison div{display:grid;grid-template-columns:1fr 1fr;gap:12px}#comparison img{display:block;width:100%;height:auto}#live .row{justify-content:center}#hint{margin:8px;color:#09675e}#live button{padding:7px 10px}
 @media(max-width:600px){#comparison div{grid-template-columns:1fr}#comparison button{position:sticky;top:0}}
 </style>
-<dialog id=live><div id=stage><video id=video playsinline muted></video><canvas id=overlay></canvas></div><p id=hint aria-live=polite></p><label><input id=automatic type=checkbox> ثبت خودکار پس از ثابت شدن کادر</label><div class=row><button class=primary id=snap>ثبت عکس</button><button id=native>دوربین گوشی</button><button onclick="this.parentNode.close()">بستن</button></div></dialog>
+<dialog id=live><div id=stage><video id=video playsinline muted></video><canvas id=overlay></canvas></div><p id=hint aria-live=polite></p><div class=row><label><input id=automatic type=checkbox> ثبت خودکار</label><label><input id=batchScan type=checkbox> چندصفحه‌ای</label><button id=torch hidden>چراغ</button></div><div class=row id=strip hidden><canvas id=mini width=52 height=58></canvas><span id=tally></span><button id=retryScan>تکرار آخرین عکس</button></div><div class=row><button class=primary id=snap>ثبت عکس</button><button id=native>دوربین گوشی</button><button onclick="this.closest('dialog').close()">پایان</button></div></dialog>
 <dialog id=comparison><button onclick="this.parentNode.close()">بستن ×</button><div><b>عکس اصلی<img alt="قبل از پردازش"></b><b>خروجی چاپ<img alt="بعد از پردازش"></b></div></dialog>
 <dialog id=reader><h3>استخراج متن فارسی و انگلیسی</h3><small>در اولین استفاده فایل‌های تشخیص متن دانلود می‌شوند. تصویر روی دستگاه می‌ماند.</small><p id=progress role=status></p><textarea id=result dir=auto style="width:100%;height:38vh;font:16px/1.8 Tahoma"></textarea><button id=copyText class=primary>کپی متن</button> <button onclick="this.parentNode.close()">بستن</button></dialog><dialog id=zoom><div class=row><button onclick="this.closest('dialog').close()">بستن ×</button><button id=actual>اندازهٔ واقعی ۱۰۰٪</button><button id=fit>تمام صفحه</button></div><div style="overflow:auto;max-height:72vh;margin-top:12px"><img alt="نمای نزدیک"></div></dialog>
 <script>/*MIT License
@@ -71,13 +77,25 @@ SOFTWARE.*/
 </script><script>
 const $=id=>document.getElementById(id),pages=[],save=$('save'),sizes={A5:[148,210],A4:[210,297],A3:[297,420],Letter:[215.9,279.4]},fa=n=>n.toLocaleString('fa-IR');
 let W,H,M,busy=false;
+const device=window.ChapYarDevice,apple=window.webkit?.messageHandlers?.chapyar;
+$('policy').onclick=()=>$('privacy').showModal();
+if(device||apple){$('install').hidden=true;$('native').textContent='انتخاب عکس';$('capture').removeAttribute('capture')}
+$('clear').onclick=()=>{if(!confirm('صفحات فعلی از میز کار پاک شوند؟ موارد ذخیره‌نشده از دست می‌روند. بایگانی تغییر نمی‌کند.'))return;
+ pages.splice(0);$('msg').textContent='';$('result').value='';$('comparison').querySelectorAll('img').forEach(im=>im.removeAttribute('src'));show()};
+function checkCapacity(extra){
+ const budget=matchMedia('(pointer:coarse)').matches||device||apple?20000000:64000000;
+ const current=pages.reduce((a,p)=>a+p.raw.width*p.raw.height,0);
+ if(current+extra>budget)throw new Error('capacity')
+}
+
 for(let [s,[a,b]] of Object.entries(sizes)){let el=document.createElement('button');el.textContent=s+'  ·  '+fa(a)+' × '+fa(b)+' میلی‌متر';if(s=='A5')el.className='primary';el.onclick=()=>{$('size').value=s;$('choose').close();show()};$('choose').append(el)}
 $('choose').showModal();
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function add(im,name,num=1,seen=null){
 let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,r=Math.min(1,2300/Math.max(w,h)),src=canvas(Math.round(w*r),Math.round(h*r)),g=src.getContext('2d');
-g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(im,0,0,src.width,src.height);
-let q=$("edges").checked&&!/\.pdf$/i.test(name)?(seen||detect(src)):null;let p={raw:src,q,proposal:src.proposal,src:!src.proposal&&!q&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(src):warp(src,q),name,num,c:canvas(1,1),turn:0,light:0};pages.push(p);paint(p)}
+checkCapacity(src.width*src.height);g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(im,0,0,src.width,src.height);
+let q=$("edges").checked&&!/\.pdf$/i.test(name)?(seen||detect(src)):null;if(q)q=refineEdges(src,q);
+let p={raw:src,q,proposal:src.proposal,src:!src.proposal&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(warp(src,q)):src,name,num,c:canvas(1,1),turn:0,light:0};paint(p);pages.push(p)}
 // Estimate paper illumination without erasing colored stamps and filled cells.
 function balance(img,w,h,light,mode,contrast){
  const d=img.data,s=Math.max(12,Math.ceil(Math.max(w,h)/64)),n=Math.ceil(w/s),m=Math.ceil(h/s);
@@ -93,7 +111,14 @@ function balance(img,w,h,light,mode,contrast){
  const d0=d.slice();
  const maxPaper=bg.slice().sort()[Math.floor(bg.length*.85)];
  const correct=$('shadow').checked&&maxPaper>=45;
- const strength=[.62,.75,0,.83,1.08,.94,1.65][mode];
+ // Estimate faint ink from local paper-relative contrast, excluding blank pixels.
+ let faint=0,solid=0;
+ if(mode===0&&correct)for(let y=2;y<h;y+=4)for(let x=2;x<w;x+=4){
+  const i=4*(y*w+x),v=(d[i]+2*d[i+1]+d[i+2])/4,b=smooth[(y/s|0)*n+(x/s|0)];
+  if(v<b*.61)solid++;else if(v<b*.91)faint++
+ }
+ const adaptive=.62+.89*faint/(faint+solid*3+1);
+ const strength=[adaptive,.75,0,.83,1.08,.94,1.65][mode];
  const bias=contrast/55;
  const gamma=Math.pow(2,-light/65);
  const lookup=new Float32Array(4097);
@@ -155,23 +180,26 @@ function framePreview(p,card){
 }
 
 function paint(p){clearTimeout(p.wait);p.wait=null;
-let {src,c,turn,light}=p,w=src.width,h=src.height;c.width=turn%2?h:w;c.height=turn%2?w:h;
-let g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(turn*Math.PI/2);g.drawImage(src,-w/2,-h/2);
-const mode=$('mode').selectedIndex;
+let {src,c,turn,light}=p,w=src.width,h=src.height;const angle=(p.fine||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.abs(Math.sin(angle));
+const W=Math.ceil(w*cs+h*sn),H=Math.ceil(h*cs+w*sn);
+c.width=turn%2?H:W;c.height=turn%2?W:H;
+let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
+g.translate(c.width/2,c.height/2);g.rotate(turn*Math.PI/2+angle);g.drawImage(src,-w/2,-h/2);
+const mode=p.filter??$('mode').selectedIndex;
 if(mode===2)return;
 const img=g.getImageData(0,0,c.width,c.height);
 balance(img,c.width,c.height,light,mode,p.contrast||0);
 g.putImageData(img,0,0)}
 const compare=(a,b)=>a.name.localeCompare(b.name,'fa',{numeric:true})||a.num-b.num;
 async function load(files){
-if(busy)return;busy=true;show();let errors=[];
+if(busy||live.open)return;busy=true;show();let errors=[];
 for(let f of Array.from(files).sort(compare)){
 $('msg').textContent='در حال آماده‌سازی '+f.name;await new Promise(r=>setTimeout(r,10));
-try{if(/\.pdf$/i.test(f.name)){
+const start=pages.length;try{if(/\.pdf$/i.test(f.name)){
 let doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,useSystemFonts:true}).promise;
 try{for(let i=1;i<=doc.numPages;i++){let page=await doc.getPage(i),v=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(4,2300/Math.max(v.width,v.height))}),c=canvas(Math.ceil(vp.width),Math.ceil(vp.height));await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;add(c,f.name,i);page.cleanup();c.width=1}}finally{await doc.destroy()}
 }else{let im=new Image;im.src=URL.createObjectURL(f);try{await im.decode();add(im,f.name)}finally{URL.revokeObjectURL(im.src)}}}
-catch(e){console.error(e);errors.push('خواندن فایل کامل نشد • '+f.name)}}
+catch(e){pages.splice(start);errors.push((e.message==='capacity'?'حجم صفحات زیاد است. خروجی بگیرید و با سند جدید بخش کوچک‌تری باز کنید.':e.name==='PasswordException'?'نسخهٔ بدون رمز PDF را انتخاب کنید.':'فایل خوانده نشد.')+' هیچ صفحه‌ای از این فایل وارد نشد • '+f.name)}}
 busy=false;$('msg').textContent=errors.join('\n');show()}
 $('drop').onclick=()=>$('files').click();$('files').onchange=e=>{load(e.target.files);e.target.value=''};
 window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files)};
@@ -180,8 +208,8 @@ function show(){
 if(dir===2||(!dir&&pages.filter(p=>p.c.width>p.c.height).length>pages.length/2))[W,H]=[H,W];
 $('rule').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}@media print{#paper div{width:'+W+'mm;height:'+(H-.3)+'mm;padding:'+M+'mm}}';
 $('count').textContent=fa(pages.length)+' صفحه • '+$('size').value+' '+(W>H?'افقی':'عمودی');
-for(let id of ['save','send','sort','drop','cam'])$(id).disabled=busy||(!pages.length&&id!='drop'&&id!='cam');
-$('grid').replaceChildren();
+for(let id of ['save','send','sort','drop','cam','clear'])$(id).disabled=busy||(!pages.length&&id!='drop'&&id!='cam');
+$('grid').inert=busy;$('library').disabled=busy;$('grid').replaceChildren();
 pages.forEach((p,i)=>{
 let card=document.createElement('article');card.innerHTML='<b></b><figure><section></section></figure><label class=row>روشنایی <input type=range min=-50 max=50><output></output></label><div class=row></div>';
 card.querySelector('b').textContent=fa(i+1)+' · '+p.name+(/\.pdf$/i.test(p.name)?' • '+fa(p.num):'');
@@ -191,7 +219,25 @@ p.c.onclick=()=>{flushTone();let img=$('zoom').querySelector('img');img.src=p.c.
 const panel=card.querySelector('label');
 panel.outerHTML='<div class="tones"><label>روشنایی<input type=range min=-50 max=50><output></output></label><label>تیرگی نوشته<input type=range min=-45 max=50><output></output></label><div class="quick"><button>روشن‌تر</button><button>متن پررنگ‌تر</button><button>تنظیم اولیهٔ نور</button></div></div>';
 const controls=card.querySelector('.tones');
-controls.hidden=$('mode').selectedIndex===2;
+const local=document.createElement('details');
+local.innerHTML='<summary>فیلتر و زاویهٔ این صفحه</summary><label>پردازش اختصاصی <select><option>طبق تنظیم سند</option></select></label><label>اصلاح زاویه <input type=range min=-12 max=12 step=0.1 dir=ltr><output dir=ltr></output></label><button>زاویهٔ صفر</button>';
+controls.before(local);
+const picker=local.querySelector('select'),fine=local.querySelector('input'),degrees=local.querySelector('output');
+for(const opt of $('mode').options)picker.add(opt.cloneNode(true));
+picker.selectedIndex=(p.filter??-1)+1;
+picker.onchange=()=>{
+ p.filter=picker.selectedIndex?picker.selectedIndex-1:null;
+ controls.hidden=(p.filter??$('mode').selectedIndex)===2;
+ paint(p)
+};
+fine.value=p.fine||0;degrees.textContent=fine.value+'°';
+fine.oninput=()=>{
+ p.fine=+fine.value;degrees.textContent=fine.value+'°';
+ clearTimeout(p.wait);p.wait=setTimeout(()=>paint(p),100)
+};
+fine.onchange=()=>paint(p);
+local.querySelector('button').onclick=()=>{fine.value=0;fine.oninput();paint(p)};
+controls.hidden=(p.filter??$('mode').selectedIndex)===2;
 const fields=['light','contrast'];
 function syncTone(){
  controls.querySelectorAll('input').forEach((input,i)=>{
@@ -213,20 +259,20 @@ controls.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
 });
 syncTone();
 function btn(label,fn,disabled=false){let b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fn();show()};card.lastChild.append(b)}
-btn(p.q?'ویرایش کادر':'برش و زاویه',()=>crop(p));btn('قبل و بعد',()=>comparePage(p));btn('استخراج متن',()=>readText(p));btn('صاف کردن متن',()=>{p.src=alignText(warp(p.raw,p.q));paint(p)});btn('قبلی',()=>pages.splice(i-1,0,...pages.splice(i,1)),!i);btn('بعدی',()=>pages.splice(i+1,0,...pages.splice(i,1)),i===pages.length-1);btn('چرخش ↻',()=>{p.turn=(p.turn+1)%4;paint(p)});btn('بازنشانی',()=>{p.src=p.raw;p.q=null;p.proposal=null;p.contrast=p.light=p.turn=0;paint(p)});btn('حذف',()=>pages.splice(i,1));$('grid').append(card)
+btn(p.q?'ویرایش کادر':'برش و زاویه',()=>crop(p));btn('قبل و بعد',()=>comparePage(p));btn('استخراج متن',()=>readText(p));btn('صاف کردن متن',()=>{p.fine=0;p.src=alignText(warp(p.raw,p.q));paint(p)});btn('قبلی',()=>pages.splice(i-1,0,...pages.splice(i,1)),!i);btn('بعدی',()=>pages.splice(i+1,0,...pages.splice(i,1)),i===pages.length-1);btn('چرخش ↻',()=>{p.turn=(p.turn+1)%4;paint(p)});btn('بازنشانی',()=>{p.src=p.raw;p.q=null;p.proposal=null;p.filter=null;p.fine=p.contrast=p.light=p.turn=0;paint(p)});btn('حذف',()=>{if(confirm('صفحهٔ '+fa(i+1)+' حذف شود؟'))pages.splice(i,1)});$('grid').append(card)
 })}
 $('sort').onclick=()=>{pages.sort(compare);show()};
-for(let id of ['size','dirn','margin','mode'])$(id).onchange=()=>{if(id==='mode'){$('shadow').disabled=$('mode').selectedIndex===2;$('shadow').parentNode.style.display=$('shadow').disabled?'none':'';pages.forEach(paint)};show()};
+for(let id of ['size','dirn','margin','mode'])$(id).onchange=()=>{if(id==='mode'){pages.forEach(paint)};show()};
 function flushTone(){for(const p of pages)if(p.wait){clearTimeout(p.wait);p.wait=null;paint(p)}}
 window.onbeforeprint=()=>{flushTone();$('paper').replaceChildren();for(let {c} of pages){let div=document.createElement('div'),copy=canvas(c.width,c.height);copy.getContext('2d').drawImage(c,0,0);div.append(copy);$('paper').append(div)}};
-window.onafterprint=()=>$('paper').replaceChildren();$('send').onclick=()=>window.print();show();
-function makePDF(){flushTone();let X=W*72/25.4,Y=H*72/25.4;
+window.onafterprint=()=>$('paper').replaceChildren();$('send').onclick=()=>{if(device||apple)downloadFile(makePDF(),'ChapYar.pdf',true);else window.print()};show();
+function makePDF(batch=pages){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
 let parts=[],pos=0,offset=[0];
 function add(v){parts.push(v);pos+=v.length}
 function obj(n,v){offset[n]=pos;add(n+' 0 obj\n'+v+'\nendobj\n')}
 add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
-obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
-pages.forEach((im,i)=>{
+obj(2,'<< /Type /Pages /Count '+batch.length+' /Kids ['+batch.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+batch.forEach((im,i)=>{
 let n=3+i*3,c=im.c,w=c.width,h=c.height;
 let jpg=Uint8Array.from(atob(c.toDataURL('image/jpeg',.99).split(',')[1]),x=>x.charCodeAt(0));
 let k=Math.min((W-2*M)/w,(H-2*M)/h)*72/25.4,a=w*k,b=h*k;
@@ -238,7 +284,47 @@ let start=pos;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');
 offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
-function downloadFile(blob,name){
+$('diagnose').onclick=async()=>{
+ const log=$('diagnosis'),lines=['چاپیار ۱۱ • آزمون محلی'];
+ $('diagnose').disabled=true;
+ async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
+ await check('ذخیره و خواندن محلی',async()=>{
+  const db=await database(),id='check-'+Date.now();
+  await new Promise((ok,no)=>{
+   const tx=db.transaction('docs','readwrite'),s=tx.objectStore('docs');
+   s.add({id,probe:true});const q=s.get(id);q.onsuccess=()=>{if(!q.result?.probe)tx.abort();else s.delete(id)};
+   tx.oncomplete=ok;tx.onabort=no
+  })
+ });
+ await check('رمزگذاری و بازیابی',async()=>{
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await backupKey('local-test-only',salt);
+  const a=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,salt);
+  const b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,a));if(!b.every((v,i)=>salt[i]===v))throw Error()
+ });
+ await check('ساخت و خواندن PDF آزمایشی',async()=>{
+  const c=canvas(320,400),g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,320,400);g.fillStyle='black';g.fillText('1234',30,60);
+  const blob=makePDF([{c}]);const r=await inspectPDF(blob,'sample','');if(r.pages!==1)throw Error()
+ });
+ lines.push(navigator.mediaDevices?.getUserMedia?'رابط دوربین در دسترس است. ثبت واقعی را جداگانه امتحان کنید.':'رابط دوربین در دسترس نیست.');
+ log.textContent=lines.join('\n');$('diagnose').disabled=false
+}
+async function downloadFile(blob,name,print=false){
+ if(device||apple){
+  try{
+   if(device&&!device.start(name,blob.type))throw Error();
+   if(apple)apple.postMessage({action:'start',name});
+   for(let i=0;i<blob.size;i+=98304){
+    const a=new Uint8Array(await blob.slice(i,i+98304).arrayBuffer());let text='';
+    for(let k=0;k<a.length;k+=8192)text+=String.fromCharCode(...a.subarray(k,k+8192));
+    if(device&&!device.append(btoa(text)))throw Error();
+    if(apple)apple.postMessage({action:'data',value:btoa(text)})
+   }
+   if(device)device.finish(print,W>H,$('size').value);
+   if(apple)apple.postMessage({action:print?'print':'save'})
+  }catch{alert('صدور فایل انجام نشد. عملیات قبلی و فضای خالی دستگاه را بررسی کنید.')}
+  return
+ }
+
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
 }
 save.onclick=()=>downloadFile(makePDF(),'Print-'+$('size').value+'.pdf');
@@ -273,7 +359,7 @@ async function inspectPDF(blob,title,folder){
 }
 function listDocs(){
  const term=$('searchDocs').value.toLowerCase().trim();
- $('docs').replaceChildren();$('backup').disabled=!records.length;
+ $('docs').replaceChildren();$('locked').disabled=$('backup').disabled=!records.length;
  for(const r of records.filter(r=>(r.folder+' '+r.title).toLowerCase().includes(term))){
   const item=document.createElement('div'),label=document.createElement('b'),info=document.createElement('small');
   label.textContent=r.title;info.textContent=r.folder+' · '+fa(r.pages)+' صفحه · '+new Date(r.date).toLocaleDateString('fa-IR');
@@ -300,7 +386,7 @@ async function runArchive(fn){
  $('actions').disabled=true;$('notice').textContent='در حال بررسی…';
  try{
   const result=await fn();$('searchDocs').value='';await refreshDocs();$('notice').textContent=result||''
- }catch(e){$('notice').textContent=e.name==='QuotaExceededError'?'فضای کافی نیست. فایل اصلی را نگه دارید.':'عملیات کامل نشد. فایل، رمز PDF و دسترسی مرورگر به حافظه را بررسی کنید.'}
+ }catch(e){$('notice').textContent=e.message==='limit'?'سقف پشتیبان یکجا ۱۲۸ مگابایت است. سندها را جداگانه دانلود کنید.':e.message==='locked'?'رمز درست نیست یا فایل آسیب دیده است. بایگانی تغییر نکرد.':e.name==='QuotaExceededError'?'فضای کافی نیست. فایل اصلی را نگه دارید.':'عملیات کامل نشد. فایل، رمز PDF و دسترسی مرورگر به حافظه را بررسی کنید.'}
  finally{$('actions').disabled=false}
 }
 $('library').onclick=()=>{
@@ -311,7 +397,7 @@ $('library').onclick=()=>{
 $('searchDocs').oninput=listDocs;
 const folder=()=>$('folderDoc').value.trim()||'عمومی';
 async function insertDocs(entries){
- const ids=new Set(records.map(r=>r.id)),fresh=[];
+ await refreshDocs();const ids=new Set(records.map(r=>r.id)),fresh=[];
  for(const r of entries)if(!ids.has(r.id)){fresh.push(r);ids.add(r.id)}
  if(fresh.length)await archiveTx(s=>{for(const r of fresh)s.add(r)});
  return fa(fresh.length)+' سند ذخیره شد. '+fa(entries.length-fresh.length)+' فایل تکراری بود.'
@@ -325,7 +411,19 @@ $('imports').onchange=e=>{
   return insertDocs(entries)
  })
 };
-$('backup').onclick=()=>runArchive(async()=>{
+async function backupKey(password,salt){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+function clearSecrets(){$('pass1').value=$('pass2').value=''}
+$('vault').onclose=clearSecrets;
+$('locked').onclick=()=>{if($('pass1').value.length<12||$('pass1').value!==$('pass2').value){$('notice').textContent='رمزها باید یکسان و حداقل ۱۲ نویسه باشند.';return}backup(true)};
+$('backup').onclick=()=>{if($('pass1').value||$('pass2').value){$('notice').textContent='برای حفاظت با رمز از ساخت پشتیبان رمزدار استفاده کنید.';return}backup(false)};
+function backup(lock){return runArchive(async()=>{
+ const password=$('pass1').value;clearSecrets();
+ if(lock&&password.length<12)throw Error();await refreshDocs();
+ if(!records.length||records.reduce((a,r)=>a+r.blob.size,0)>128*1024*1024)throw Error('limit');
+
  const items={},list=[];
  for(const r of records){
   const bytes=new Uint8Array(await r.blob.arrayBuffer());
@@ -335,20 +433,36 @@ $('backup').onclick=()=>runArchive(async()=>{
  }
  items['chapyar.json']=fflate.strToU8(JSON.stringify({version:1,list}));
  const zip=fflate.zipSync(items,{level:0});
- downloadFile(new Blob([zip],{type:'application/zip'}),'ChapYar-'+new Date().toISOString().slice(0,10)+'.zip');
- return 'درخواست دانلود برای '+fa(list.length)+' سند ارسال شد. فایل ZIP را بیرون از دستگاه نگه دارید.'
-});
+ if(lock){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},await backupKey(password,salt),zip);
+ await downloadFile(new Blob(['CYB1',salt,iv,body],{type:'application/octet-stream'}),'ChapYar-'+new Date().toISOString().slice(0,10)+'.cyb')
+}else await downloadFile(new Blob([zip],{type:'application/zip'}),'ChapYar-'+new Date().toISOString().slice(0,10)+'.zip');
+ return 'درخواست دانلود برای '+fa(list.length)+' سند ارسال شد. نسخه را بیرون از دستگاه نگه دارید.'
+})}
 $('restore').onchange=e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  runArchive(async()=>{
   const allowed=/^(chapyar\.json|[a-f0-9]{64}\.pdf)$/;
-  const items=fflate.unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>allowed.test(f.name)&&f.compression===0&&f.originalSize===f.size&&f.size<=file.size});
+  if(file.size>132*1024*1024)throw Error('limit');
+  let raw=new Uint8Array(await file.arrayBuffer());
+  if(new TextDecoder().decode(raw.slice(0,4))==='CYB1'){
+   const password=$('pass1').value;clearSecrets();
+   try{raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(20,32)},await backupKey(password,raw.slice(4,20)),raw.slice(32)))}
+   catch{throw Error('locked')}
+  }
+  let remaining=raw.length;
+  const items=fflate.unzipSync(raw,{filter:f=>{
+   remaining-=f.size;
+   if(remaining<0||!allowed.test(f.name)||f.compression!==0||f.originalSize!==f.size)throw Error();
+   return true
+  }});
   const data=JSON.parse(fflate.strFromU8(items['chapyar.json']));
   if(data.version!==1||!Array.isArray(data.list)||!data.list.length||data.list.length+1!==Object.keys(items).length)throw Error();
   const entries=[],ids=new Set();
   for(const r of data.list){
    const b=items[r.id+'.pdf'];
-   if(!b||ids.has(r.id)||typeof r.title!=='string'||typeof r.folder!=='string'||!Number.isFinite(r.date))throw Error();
+   if(!b||typeof r.id!=='string'||ids.has(r.id)||typeof r.title!=='string'||typeof r.folder!=='string'||!Number.isFinite(r.date))throw Error();
    ids.add(r.id);
    const item=await inspectPDF(new Blob([b],{type:'application/pdf'}),r.title,r.folder);
    if(item.id!==r.id||item.pages!==r.pages)throw Error();
@@ -529,6 +643,47 @@ function detect(src){
  }
  return q
 }
+// Refine coarse boundaries on the source. Only accept coherent offsets across a side.
+function refineEdges(src,q){
+ const w=src.width,h=src.height,R=Math.min(14,Math.round(Math.max(w,h)*.006));
+ if(R<3)return q;
+ const d=src.getContext('2d').getImageData(0,0,w,h).data;
+ const P=q.map(([x,y])=>[x*(w-1),y*(h-1)]);
+ const lines=P.map(([x,y],i)=>{
+  const [X,Y]=P[(i+1)%4],dx=X-x,dy=Y-y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  const votes=[];
+  for(let j=3;j<=37;j++){
+   const t=j/40;
+   function sample(r){
+    const u=Math.round(x+t*dx+r*nx),v=Math.round(y+t*dy+r*ny);
+    if(u<0||v<0||u>=w||v>=h)return NaN;
+    const k=4*(v*w+u);return (d[k]+2*d[k+1]+d[k+2])/4
+   }
+   let best=16,pos=0;
+   for(let r=-R;r<=R;r++){
+    const score=Math.abs(sample(r+2)-sample(r-2))/(1+.07*Math.abs(r));
+    if(score>best){best=score;pos=r}
+   }
+   if(best>16)votes.push([t,pos])
+  }
+  let a=0,b=0,count=0;
+  for(const [t,r] of votes)for(const [u,z] of votes){
+   if(u-t<.42)continue;
+   const slope=(z-r)/(u-t),offset=r-t*slope;
+   if(Math.max(Math.abs(offset),Math.abs(offset+slope))>R)continue;
+   const n=votes.filter(([j,k])=>Math.abs(k-offset-j*slope)<=1.6).length;
+   if(n>count){count=n;a=offset;b=slope}
+  }
+  if(count<23)a=b=0;
+  else a-=1;
+  return [x+a*nx,y+a*ny,dx+b*nx,dy+b*ny]
+ });
+ const result=lines.map(([x,y,u,v],i)=>{
+  const [a,b,c,e]=lines[(i+3)%4],t=((a-x)*e-(b-y)*c)/(u*e-v*c);
+  return [Math.max(0,Math.min(1,(x+t*u)/(w-1))),Math.max(0,Math.min(1,(y+t*v)/(h-1)))]
+ });
+ return valid(result)&&result.every(([x,y],i)=>Math.hypot(x-q[i][0],y-q[i][1])<.025)?result:q
+}
 function ordinary(src){
 
  const sheet=findSheet(src);
@@ -640,7 +795,7 @@ board.onpointermove=e=>{if(drag>=0){quad[drag]=pos(e);draw();magnify()}};
 board.onlostpointercapture=()=>{drag=-1;if(current&&!$('apply').disabled)draw()};
 $('auto').onclick=()=>{let found=detect(current.raw)||current.raw.proposal;if(!found)return alert('مرز کاغذ مشخص نیست. چهار گوشه را با دست تنظیم کنید.');quad=found;tapMode(false)};
 $('all').onclick=()=>{quad=full();tapMode(false)};
-$('apply').onclick=()=>{if(!valid(quad))return alert('گوشه‌ها را به ترتیب دور سند قرار دهید.');current.proposal=null;current.q=JSON.stringify(quad)==JSON.stringify(full())?null:quad;current.src=warp(current.raw,current.q);paint(current);edit.close();show()};
+$('apply').onclick=()=>{if(!valid(quad))return alert('گوشه‌ها را به ترتیب دور سند قرار دهید.');current.proposal=null;current.q=JSON.stringify(quad)==JSON.stringify(full())?null:quad;current.fine=0;current.src=warp(current.raw,current.q);paint(current);edit.close();show()};
 edit.onclose=()=>{current=null;drag=-1};
 // Profile classifier trained on synthetic steps, texture, strokes and gradients.
 function verified(q,rgb,w,h){
@@ -679,7 +834,7 @@ function alignText(src){
  let data=ctx.getImageData(0,0,w,h).data,points=[];
  for(let y=5;y<h-5;y++)for(let x=5;x<w-5;x++){
   let a=(y*w+x)*4+1;
-  if(data[a]+55<data[a-8*w]&&data[a]<155)points.push([x,y])
+  if(data[a]+Math.max(16,data[a-8*w]*.14)<data[a-8*w]&&data[a]<213)points.push([x,y])
  }
  if(points.length<240||points.length>30000)return src;
  const scores=[];
@@ -717,7 +872,29 @@ function comparePage(p){
 }
 const live=$('live'),video=$('video'),overlay=$('overlay');
 let timer,stream,session=0,last=null,stable=0;
-let anchor=null,lastTime=-1;
+let anchor=null,lastTime=-1,scanStart=0,waitingPage=false;
+function resetScan(){
+ waitingPage=false;stable=0;last=anchor=null;$('snap').textContent='ثبت عکس'
+}
+function scanStrip(){
+ const n=pages.length-scanStart;
+ $('strip').hidden=n<=0;
+ if(n<=0)return;
+ const c=pages.at(-1).c,g=$('mini').getContext('2d'),r=Math.min(52/c.width,58/c.height);
+ g.clearRect(0,0,52,58);g.drawImage(c,(52-c.width*r)/2,0,c.width*r,c.height*r);
+ $('tally').textContent=fa(n)+' عکس ثبت شد'
+}
+$('retryScan').onclick=()=>{
+ if(pages.length<=scanStart||!confirm('آخرین عکس این نوبت حذف شود؟'))return;
+ pages.pop();resetScan();scanStrip();show()
+};
+$('torch').onclick=async()=>{
+ const track=stream?.getVideoTracks()[0];if(!track)return;
+ const on=!track.getSettings().torch;
+ try{await track.applyConstraints({advanced:[{torch:on}]});$('torch').textContent=on?'خاموش کردن چراغ':'روشن کردن چراغ'}
+ catch{$('torch').hidden=true}
+};
+
 function shutdown(){
  anchor=null;lastTime=-1;
  session++;clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;last=null;stable=0
@@ -745,6 +922,7 @@ function captureAdvice(ctx,q,w,h){
 }
 function scanFrame(){
  if(!live.open||!stream)return;
+ if(waitingPage){timer=setTimeout(scanFrame,180);return}
  if(video.readyState>=2&&video.videoWidth&&video.currentTime!==lastTime){
   lastTime=video.currentTime;
   let r=520/Math.max(video.videoWidth,video.videoHeight),w=overlay.width=Math.round(video.videoWidth*r),h=overlay.height=Math.round(video.videoHeight*r),ctx=overlay.getContext('2d');
@@ -770,12 +948,23 @@ function captureFrame(automatic=false){
   if(now&&now.every(([x,y],i)=>Math.hypot(x-last[i][0],y-last[i][1])<.025)&&!captureAdvice(g,now,check.width,check.height))locked=now;
   else if(automatic===true){stable=0;anchor=null;timer=setTimeout(scanFrame,180);return}
  }
- shutdown();live.close();add(c,'اسکن '+fa(pages.length+1),1,locked);show();$('grid').lastChild.scrollIntoView({block:'center'})
+ const batch=$('batchScan').checked;
+ if(!batch){shutdown();live.close()}
+ try{add(c,'اسکن '+fa(pages.length+1),1,locked)}catch(e){live.close();alert('ثبت نشد. ابتدا صفحات را ذخیره و سند جدید باز کنید.');return}show();
+ if(batch){
+  resetScan();scanStrip();waitingPage=$('automatic').checked;
+  overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height);
+  if(waitingPage){$('snap').textContent='صفحهٔ بعد';$('hint').textContent='برگه را عوض کنید و صفحهٔ بعد را بزنید'}
+  if(automatic)timer=setTimeout(scanFrame,180);
+  return
+ }
+ $('grid').lastChild.scrollIntoView({block:'center'})
 }
-$('snap').onclick=()=>captureFrame();
+$('snap').onclick=()=>waitingPage?resetScan():captureFrame();
 $('native').onclick=()=>{live.close();$('capture').click()};
 $('cam').onclick=async()=>{
  if(!navigator.mediaDevices?.getUserMedia)return $('capture').click();
+ scanStart=pages.length;resetScan();scanStrip();$('torch').hidden=true;
  const id=++session;live.showModal();overlay.width=1;$('hint').textContent='در انتظار دسترسی به دوربین…';$('snap').disabled=true;
  try{
   let media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false});
@@ -785,6 +974,7 @@ $('cam').onclick=async()=>{
   track.onended=()=>{if(session===id){shutdown();$('snap').disabled=true;$('hint').textContent='ارتباط دوربین قطع شد. پنجره را ببندید و دوباره باز کنید.'}};
   try{
    const caps=track.getCapabilities?.(),opts={};
+   if(caps?.torch){$('torch').hidden=false;$('torch').textContent='روشن کردن چراغ'}
    for(const k of ['focusMode','exposureMode','whiteBalanceMode'])if(caps?.[k]?.includes('continuous'))opts[k]='continuous';
    if(Object.keys(opts).length)await track.applyConstraints({advanced:[opts]})
   }catch{}
@@ -796,10 +986,10 @@ $('cam').onclick=async()=>{
 $('capture').onchange=$('files').onchange;
 let promptInstall;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
 $('install').onclick=async()=>{if(promptInstall){await promptInstall.prompt();promptInstall=null}else $('how').showModal()};
-if(window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(!device&&!apple&&window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 $('shadow').onchange=()=>{pages.forEach(paint);show()};
-$('edges').onchange=()=>{for(let p of pages)if(!/\.pdf$/i.test(p.name)){p.q=$('edges').checked?detect(p.raw):null;p.proposal=$('edges').checked?p.raw.proposal:null;p.src=warp(p.raw,p.q);paint(p)}show()};
+$('edges').onchange=()=>{for(let p of pages)if(!/\.pdf$/i.test(p.name)){p.q=$('edges').checked?detect(p.raw):null;p.proposal=$('edges').checked?p.raw.proposal:null;if(p.q)p.q=refineEdges(p.raw,p.q);p.src=$('edges').checked&&!p.proposal?alignText(warp(p.raw,p.q)):p.raw;paint(p)}show()};
 </script><script type=module>/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
