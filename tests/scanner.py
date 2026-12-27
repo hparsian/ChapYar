@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:%s/'%server.server_port)
-    page.click('#choose button')
+    assert not page.is_visible('#choose')
     result=page.evaluate("""()=>{
       const c=canvas(1000,800),g=c.getContext('2d');
       g.fillStyle='#282828';g.fillRect(0,0,1000,800);
