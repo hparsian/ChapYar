@@ -1,4 +1,14 @@
-const key='chapyar-4',assets=['./','./app.webmanifest','./192.png','./512.png'];
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets)));
+const key='chapyar-5', assets=['./','./app.webmanifest','./192.png','./512.png'];
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets)).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(self.clients.claim());
-self.onfetch=e=>{if(e.request.method==='GET'&&assets.some(a=>new URL(a,self.location).href===e.request.url))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))}
+self.onfetch=e=>{
+ const req=e.request,url=new URL(req.url),base=self.registration.scope;
+ if(req.method!=='GET'||!req.url.startsWith(base))return;
+ if(url.href.startsWith(base+'ocr/')){
+  e.respondWith((async()=>{let c=await caches.open(key),cached=await c.match(req);if(cached)return cached;
+   let r=await fetch(req);if(r.ok)await c.put(req,r.clone());return r})());return
+ }
+ url.search='';
+ if(url.href===base+'index.html')url.href=base;
+ if(assets.some(a=>new URL(a,base).href===url.href))e.respondWith(fetch(req).catch(()=>caches.match(url.href,{cacheName:key})))
+}
