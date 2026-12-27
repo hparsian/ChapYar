@@ -12,14 +12,19 @@
 @media(max-width:600px){main{margin:12px auto;padding:0 10px}aside,article,dialog{padding:14px}header span{display:none}nav b{width:100%}nav{gap:6px}nav button{padding:8px;font-size:14px}#grid{grid-template-columns:1fr}select{padding:6px}aside label{font-size:14px}aside .row{gap:8px}article button{min-height:44px}}
 
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182e43;font:15px/1.9 Tahoma,Arial,sans-serif}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102e41;color:white;padding:16px 5%;justify-content:space-between}header b{font-size:24px}header span{color:#ade4d7;font-size:13px}main{max-width:1120px;margin:26px auto;padding:0 16px}aside,article,dialog{background:white;border:1px solid #dce4ec;border-radius:20px;padding:22px}dialog{color:inherit;width:min(410px,94vw);text-align:center}dialog::backdrop{background:#0d233a94;backdrop-filter:blur(4px)}
-h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;background:white;font:inherit;color:inherit;padding:8px 14px;border:1px solid #ccd8df;border-radius:11px}button:hover{background:#ebfaf6;border-color:#028578}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:#05796b;color:white;border-color:transparent;font-weight:bold}.primary:hover{background:#045d55}nav{margin:18px 0}nav b{margin-left:auto}#drop{display:block;width:100%;border:2px dashed #7eb9b1;background:#effaf8;padding:26px;margin-top:18px;color:#08695f}#drop strong{font-size:19px;display:block}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}article{min-width:0}article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figure{margin:14px 0;background:#e6edf2;padding:18px;display:grid;place-items:center;border-radius:12px}section{background:white;box-shadow:0 3px 12px #20304021;width:100%;max-width:390px;display:grid;place-items:center}canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;cursor:zoom-in}section{grid-template: minmax(0,1fr)/minmax(0,1fr)}article button{padding:5px 10px;font-size:14px}input{accent-color:#05796b}input[type=range]{flex:1;min-width:90px;direction:ltr}article .row{margin-top:10px;gap:7px}#choose button{width:100%;margin:5px 0}#zoom{width:96vw;max-width:1250px}#zoom img{width:100%}#msg{white-space:pre-line;color:#925218}#paper{display:none}
+h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;background:white;font:inherit;color:inherit;padding:8px 14px;border:1px solid #ccd8df;border-radius:11px}button:hover{background:#ebfaf6;border-color:#028578}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:#05796b;color:white;border-color:transparent;font-weight:bold}.primary:hover{background:#045d55}nav{margin:18px 0}nav b{margin-left:auto}#drop{display:block;width:100%;border:2px dashed #7eb9b1;background:#effaf8;padding:26px;margin-top:18px;color:#08695f}#drop strong{font-size:19px;display:block}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}article{min-width:0}article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figure{margin:14px 0;background:#e6edf2;padding:18px;display:grid;place-items:center;border-radius:12px}section{background:white;box-shadow:0 3px 12px #20304021;width:100%;max-width:390px;display:grid;place-items:center}canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;cursor:zoom-in}section{grid-template: minmax(0,1fr)/minmax(0,1fr)}article button{padding:5px 10px;font-size:14px}input{accent-color:#05796b}input[type=range]{flex:1;min-width:90px;direction:ltr}article .row{margin-top:10px;gap:7px}#choose button{width:100%;margin:5px 0}#zoom{width:96vw;max-width:1250px}#zoom[open]{display:flex;flex-direction:column;height:94dvh;padding:10px;gap:6px}
+#zoom .row{justify-content:center;gap:5px;margin:0}
+#zoom button{padding:7px 10px;min-height:40px}
+#viewArea{overflow:auto;flex:1;min-height:0;background:#edf2f5;display:flex}
+#zoom img{margin:auto;flex:none;align-self:flex-start;max-width:none;height:auto}
+#axisHint{font-size:13px;line-height:1.6}#msg{white-space:pre-line;color:#925218}#paper{display:none}
 @media print{body{background:white;margin:0}header,main,dialog{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style>
 footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text-align:right;width:min(580px,94vw)}
 :focus-visible{outline:3px solid #168fcb;outline-offset:3px}#msg{overflow-wrap:anywhere}
 @media screen and (max-width:620px){main{margin:10px auto;padding:0 10px}aside,article,dialog{padding:14px}header{padding:9px 14px}header b{font-size:20px}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}nav b{grid-column:1/-1;grid-row:1}nav button{padding:7px 4px}#library{grid-column:1/-1}#grid{grid-template-columns:minmax(0,1fr)}#cam,#drop{margin-top:10px}#drop{padding:14px 6px}aside .row label{min-width:42%}select{max-width:100%}#edit button{min-height:44px}}
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار ۱۲</b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار ۱۳</b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>تنظیمات چاپ</h3><div class=row>
 <label>کاغذ <select id=size><option>A5</option><option>A4</option><option>A3</option><option>Letter</option></select></label>
 <label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
@@ -51,7 +56,11 @@ footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text
 </style>
 <dialog id=live><div id=stage><video id=video playsinline muted></video><canvas id=overlay></canvas></div><p id=hint aria-live=polite></p><div class=row><label><input id=automatic type=checkbox> ثبت خودکار</label><label><input id=batchScan type=checkbox> چندصفحه‌ای</label><button id=torch hidden>چراغ</button></div><div class=row id=strip hidden><canvas id=mini width=52 height=58></canvas><span id=tally></span><button id=retryScan>تکرار آخرین عکس</button></div><div class=row><button class=primary id=snap>ثبت عکس</button><button id=native>دوربین گوشی</button><button onclick="this.closest('dialog').close()">پایان</button></div></dialog>
 <dialog id=comparison><button onclick="this.parentNode.close()">بستن ×</button><div><b>عکس اصلی<img alt="قبل از پردازش"></b><b>خروجی چاپ<img alt="بعد از پردازش"></b></div></dialog>
-<dialog id=reader><h3>استخراج متن فارسی و انگلیسی</h3><small>در اولین استفاده فایل‌های تشخیص متن دانلود می‌شوند. تصویر روی دستگاه می‌ماند.</small><p id=progress role=status></p><textarea id=result dir=auto style="width:100%;height:38vh;font:16px/1.8 Tahoma"></textarea><button id=copyText class=primary>کپی متن</button> <button onclick="this.parentNode.close()">بستن</button></dialog><dialog id=zoom><div class=row><button onclick="this.closest('dialog').close()">بستن ×</button><button id=actual>اندازهٔ واقعی ۱۰۰٪</button><button id=fit>تمام صفحه</button></div><div style="overflow:auto;max-height:72vh;margin-top:12px"><img alt="نمای نزدیک"></div></dialog>
+<dialog id=reader><h3>استخراج متن فارسی و انگلیسی</h3><small>در اولین استفاده فایل‌های تشخیص متن دانلود می‌شوند. تصویر روی دستگاه می‌ماند.</small><p id=progress role=status></p><textarea id=result dir=auto style="width:100%;height:38vh;font:16px/1.8 Tahoma"></textarea><button id=copyText class=primary>کپی متن</button> <button onclick="this.parentNode.close()">بستن</button></dialog><dialog id=zoom aria-label="بررسی و چرخش صفحه">
+<div class=row><button id=leftView>↶ چپ</button><button id=rightView>↷ راست</button><button id=undoView>بازگردانی</button><button class=primary onclick="this.closest('dialog').close()">تأیید</button></div>
+<small id=axisHint role=status></small>
+<div id=viewArea dir=ltr><img alt="نمای نزدیک"></div>
+<div class=row><button id=smaller aria-label="کوچک‌تر">−</button><button id=fit>کل صفحه</button><button id=actual>۱۰۰٪</button><button id=larger aria-label="بزرگ‌تر">＋</button></div></dialog>
 <script>/*MIT License
 
 Copyright (c) 2023 Arjun Barrett
@@ -226,7 +235,7 @@ const resolution=document.createElement('small');
 resolution.className='resolution';card.querySelector('figure').after(resolution);
 p.resolution=resolution;printDensity(p);
 let box=card.querySelector('section');box.style.aspectRatio=W+'/'+H;box.style.padding=0;box.append(p.c);p.c.style.cssText='width:'+((W-2*M)/W*100)+'%;height:'+((H-2*M)/H*100)+'%;place-self:center';
-p.c.onclick=()=>{flushTone();let img=$('zoom').querySelector('img');img.src=p.c.toDataURL('image/png');img.style.width='100%';$('actual').onclick=()=>img.style.width='auto';$('fit').onclick=()=>img.style.width='100%';$('zoom').showModal()};
+p.c.onclick=()=>openView(p);
 const panel=card.querySelector('label');
 panel.outerHTML='<div class="tones"><label>روشنایی<input type=range min=-50 max=50><output></output></label><label>تیرگی نوشته<input type=range min=-45 max=50><output></output></label><div class="quick"><button>روشن‌تر</button><button>متن پررنگ‌تر</button><button>تنظیم اولیهٔ نور</button></div></div>';
 const controls=card.querySelector('.tones');
@@ -300,7 +309,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۲ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۳ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -972,7 +981,66 @@ function alignText(src){
  g.fillStyle='white';g.fillRect(0,0,out.width,out.height);g.translate(out.width/2,out.height/2);g.rotate(a);g.drawImage(src,-W/2,-H/2);return out
 }
 
-$('zoom').onclose=()=>{$('zoom').querySelector('img').removeAttribute('src');$('actual').onclick=$('fit').onclick=null};
+// Count short local contrast transitions. Lines of type cluster along one axis.
+// This only detects the axis. The reader chooses which end is up.
+function sideways(c){
+ const scale=Math.min(1,850/Math.max(c.width,c.height));
+ const w=Math.round(c.width*scale),h=Math.round(c.height*scale);
+ if(Math.min(w,h)<90)return false;
+ const g=canvas(w,h).getContext('2d');g.drawImage(c,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data,rows=new Uint32Array(h),cols=new Uint32Array(w);
+ let n=0;
+ for(let y=4;y<h-4;y++)for(let x=4;x<w-4;x++){
+  const i=4*(w*y+x)+1;
+  if(d[i]+30<Math.max(d[i-12],d[i+12])&&d[i]+30<Math.max(d[i-12*w],d[i+12*w])){
+   rows[y]++;cols[x]++;n++
+  }
+ }
+ function score(v){
+  let sum=0;
+  for(let i=4;i<v.length-4;i++)sum+=Math.pow(v[i]-v[i-4],2);
+  let lo=0,hi=v.length-1,left=n*.05,right=left;
+  while(lo<hi&&(left-=v[lo])>0)lo++;
+  while(hi>lo&&(right-=v[hi])>0)hi--;
+  return sum*(hi-lo+1)/(n*n)
+ }
+ return n>260&&score(cols)>Math.max(.35,score(rows)*1.75)
+}
+const viewer=$('zoom'),preview=viewer.querySelector('img');
+let viewing=null,initialTurn=0,zoomFactor=1;
+function scaleView(value){
+ zoomFactor=Math.max(1,Math.min(24,value));
+ const area=$('viewArea'),c=viewing.c;
+ const fit=Math.min(area.clientWidth/c.width,area.clientHeight/c.height);
+ preview.style.width=Math.floor(c.width*fit*zoomFactor)+'px';
+ area.scrollTop=area.scrollLeft=0
+}
+function refreshView(){
+ preview.src=viewing.c.toDataURL('image/png');
+ $('axisHint').textContent=sideways(viewing.c)?'متن احتمالاً به پهلوست. جهت چرخش را انتخاب کنید.':'چرخش در چاپ و فایل خروجی هم اعمال می‌شود.';
+ $('undoView').disabled=viewing.turn===initialTurn;
+ scaleView(1)
+}
+function openView(p){
+ flushTone();viewing=p;initialTurn=p.turn;viewer.showModal();refreshView()
+}
+function rotateView(step){
+ viewing.turn=step?(viewing.turn+step+4)%4:initialTurn;
+ paint(viewing);show();refreshView()
+}
+$('leftView').onclick=()=>rotateView(-1);
+$('rightView').onclick=()=>rotateView(1);
+$('undoView').onclick=()=>rotateView(0);
+$('fit').onclick=()=>scaleView(1);
+$('actual').onclick=()=>{
+ const c=viewing.c,a=$('viewArea');
+ scaleView(Math.max(c.width/a.clientWidth,c.height/a.clientHeight))
+};
+$('larger').onclick=()=>scaleView(zoomFactor*1.5);
+$('smaller').onclick=()=>scaleView(zoomFactor/1.5);
+window.addEventListener('resize',()=>{if(viewer.open)scaleView(zoomFactor)});
+viewer.onclose=()=>{preview.removeAttribute('src');viewing=null};
+
 let engine,loadOCR;
 async function readText(p){
  const dlg=$('reader'),out=$('result'),note=$('progress');
