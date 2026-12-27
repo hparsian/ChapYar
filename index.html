@@ -75,7 +75,7 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۶</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۷</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
@@ -89,15 +89,23 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 <dialog id=how><h3>نصب چاپیار</h3><p>لینک امن برنامه را در مرورگر اصلی دستگاه باز کنید.</p><p>اندروید و ویندوز • در منوی Chrome یا Edge گزینهٔ Install app یا Add to Home screen را بزنید.</p><p>آیفون • در Safari از منوی اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog>
 <dialog id=edit><h3>تنظیم کادر و اصلاح زاویه</h3><div id=guide style="height:4em;overflow:auto">گوشه‌های سبز را تا لبه‌های کاغذ بکشید.</div><canvas id=board></canvas><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button hidden id=undoCrop>کادر قبلی</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
 #vault{width:min(720px,97vw);text-align:right;padding:16px}#vault fieldset{border:none;margin:0;padding:0;min-width:0}#vault input:not([hidden]){padding:10px;border:1px solid #c3d1db;border-radius:9px;font:inherit;width:100%;margin:5px 0}#vault label{display:block;flex:1;min-width:130px}#docs>div{border-top:1px solid #d5dee4;padding:12px 0;overflow-wrap:anywhere}#docs small,#docs b{display:block}#docs button{margin:4px;padding:4px 9px}#notice{color:#765109}#vault .row{margin-bottom:10px}
+#vault .searchHead{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-weight:600}
+#vault #docCount{color:#075f58;background:#e8f6f2;padding:3px 10px;border-radius:16px}
+#vault #docs>div{background:#f7fafb;border:1px solid #dce6e8;border-inline-start:3px solid #24857b;border-radius:14px;padding:12px;margin-top:10px}
+#docs button:last-child{color:#992c27}#docs button{margin:6px 0 0 5px}
+#vault input:focus-visible{outline:3px solid #b77d2d}
+#vault #notice:not(:empty){padding:8px;border-radius:8px;background:#fff7e6}
+#vault #actions[disabled]{opacity:.75}
+
 </style>
-<dialog id=vault><div class=row><b>بایگانی این دستگاه</b><button onclick="this.closest('dialog').close()">بستن ×</button></div>
+<dialog id=vault aria-labelledby=vaultLabel><div class=row><b id=vaultLabel>بایگانی این دستگاه</b><button onclick="this.closest('dialog').close()">بستن ×</button></div>
 <p>فایل‌ها فقط در این مرورگر ذخیره می‌شوند. پاک کردن داده‌های سایت می‌تواند آن‌ها را حذف کند. فایل ZIP بدون رمز است. برای اسناد حساس پشتیبان رمزدار بگیرید.</p>
 <fieldset id=actions><div class=row><label>نام اسکن<input id=titleDoc maxlength=150></label><label>پوشه<input id=folderDoc placeholder="عمومی" maxlength=90></label></div>
 <div class=row><button class=primary id=storeDoc>ذخیرهٔ PDF صفحات فعلی</button><button onclick="document.getElementById('imports').click()">ورود PDF اصلی</button><input id=imports type=file hidden multiple accept=".pdf"></div>
 <p>برای انتقال از کم‌اسکن، فایل‌های PDF بدون رمز را با «ورود PDF اصلی» انتخاب کنید. این گزینه فایل را بدون پردازش مجدد نگه می‌دارد.</p>
 <details id=protect><summary>پشتیبان رمزدار و بازیابی آن</summary><p>رمز حداقل ۱۲ نویسه باشد. بازیابی رمز فراموش‌شده ممکن نیست. برای بازیابی فقط کادر اول را پر کنید.</p><input type=password id=pass1 autocomplete=new-password placeholder="رمز پشتیبان"><input type=password id=pass2 autocomplete=new-password placeholder="تکرار رمز برای ساخت پشتیبان"><button class=primary id=locked>ساخت پشتیبان رمزدار</button> <button onclick="document.getElementById('restore').click()">بازیابی فایل رمزدار</button></details>
 <div class=row><button id=backup>پشتیبان ZIP</button><button onclick="document.getElementById('restore').click()">بازیابی ZIP</button><input id=restore type=file hidden accept=".zip,.cyb,application/octet-stream"></div>
-<div role=status id=notice></div><input id=searchDocs type=search placeholder="جست‌وجوی نام یا پوشه"><div id=docs></div></fieldset></dialog>
+<div role=status id=notice></div><div class=searchHead><label for=searchDocs>جست‌وجو در بایگانی</label><small id=docCount role=status></small></div><input id=searchDocs type=search placeholder="جست‌وجوی نام یا پوشه"><div id=docs></div></fieldset></dialog>
 <dialog id=choose aria-labelledby=outputTitle><h3 id=outputTitle></h3><label>اندازهٔ کاغذ<select id=size dir=ltr></select></label><label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
 <label>حاشیه <select id=margin><option value=6>۶ میلی‌متر</option><option value=10>۱۰ میلی‌متر</option><option value=15>۱۵ میلی‌متر</option></select></label>
 
@@ -176,7 +184,7 @@ function outputDialog(type){
  flushTone();outputType=type;
  previousSettings=fieldsForPrint.map(id=>$(id).value);
  $('outputTitle').textContent=type==='print'?'روی چه کاغذی چاپ می‌کنید؟':'اندازهٔ صفحات PDF';
- $('confirmOutput').textContent=type==='print'?'ادامه به چاپ':'دانلود PDF';
+ $('confirmOutput').textContent=type==='print'?'ادامه به چاپ':type==='archive'?'ذخیره در بایگانی':'دانلود PDF';
  $('printTip').hidden=type!=='print';
  updateOutput();chooser.showModal()
 }
@@ -186,6 +194,7 @@ chooser.onclose=()=>{
 $('cancelOutput').onclick=()=>chooser.close();
 $('confirmOutput').onclick=()=>{
  previousSettings=null;chooser.close();show();
+ if(outputType==='archive')return storePages();
  if(outputType==='pdf')downloadFile(makePDF(),'Print-'+$('size').value+'.pdf');
  else if(device||apple)downloadFile(makePDF(),'ChapYar.pdf',true);
  else window.print()
@@ -411,7 +420,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۶ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۷ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -483,15 +492,21 @@ async function inspectPDF(blob,title,folder){
   return {id,title,folder,blob,pages:pdf.numPages,date:Date.now()}
  }finally{await pdf.destroy()}
 }
+// Only normalize the search key. Preserve original PDF bytes and display names.
+function archiveKey(text){
+ return text.normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک')
+  .replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15))
+  .replace(/[\u0640\u064b-\u065f\u200c\u200d\u200e\u200f]/g,'').trim()
+}
 function listDocs(){
- const term=$('searchDocs').value.toLowerCase().trim();
+ const term=archiveKey($('searchDocs').value);
  $('docs').replaceChildren();$('locked').disabled=$('backup').disabled=!records.length;
- for(const r of records.filter(r=>(r.folder+' '+r.title).toLowerCase().includes(term))){
+ for(const r of records.filter(r=>archiveKey(r.folder+' '+r.title).includes(term))){
   const item=document.createElement('div'),label=document.createElement('b'),info=document.createElement('small');
   label.textContent=r.title;info.textContent=r.folder+' · '+fa(r.pages)+' صفحه · '+new Date(r.date).toLocaleDateString('fa-IR');
   item.append(label,info);
   const filename=r.title.replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
-  function button(name,action){let b=document.createElement('button');b.textContent=name;b.onclick=action;item.append(b)}
+  function button(name,action){let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-label',name+'، '+r.title);b.onclick=action;item.append(b)}
   button('دانلود PDF',()=>downloadFile(r.blob,filename));
   button('افزودن به صفحات',()=>{if(busy)return;$('vault').close();load([new File([r.blob],filename,{type:'application/pdf'})])});
   const file=new File([r.blob],filename,{type:'application/pdf'});
@@ -502,6 +517,7 @@ function listDocs(){
   }));
   $('docs').append(item)
  }
+ $('docCount').textContent=fa($('docs').childElementCount)+' از '+fa(records.length)+' سند';
  if(!$('docs').childElementCount)$('docs').textContent=term?'نتیجه‌ای پیدا نشد.':'بایگانی خالی است.'
 }
 async function refreshDocs(){
@@ -528,7 +544,8 @@ async function insertDocs(entries){
  if(fresh.length)await archiveTx(s=>{for(const r of fresh)s.add(r)});
  return fa(fresh.length)+' سند ذخیره شد. '+fa(entries.length-fresh.length)+' فایل تکراری بود.'
 }
-$('storeDoc').onclick=()=>runArchive(async()=>insertDocs([await inspectPDF(makePDF(),$('titleDoc').value.trim()||'اسکن',folder())]));
+$('storeDoc').onclick=()=>outputDialog('archive');
+const storePages=()=>runArchive(async()=>insertDocs([await inspectPDF(makePDF(),$('titleDoc').value.trim()||'اسکن',folder())]));
 $('imports').onchange=e=>{
  const files=Array.from(e.target.files);e.target.value='';
  runArchive(async()=>{
