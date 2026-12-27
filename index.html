@@ -8,7 +8,7 @@
 h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;background:white;font:inherit;color:inherit;padding:8px 14px;border:1px solid #ccd8df;border-radius:11px}button:hover{background:#ebfaf6;border-color:#028578}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:#05796b;color:white;border-color:transparent;font-weight:bold}.primary:hover{background:#045d55}nav{margin:18px 0}nav b{margin-left:auto}#drop{display:block;width:100%;border:2px dashed #7eb9b1;background:#effaf8;padding:26px;margin-top:18px;color:#08695f}#drop strong{font-size:19px;display:block}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}article{min-width:0}article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figure{margin:14px 0;background:#e6edf2;padding:18px;display:grid;place-items:center;border-radius:12px}section{background:white;box-shadow:0 3px 12px #20304021;width:100%;max-width:390px;display:grid;place-items:center}canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;cursor:zoom-in}section{grid-template: minmax(0,1fr)/minmax(0,1fr)}article button{padding:5px 10px;font-size:14px}input{accent-color:#05796b}input[type=range]{flex:1;min-width:90px;direction:ltr}article .row{margin-top:10px;gap:7px}#choose button{width:100%;margin:5px 0}#zoom{width:96vw;max-width:1250px}#zoom img{width:100%}#msg{white-space:pre-line;color:#925218}#paper{display:none}
 @media print{body{background:white;margin:0}header,main,dialog{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style id=rule></style>
-<header><b>▣ چاپیار</b><span>پردازش آفلاین روی دستگاه شما</span><button id=install>نصب چاپیار</button></header>
+<header><b>▣ چاپیار ۴</b><span>پردازش آفلاین روی دستگاه شما</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>تنظیمات چاپ</h3><div class=row>
 <label>کاغذ <select id=size><option>A5</option><option>A4</option><option>A3</option><option>Letter</option></select></label>
 <label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
@@ -68,6 +68,7 @@ $('grid').replaceChildren();
 pages.forEach((p,i)=>{
 let card=document.createElement('article');card.innerHTML='<b></b><figure><section></section></figure><label class=row>روشنایی <input type=range min=-50 max=50><output></output></label><div class=row></div>';
 card.querySelector('b').textContent=fa(i+1)+' · '+p.name+(/\.pdf$/i.test(p.name)?' • '+fa(p.num):'');
+if(!/\.pdf$/i.test(p.name)){let info=document.createElement('small');info.textContent=p.q?'کادر اصلاح شده • برای بررسی، ویرایش کادر را بزنید':'عکس کامل • برای تعیین گوشه‌ها، برش و زاویه را بزنید';card.querySelector('b').after(info)}
 let box=card.querySelector('section');box.style.aspectRatio=W+'/'+H;box.style.padding=0;box.append(p.c);p.c.style.cssText='width:'+((W-2*M)/W*100)+'%;height:'+((H-2*M)/H*100)+'%;place-self:center';
 p.c.onclick=()=>{$('zoom').querySelector('img').src=p.c.toDataURL('image/jpeg',.95);$('zoom').showModal()};
 let range=card.querySelector('input'),out=card.querySelector('output');range.value=p.light;out.value=fa(p.light);range.oninput=()=>{p.light=+range.value;out.value=fa(p.light);cancelAnimationFrame(p.frame);p.frame=requestAnimationFrame(()=>paint(p))};
@@ -98,7 +99,55 @@ add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%
 let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));link.download='Print-'+$('size').value+'.pdf';link.click()}
 const full=()=>[[0,0],[1,0],[1,1],[0,1]],clamp=v=>Math.min(1,Math.max(0,v));
 function valid(q){return q.every(([x,y],i)=>{let [a,b]=q[(i+1)%4],[c,d]=q[(i+2)%4];return (a-x)*(d-y)-(b-y)*(c-x)>.012})}
+// Fit the four outside boundaries independently across many scan lines.
 function detect(src){
+ const scale=Math.min(1,640/Math.max(src.width,src.height)),w=Math.round(src.width*scale),h=Math.round(src.height*scale);
+ if(Math.min(w,h)<50)return null;
+ const ctx=canvas(w,h).getContext('2d');ctx.drawImage(src,0,0,w,h);
+ const rgb=ctx.getImageData(0,0,w,h).data;
+ function side(vertical,reverse){
+  const n=vertical?w:h,m=vertical?h:w,pts=[];
+  for(let j=3;j<m-3;j+=Math.max(1,Math.floor(m/140))){
+   const at=i=>4*(vertical?j*w+i:i*w+j),step=vertical?4*w:4;
+   let peak=0,best=0;
+   for(let k=4;k<n*.55;k++){
+    let i=reverse?n-1-k:k,a=at(i-2),b=at(i+2),diff=0;
+    for(let c=0;c<3;c++){
+     let delta=0;
+     for(let l=-2;l<=2;l++)delta+=rgb[a+c+l*step]-rgb[b+c+l*step];
+     diff+=Math.abs(delta)/15
+    }
+    if(diff>peak){peak=diff;best=i}
+    if(peak>=11&&diff<peak*.65)break;
+    if(peak<11&&diff<peak*.65)peak=0;
+   }
+   if(peak>=11)pts.push([j,best])
+  }
+  let max=0,line=null;
+  for(let i=0;i<pts.length;i+=3)for(let k=i+1;k<pts.length;k+=3){
+   let [x,y]=pts[i],[X,Y]=pts[k];if(X-x<m*.18)continue;
+   let slope=(Y-y)/(X-x),b=y-slope*x;if(Math.abs(slope)>1)continue;
+   let good=pts.filter(([x,y])=>Math.abs(y-slope*x-b)<3);
+   if(good.length<=max||good.length<24)continue;
+   let sx=0,sy=0,xx=0,xy=0;
+   for(let [x,y] of good){sx+=x;sy+=y;xx+=x*x;xy+=x*y}
+   max=good.length;let a=(max*xy-sx*sy)/(max*xx-sx*sx);
+   line=[a,(sy-a*sx)/max+(reverse?2:-2)]
+  }
+  return line
+ }
+ const L=side(true,false),R=side(true,true),T=side(false,false),B=side(false,true);
+ if([L,R,T,B].every(Boolean)){
+  function cross([a,b],[c,d]){let x=(a*d+b)/(1-a*c);return [x/(w-1),(c*x+d)/(h-1)]}
+  let q=[cross(L,T),cross(R,T),cross(R,B),cross(L,B)];
+  if(valid(q)&&q.flat().every(v=>v>-.04&&v<1.04)&&q.every(([x,y],i)=>{
+    let [u,v]=q[(i+1)%4],[l,r]=q[(i+2)%4];
+    return (u-x)*(r-y)-(v-y)*(l-x)>.14
+  }))return q.map(c=>c.map(clamp))
+ }
+ return regionDetect(src)
+}
+function regionDetect(src){
 let r=420/Math.max(src.width,src.height),w=Math.round(src.width*r),h=Math.round(src.height*r),g=canvas(w,h).getContext('2d');g.drawImage(src,0,0,w,h);
 let d=g.getImageData(0,0,w,h).data,L=[],edge=[],mid=[];
 for(let i=0;i<w*h;i++){let x=i%w,y=i/w|0,v=(d[4*i]+2*d[4*i+1]+d[4*i+2])/4;L.push(v);if(!x||!y||x===w-1||y===h-1)edge.push(v);if(Math.abs(x/w-.5)<.2&&Math.abs(y/h-.5)<.2)mid.push(v)}
@@ -111,7 +160,7 @@ for(let k=0;k<queue.length;k++){let j=queue[k];for(let n of [j-w,j+w,j-1,j+1])if
 if(!best||queue.length>best.length)best=queue}
 if(!best||best.length<w*h*.16)return null;
 let q=full().map(([a,b])=>{let min=Infinity,point;for(let i of best){let x=(i%w)/(w-1),y=(i/w|0)/(h-1),v=Math.abs(x-a)+Math.abs(y-b);if(v<min){min=v;point=[clamp(x+(a-.5)*.014),clamp(y+(b-.5)*.014)]}}return point});
-return valid(q)&&q.some(([x,y],i)=>Math.abs(x-full()[i][0])+Math.abs(y-full()[i][1])>.045)?q:null}
+return valid(q)&&q.every(([x,y],i)=>{let [a,b]=q[(i+1)%4],[c,d]=q[(i+2)%4];return (a-x)*(d-y)-(b-y)*(c-x)>.17})&&q.some(([x,y],i)=>Math.abs(x-full()[i][0])+Math.abs(y-full()[i][1])>.045)?q:null}
 function warp(src,q){
 if(!q)return src;
 let W=src.width,H=src.height,P=q.map(([x,y])=>[x*(W-1),y*(H-1)]),len=(i,j)=>Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]),w=Math.max(2,Math.round(Math.max(len(0,1),len(2,3)))),h=Math.max(2,Math.round(Math.max(len(0,3),len(1,2))));
@@ -128,12 +177,16 @@ for(let i=0;i<w*h;i++){let x=Math.max(0,i%w/s-.5),y=Math.max(0,(i/w|0)/s-.5),a=x
 for(let t=i*4;t<i*4+3;t++)d[t]*=gain}}
 let current,quad,drag=-1;const board=$('board'),edit=$('edit');
 function draw(){let s=current.raw,w=board.width,h=board.height,g=board.getContext('2d');g.drawImage(s,0,0,w,h);g.beginPath();quad.forEach(([x,y])=>g.lineTo(x*w,y*h));g.closePath();g.strokeStyle='#00ffd5';g.lineWidth=4;g.stroke();g.rect(0,0,w,h);g.fillStyle='#06142588';g.fill('evenodd');for(let [x,y] of quad){g.beginPath();g.arc(x*w,y*h,Math.max(w,h)*.022,0,7);g.fillStyle='#063547';g.fill();g.stroke()}}
-function crop(p){current=p;quad=structuredClone(p.q||full());board.width=900;board.height=Math.round(900*p.raw.height/p.raw.width);edit.showModal();draw()}
+function crop(p){current=p;quad=structuredClone(p.q||full());board.width=Math.round(1200*Math.min(1,p.raw.width/p.raw.height));board.height=Math.round(1200*Math.min(1,p.raw.height/p.raw.width));edit.showModal();draw()}
+function magnify(){
+ let [x,y]=quad[drag],w=board.width,h=board.height,g=board.getContext('2d'),r=Math.min(w,h)*.15,a=x>.5?r+6:w-r-6,b=y>.5?r+6:h-r-6;
+ g.save();g.beginPath();g.arc(a,b,r,0,7);g.clip();g.fillStyle='#153144';g.fillRect(a-r,b-r,2*r,2*r);g.drawImage(current.raw,a-3*x*w,b-3*y*h,3*w,3*h);g.stroke();g.beginPath();g.moveTo(a-r*.4,b);g.lineTo(a+r*.4,b);g.moveTo(a,b-r*.4);g.lineTo(a,b+r*.4);g.lineWidth=3;g.strokeStyle='#ff4937';g.stroke();g.restore()
+}
 function pos(e){let r=board.getBoundingClientRect();return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)]}
-board.onpointerdown=e=>{let [x,y]=pos(e),d=quad.map(([a,b])=>Math.hypot(x-a,y-b));drag=d.indexOf(Math.min(...d));board.setPointerCapture(e.pointerId)};
-board.onpointermove=e=>{if(drag>=0){quad[drag]=pos(e);draw()}};
-board.onlostpointercapture=()=>drag=-1;
-$('auto').onclick=()=>{quad=detect(current.raw)||full();draw()};
+board.onpointerdown=e=>{let [x,y]=pos(e),d=quad.map(([a,b])=>Math.hypot(x-a,y-b));drag=d.indexOf(Math.min(...d));board.setPointerCapture(e.pointerId);draw();magnify()};
+board.onpointermove=e=>{if(drag>=0){quad[drag]=pos(e);draw();magnify()}};
+board.onlostpointercapture=()=>{drag=-1;if(current)draw()};
+$('auto').onclick=()=>{let found=detect(current.raw);if(!found)return alert('مرز کاغذ مشخص نیست. چهار گوشه را با دست تنظیم کنید.');quad=found;draw()};
 $('all').onclick=()=>{quad=full();draw()};
 $('apply').onclick=()=>{if(!valid(quad))return alert('گوشه‌ها را به ترتیب دور سند قرار دهید.');current.q=JSON.stringify(quad)==JSON.stringify(full())?null:quad;current.src=warp(current.raw,current.q);paint(current);edit.close();show()};
 edit.onclose=()=>{current=null;drag=-1};
