@@ -1,6 +1,8 @@
 <!doctype html><html dir=rtl lang=fa><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+.proof{display:flex;align-items:center;margin-top:10px;gap:8px}.proof canvas{width:88px;height:62px;background:#102e41;border-radius:7px;flex-shrink:0;cursor:pointer}.proof small{line-height:1.55;flex:1}.proof button{font-size:12px;padding:4px}
+
 #board{touch-action:none;width:auto;height:auto;max-height:58vh;max-width:100%;cursor:crosshair;display:block;margin:15px auto}#edit{width:min(720px,98vw)}#cam{width:100%;margin-top:15px}#drop{margin-top:9px}#install{background:#ffffff18;color:white;border-color:#ffffff50}button{min-height:42px}
 @media(max-width:600px){main{margin:12px auto;padding:0 10px}aside,article,dialog{padding:14px}header span{display:none}nav b{width:100%}nav{gap:6px}nav button{padding:8px;font-size:14px}#grid{grid-template-columns:1fr}select{padding:6px}aside label{font-size:14px}aside .row{gap:8px}article button{min-height:44px}}
 
@@ -8,12 +10,12 @@
 h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;background:white;font:inherit;color:inherit;padding:8px 14px;border:1px solid #ccd8df;border-radius:11px}button:hover{background:#ebfaf6;border-color:#028578}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:#05796b;color:white;border-color:transparent;font-weight:bold}.primary:hover{background:#045d55}nav{margin:18px 0}nav b{margin-left:auto}#drop{display:block;width:100%;border:2px dashed #7eb9b1;background:#effaf8;padding:26px;margin-top:18px;color:#08695f}#drop strong{font-size:19px;display:block}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}article{min-width:0}article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figure{margin:14px 0;background:#e6edf2;padding:18px;display:grid;place-items:center;border-radius:12px}section{background:white;box-shadow:0 3px 12px #20304021;width:100%;max-width:390px;display:grid;place-items:center}canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;cursor:zoom-in}section{grid-template: minmax(0,1fr)/minmax(0,1fr)}article button{padding:5px 10px;font-size:14px}input{accent-color:#05796b}input[type=range]{flex:1;min-width:90px;direction:ltr}article .row{margin-top:10px;gap:7px}#choose button{width:100%;margin:5px 0}#zoom{width:96vw;max-width:1250px}#zoom img{width:100%}#msg{white-space:pre-line;color:#925218}#paper{display:none}
 @media print{body{background:white;margin:0}header,main,dialog{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style id=rule></style>
-<header><b>▣ چاپیار ۵</b><span>پردازش آفلاین روی دستگاه شما</span><button id=install>نصب چاپیار</button></header>
+<header><b>▣ چاپیار ۶</b><span>پردازش آفلاین روی دستگاه شما</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>تنظیمات چاپ</h3><div class=row>
 <label>کاغذ <select id=size><option>A5</option><option>A4</option><option>A3</option><option>Letter</option></select></label>
 <label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
 <label>حاشیه <select id=margin><option value=6>۶ میلی‌متر</option><option value=10>۱۰ میلی‌متر</option><option value=15>۱۵ میلی‌متر</option></select></label>
-<label>پردازش <select id=mode><option>متعادل</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option></select></label>
+<label>پردازش <select id=mode><option>خودکار</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option></select></label>
 </div><button class=primary id=cam>◉　اسکن با دوربین</button><input id=capture type=file accept="image/*" capture=environment hidden>
 <button id=drop><strong>＋ افزودن عکس یا PDF</strong>فایل‌ها را اینجا بکشید یا از دستگاه انتخاب کنید</button><input hidden type=file multiple accept="image/*,.pdf" id=files><div class=row><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div>
 <small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. قبل از بستن برنامه PDF را ذخیره کنید.</small><div id=msg role=status></div></aside>
@@ -35,15 +37,62 @@ let W,H,M,busy=false;
 for(let [s,[a,b]] of Object.entries(sizes)){let el=document.createElement('button');el.textContent=s+'  ·  '+fa(a)+' × '+fa(b)+' میلی‌متر';if(s=='A5')el.className='primary';el.onclick=()=>{$('size').value=s;$('choose').close();show()};$('choose').append(el)}
 $('choose').showModal();
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function add(im,name,num=1){
+function add(im,name,num=1,seen=null){
 let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,r=Math.min(1,2300/Math.max(w,h)),src=canvas(Math.round(w*r),Math.round(h*r)),g=src.getContext('2d');
 g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(im,0,0,src.width,src.height);
-let q=$("edges").checked&&!/\.pdf$/i.test(name)?detect(src):null;let p={raw:src,q,src:!q&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(src):warp(src,q),name,num,c:canvas(1,1),turn:0,light:0};pages.push(p);paint(p)}
+let q=$("edges").checked&&!/\.pdf$/i.test(name)?(seen||detect(src)):null;let p={raw:src,q,src:!q&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(src):warp(src,q),name,num,c:canvas(1,1),turn:0,light:0};pages.push(p);paint(p)}
+// Estimate paper illumination without erasing colored stamps and filled cells.
+function balance(img,w,h,light){
+ const d=img.data,s=Math.max(14,Math.ceil(Math.max(w,h)/38)),n=Math.ceil(w/s),m=Math.ceil(h/s);
+ const bg=new Float32Array(n*m),smooth=bg.slice();
+ for(let y=0;y<m;y++)for(let x=0;x<n;x++){
+  const bins=new Uint32Array(256);let count=0;
+  for(let j=y*s;j<Math.min(h,(y+1)*s);j+=2)for(let i=x*s;i<Math.min(w,(x+1)*s);i+=2){
+   const a=4*(j*w+i),v=(d[a]+2*d[a+1]+d[a+2])>>2;bins[v]++;count++
+  }
+  let a=count*.86,k=0;while(k<255&&(a-=bins[k])>0)k++;
+  bg[y*n+x]=k
+ }
+ const maxPaper=bg.slice().sort()[Math.floor(bg.length*.85)];
+ if(maxPaper<65)return false;
+ for(let y=0;y<m;y++)for(let x=0;x<n;x++){
+  let peak=0,total=0,cnt=0;
+  for(let j=Math.max(0,y-1);j<=Math.min(m-1,y+1);j++)for(let i=Math.max(0,x-1);i<=Math.min(n-1,x+1);i++){
+   const v=bg[j*n+i];peak=Math.max(peak,v);total+=v;cnt++
+  }
+  smooth[y*n+x]=Math.max(58,maxPaper*.44,.5*bg[y*n+x]+.25*peak+.25*total/cnt)
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const X=Math.max(0,(x+.5)/s-.5),Y=Math.max(0,(y+.5)/s-.5),i=X|0,j=Y|0,u=X-i,v=Y-j,k=j*n+i,l=k+(i<n-1),r=j<m-1?n:0;
+  const paper=(smooth[k]*(1-u)+smooth[l]*u)*(1-v)+(smooth[k+r]*(1-u)+smooth[l+r]*u)*v;
+  const p=4*(y*w+x),lum=(d[p]+2*d[p+1]+d[p+2])/4;
+  const gain=Math.min(2.6,250/paper),val=lum*gain,ink=Math.max(0,250-val);
+  const target=val-ink*.24*Math.min(1,val/100)+light;
+  for(let a=p;a<p+3;a++)d[a]=target+(d[a]-lum)*Math.min(gain,1.42)
+ }
+ return true
+}
+function framePreview(p,card){
+ const wrap=document.createElement('div');wrap.className='proof';
+ const cv=canvas(188,128),g=cv.getContext('2d'),src=p.raw,scale=Math.min(188/src.width,128/src.height),w=src.width*scale,h=src.height*scale;
+ g.translate((188-w)/2,(128-h)/2);g.drawImage(src,0,0,w,h);
+ if(p.q){
+  g.beginPath();p.q.forEach(([x,y])=>g.lineTo(x*w,y*h));g.closePath();g.strokeStyle='#00ffba';g.lineWidth=2;g.stroke();g.rect(0,0,w,h);g.fillStyle='#06142577';g.fill('evenodd')
+ }
+ const info=document.createElement('small');
+ info.textContent=p.q?'کادر سبز را با لبهٔ برگه مقایسه کنید.':p.src!==src?'متن صاف شد و کل عکس حفظ شد.':'عکس کامل • برای تعیین گوشه‌ها روی تصویر کوچک بزنید.';
+ cv.onclick=()=>crop(p);wrap.append(cv,info);
+ if(p.q){let undo=document.createElement('button');undo.textContent='عکس کامل';undo.onclick=()=>{p.q=null;p.src=p.raw;paint(p);show()};wrap.append(undo)}
+ card.querySelector('b').after(wrap)
+}
+
 function paint(p){
 let {src,c,turn,light}=p,w=src.width,h=src.height;c.width=turn%2?h:w;c.height=turn%2?w:h;
 let g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(turn*Math.PI/2);g.drawImage(src,-w/2,-h/2);
 let mode=$('mode').selectedIndex;if(mode===2&&!light)return;
 let img=g.getImageData(0,0,c.width,c.height),d=img.data,hist=new Uint32Array(256),n=0;
+if(mode===0&&/\.pdf$/i.test(p.name)&&!light)return;
+if(mode===0&&$('shadow').checked&&balance(img,c.width,c.height,light)){g.putImageData(img,0,0);return}
 if(mode>=3){cleanPaper(img,c.width,c.height,mode,light);g.putImageData(img,0,0);return}if(mode!==2&&$("shadow").checked)shade(d,c.width,c.height);for(let i=0;i<d.length;i+=28){hist[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;n++}
 function q(f){let s=0;for(let j=0;j<256;j++)if((s+=hist[j])>=n*f)return j}
 let lo=q(.025),hi=q(.91),gain=mode===2?1:Math.min(hi-lo<32?1.32:2.35,Math.max(1,(242-32)/Math.max(1,hi-lo))),offset=mode===2?0:Math.min(100,242-hi*gain);
@@ -74,7 +123,7 @@ $('grid').replaceChildren();
 pages.forEach((p,i)=>{
 let card=document.createElement('article');card.innerHTML='<b></b><figure><section></section></figure><label class=row>روشنایی <input type=range min=-50 max=50><output></output></label><div class=row></div>';
 card.querySelector('b').textContent=fa(i+1)+' · '+p.name+(/\.pdf$/i.test(p.name)?' • '+fa(p.num):'');
-if(!/\.pdf$/i.test(p.name)){let info=document.createElement('small');info.textContent=p.q?'کادر اصلاح شده • برای بررسی، ویرایش کادر را بزنید':'عکس کامل • برای تعیین گوشه‌ها، برش و زاویه را بزنید';card.querySelector('b').after(info)}
+if(!/\.pdf$/i.test(p.name)){framePreview(p,card)}
 let box=card.querySelector('section');box.style.aspectRatio=W+'/'+H;box.style.padding=0;box.append(p.c);p.c.style.cssText='width:'+((W-2*M)/W*100)+'%;height:'+((H-2*M)/H*100)+'%;place-self:center';
 p.c.onclick=()=>{$('zoom').querySelector('img').src=p.c.toDataURL('image/jpeg',.95);$('zoom').showModal()};
 let range=card.querySelector('input'),out=card.querySelector('output');range.value=p.light;out.value=fa(p.light);range.oninput=()=>{p.light=+range.value;out.value=fa(p.light);cancelAnimationFrame(p.frame);p.frame=requestAnimationFrame(()=>paint(p))};
@@ -106,7 +155,97 @@ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(part
 const full=()=>[[0,0],[1,0],[1,1],[0,1]],clamp=v=>Math.min(1,Math.max(0,v));
 function valid(q){return q.every(([x,y],i)=>{let [a,b]=q[(i+1)%4],[c,d]=q[(i+2)%4];return (a-x)*(d-y)-(b-y)*(c-x)>.012})}
 // Fit the four outside boundaries independently across many scan lines.
+// Gradient-directed Hough voting. Each candidate must have four supported sides.
+function findSheet(src){
+ const scale=Math.min(1,440/Math.max(src.width,src.height)),w=Math.round(src.width*scale),h=Math.round(src.height*scale);
+ if(Math.min(w,h)<50)return null;
+ const ctx=canvas(w,h).getContext('2d');ctx.drawImage(src,0,0,w,h);
+ const d=ctx.getImageData(0,0,w,h).data,N=180,D=1300,acc=new Float32Array(N*D);
+ const cs=[],sn=[];
+ for(let i=0;i<N;i++){cs.push(Math.cos(i*Math.PI/N));sn.push(Math.sin(i*Math.PI/N))}
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  let p=4*(y*w+x),dx=0,dy=0,mag=0;
+  for(let c=0;c<3;c++,p++){
+   let a=d[p+8]-d[p-8],b=d[p+8*w]-d[p-8*w],m=a*a+b*b;
+   if(m>mag){mag=m;dx=a;dy=b}
+  }
+  if(mag<144)continue;
+  const angle=Math.round(Math.atan2(dy,dx)*N/Math.PI)+N;
+  for(let j=-12;j<=12;j+=1){
+   const i=(angle+j+N)%N,r=Math.round(x*cs[i]+y*sn[i])+650;
+   acc[i*D+r]+=1
+  }
+ }
+ const peaks=[];
+ for(let i=0;i<N;i++)for(let j=i*D+40;j<i*D+1270;j++){
+  const v=acc[j]+acc[j-1]+acc[j+1];
+  if(v>Math.min(w,h)*.32&&acc[j+1]>=acc[j-2]&&acc[j-1]>acc[j+2])peaks.push([v,i,j-i*D-650])
+ }
+ peaks.sort((a,b)=>b[0]-a[0]);
+ const lines=[];
+ for(const [votes,i,r] of peaks){
+  const a=cs[i],b=sn[i],s=r-a*w/2-b*h/2;
+  if(lines.some(l=>Math.abs(l.i-i)%180<6&&Math.abs(l.s-s)<7||Math.abs(l.i-i)>174&&Math.abs(l.s+s)<7))continue;
+  lines.push({i,r,a,b,s,votes});if(lines.length===30)break
+ }
+ const pairs=[];
+ for(let i=0;i<lines.length;i++)for(let j=0;j<i;j++){
+  let l=lines[i],m=lines[j],dot=l.a*m.a+l.b*m.b;
+  if(Math.abs(dot)>.88&&Math.abs(l.s-Math.sign(dot)*m.s)>.12*Math.min(w,h))pairs.push([l,m])
+ }
+ function cross(l,m){let det=l.a*m.b-l.b*m.a;return [(l.r*m.b-m.r*l.b)/det,(m.r*l.a-l.r*m.a)/det]}
+ function support([x,y],[a,b]){
+  const L=Math.hypot(a-x,b-y),nx=(y-b)/L,ny=(a-x)/L;
+  let yes=0,pos=0,neg=0,sum=0;
+  for(let j=1;j<=24;j++){
+   let X=x+(a-x)*j/25,Y=y+(b-y)*j/25;
+   const pix=k=>4*(Math.round(Y+k*ny)*w+Math.round(X+k*nx));
+   let l=pix(-4),r=pix(4),ll=pix(-7),rr=pix(7),m=0,sg=0,noise=0;
+   for(let c=0;c<3;c++){
+    const diff=d[r+c]-d[l+c];
+    if(Math.abs(diff)>m){m=Math.abs(diff);sg=diff}
+    noise+=Math.abs(d[ll+c]-d[l+c])+Math.abs(d[rr+c]-d[r+c])
+   }
+   if(m>=11&&m>noise*.19){yes++;if(sg>0)pos++;else neg++;sum+=Math.min(m,60)/60}
+  }
+  return (yes*.45+Math.max(pos,neg)*.35+sum*.2)/24
+ }
+ let best=0,result=null;
+ for(let i=0;i<pairs.length;i++)for(let j=0;j<i;j++){
+  const [a,b]=pairs[i],[c,e]=pairs[j];
+  if(Math.abs(a.a*c.a+a.b*c.b)>.55||Math.abs(b.a*e.a+b.b*e.b)>.58)continue;
+  let q=[cross(a,c),cross(b,c),cross(b,e),cross(a,e)];
+  if(q.some(([x,y])=>!(x>=4&&y>=4&&x<w-4&&y<h-4)))continue;
+  let area=q.reduce((v,[x,y],k)=>v+x*q[(k+1)%4][1]-y*q[(k+1)%4][0],0)/(2*w*h);
+  if(area<0){q.reverse();area=-area}
+  if(area<.055)continue;
+  const lengths=q.map(([x,y],k)=>Math.hypot(x-q[(k+1)%4][0],y-q[(k+1)%4][1]));
+  if(Math.max(...lengths)>4.4*Math.min(...lengths))continue;
+  let score=0,min=1;
+  for(let k=0;k<4;k++){
+   let v=support(q[k],q[(k+1)%4]);min=Math.min(v,min);score+=v;if(min<.57)break
+  }
+  if(min<.57||score<2.85)continue;
+  score=score+min+Math.sqrt(area)*1.3;
+  if(score>best){best=score;result=q}
+ }
+ if(!result)return null;
+ const q=result,cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4;
+ let start=0;for(let i=1;i<4;i++)if(q[i][0]+q[i][1]<q[start][0]+q[start][1])start=i;
+ return q.map((_,i)=>{let [x,y]=q[(i+start)%4];return [clamp((x+Math.sign(x-cx)*2)/(w-1)),clamp((y+Math.sign(y-cy)*2)/(h-1))]})
+}
+
 function detect(src){
+ const sheet=findSheet(src);
+ if(!sheet)return boundaryFit(src);
+ if(Math.abs(sheet[0][0]-sheet[2][0])>.52){
+  const precise=boundaryFit(src);
+  if(precise&&precise.flat().every((v,i)=>Math.abs(v-sheet.flat()[i])<.025))return precise
+ }
+ return sheet
+}
+function boundaryFit(src){
+
  const scale=Math.min(1,640/Math.max(src.width,src.height)),w=Math.round(src.width*scale),h=Math.round(src.height*scale);
  if(Math.min(w,h)<50)return null;
  const ctx=canvas(w,h).getContext('2d');ctx.drawImage(src,0,0,w,h);
@@ -295,14 +434,30 @@ function shutdown(){
 }
 live.onclose=shutdown;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&live.open)live.close()});
+function captureAdvice(ctx,q,w,h){
+ if(!q)return 'هر چهار لبه را در تصویر بگیرید';
+ let area=q.reduce((a,[x,y],i)=>a+x*q[(i+1)%4][1]-y*q[(i+1)%4][0],0)/2;
+ if(area<.23)return 'دوربین را نزدیک‌تر ببرید تا نوشته‌ها خوانا باشند';
+ const d=ctx.getImageData(0,0,w,h).data;
+ let sharp=0,count=0;
+ for(let j=2;j<38;j++)for(let i=2;i<48;i++){
+  const u=i/50,v=j/40,coord=k=>(1-v)*((1-u)*q[0][k]+u*q[1][k])+v*((1-u)*q[3][k]+u*q[2][k]);
+  const p=4*(Math.round(coord(1)*h)*w+Math.round(coord(0)*w))+1;
+  let diff=Math.abs(4*d[p]-d[p-4]-d[p+4]-d[p-4*w]-d[p+4*w]);
+  if(diff>28)sharp++;
+  if(diff>6)count++
+ }
+ if(sharp<4||sharp<.07*count)return 'وضوح کم است • روی نوشته‌ها فوکوس کنید';
+ return ''
+}
 function scanFrame(){
  if(!live.open||!stream)return;
  if(video.readyState>=2&&video.videoWidth){
   let r=520/Math.max(video.videoWidth,video.videoHeight),w=overlay.width=Math.round(video.videoWidth*r),h=overlay.height=Math.round(video.videoHeight*r),ctx=overlay.getContext('2d');
-  ctx.drawImage(video,0,0,w,h);let q=detect(overlay);ctx.clearRect(0,0,w,h);
-  stable=q&&last&&q.flat().every((v,i)=>Math.abs(v-last.flat()[i])<.018)?stable+1:0;last=q;
+  ctx.drawImage(video,0,0,w,h);let q=detect(overlay),advice=captureAdvice(ctx,q,w,h);ctx.clearRect(0,0,w,h);
+  stable=!advice&&q&&last&&q.flat().every((v,i)=>Math.abs(v-last.flat()[i])<.018)?stable+1:0;last=q;
   if(q){ctx.beginPath();q.forEach(([x,y])=>ctx.lineTo(w*x,h*y));ctx.closePath();ctx.strokeStyle=stable>=3?'#3effb0':'#ffce54';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#22edb21a';ctx.fill()}
-  $('hint').textContent=!q?'هر چهار لبه را در تصویر بگیرید':stable<3?'دوربین را ثابت نگه دارید':'کادر ثابت است • آمادهٔ ثبت';
+  $('hint').textContent=advice?advice:stable<3?'دوربین را ثابت نگه دارید':'کادر ثابت است • آمادهٔ ثبت';
   $('snap').disabled=false;
   if(stable>=5&&$('automatic').checked){captureFrame();return}
  }
@@ -311,7 +466,7 @@ function scanFrame(){
 function captureFrame(){
  if(!video.videoWidth||!stream)return;
  let c=canvas(video.videoWidth,video.videoHeight);c.getContext('2d').drawImage(video,0,0);
- shutdown();live.close();add(c,'اسکن '+fa(pages.length+1));show();$('grid').lastChild.scrollIntoView({block:'center'})
+ const locked=stable>=3?last:null;shutdown();live.close();add(c,'اسکن '+fa(pages.length+1),1,locked);show();$('grid').lastChild.scrollIntoView({block:'center'})
 }
 $('snap').onclick=captureFrame;
 $('native').onclick=()=>{live.close();$('capture').click()};

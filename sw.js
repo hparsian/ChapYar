@@ -1,4 +1,4 @@
-const key='chapyar-5', assets=['./','./app.webmanifest','./192.png','./512.png'];
+const key='chapyar-6', assets=['./','./app.webmanifest','./192.png','./512.png'];
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets)).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(self.clients.claim());
 self.onfetch=e=>{
