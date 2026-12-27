@@ -30,3 +30,15 @@ Used 640 × 360 JPEG previews from default/test, offsets 72 + 620k (41 developme
 |---|---:|---:|---:|---:|
 | Development |4|36|4|1|
 | Additional |1|35|4|1|
+
+## نسخهٔ ۷
+
+کادر نارنجی یک پیشنهاد است. «بررسی» را بزنید و اگر لازم بود «انتخاب با ۴ لمس» را بزنید. از گوشهٔ بالا سمت چپ شروع کنید و ساعت‌گرد پیش بروید، سپس «اعمال کادر» را بزنید. تا پیش از تأیید، برنامه عکس کامل را چاپ می‌کند. در صورت پوشیده شدن نوشته‌ها، وسایل روی کاغذ را بردارید و دوباره عکس بگیرید.
+
+The v6 evaluation above was repeated with the same 16 px rule. Numbers below are automatic passes / outside tolerance / full image retained. Proposals are not automatic passes. Stress frames were used for tuning. The fresh sample uses different offsets in the same data source. Do not combine sets or infer real-world camera accuracy.
+
+| SmartDoc test offsets | v6 | v7 |
+|---|---|---|
+| Previous 81 combined | 71 / 2 / 8 | 71 / 1 / 9 |
+| Clutter stress, 22400 + 103k, k=0…24 | 0 / 5 / 20 | 0 / 0 / 25 |
+| Fresh, 203 + 995k, k=0…24 | 19 / 2 / 4 | 18 / 1 / 6 |
