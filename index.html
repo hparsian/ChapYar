@@ -19,7 +19,7 @@ footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text
 :focus-visible{outline:3px solid #168fcb;outline-offset:3px}#msg{overflow-wrap:anywhere}
 @media screen and (max-width:620px){main{margin:10px auto;padding:0 10px}aside,article,dialog{padding:14px}header{padding:9px 14px}header b{font-size:20px}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}nav b{grid-column:1/-1;grid-row:1}nav button{padding:7px 4px}#library{grid-column:1/-1}#grid{grid-template-columns:minmax(0,1fr)}#cam,#drop{margin-top:10px}#drop{padding:14px 6px}aside .row label{min-width:42%}select{max-width:100%}#edit button{min-height:44px}}
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار ۱۱</b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار ۱۲</b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>تنظیمات چاپ</h3><div class=row>
 <label>کاغذ <select id=size><option>A5</option><option>A4</option><option>A3</option><option>Letter</option></select></label>
 <label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
@@ -179,12 +179,20 @@ function framePreview(p,card){
  card.querySelector('b').after(wrap)
 }
 
+function printDensity(p){
+ if(!p.resolution)return;
+ const dpi=Math.round(25.4*Math.max(p.c.width/(W-2*M),p.c.height/(H-2*M)));
+ p.resolution.textContent='وضوح چاپ در '+$('size').value+' • '+fa(dpi)+' پیکسل در اینچ'+
+ (dpi<150?' — برای نوشتهٔ ریز، عکس نزدیک‌تر یا کاغذ کوچک‌تر انتخاب کنید.':'');
+ p.resolution.style.color=dpi<150?'#994303':''
+}
 function paint(p){clearTimeout(p.wait);p.wait=null;
 let {src,c,turn,light}=p,w=src.width,h=src.height;const angle=(p.fine||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.abs(Math.sin(angle));
 const W=Math.ceil(w*cs+h*sn),H=Math.ceil(h*cs+w*sn);
 c.width=turn%2?H:W;c.height=turn%2?W:H;
 let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
 g.translate(c.width/2,c.height/2);g.rotate(turn*Math.PI/2+angle);g.drawImage(src,-w/2,-h/2);
+printDensity(p);
 const mode=p.filter??$('mode').selectedIndex;
 if(mode===2)return;
 const img=g.getImageData(0,0,c.width,c.height);
@@ -214,6 +222,9 @@ pages.forEach((p,i)=>{
 let card=document.createElement('article');card.innerHTML='<b></b><figure><section></section></figure><label class=row>روشنایی <input type=range min=-50 max=50><output></output></label><div class=row></div>';
 card.querySelector('b').textContent=fa(i+1)+' · '+p.name+(/\.pdf$/i.test(p.name)?' • '+fa(p.num):'');
 if(!/\.pdf$/i.test(p.name)){framePreview(p,card)}
+const resolution=document.createElement('small');
+resolution.className='resolution';card.querySelector('figure').after(resolution);
+p.resolution=resolution;printDensity(p);
 let box=card.querySelector('section');box.style.aspectRatio=W+'/'+H;box.style.padding=0;box.append(p.c);p.c.style.cssText='width:'+((W-2*M)/W*100)+'%;height:'+((H-2*M)/H*100)+'%;place-self:center';
 p.c.onclick=()=>{flushTone();let img=$('zoom').querySelector('img');img.src=p.c.toDataURL('image/png');img.style.width='100%';$('actual').onclick=()=>img.style.width='auto';$('fit').onclick=()=>img.style.width='100%';$('zoom').showModal()};
 const panel=card.querySelector('label');
@@ -259,7 +270,11 @@ controls.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
 });
 syncTone();
 function btn(label,fn,disabled=false){let b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fn();show()};card.lastChild.append(b)}
-btn(p.q?'ویرایش کادر':'برش و زاویه',()=>crop(p));btn('قبل و بعد',()=>comparePage(p));btn('استخراج متن',()=>readText(p));btn('صاف کردن متن',()=>{p.fine=0;p.src=alignText(warp(p.raw,p.q));paint(p)});btn('قبلی',()=>pages.splice(i-1,0,...pages.splice(i,1)),!i);btn('بعدی',()=>pages.splice(i+1,0,...pages.splice(i,1)),i===pages.length-1);btn('چرخش ↻',()=>{p.turn=(p.turn+1)%4;paint(p)});btn('بازنشانی',()=>{p.src=p.raw;p.q=null;p.proposal=null;p.filter=null;p.fine=p.contrast=p.light=p.turn=0;paint(p)});btn('حذف',()=>{if(confirm('صفحهٔ '+fa(i+1)+' حذف شود؟'))pages.splice(i,1)});$('grid').append(card)
+btn(p.q?'ویرایش کادر':'برش و زاویه',()=>crop(p));btn('قبل و بعد',()=>comparePage(p));
+btn('ذخیرهٔ PNG',()=>{
+ flushTone();
+ p.c.toBlob(blob=>blob?downloadFile(blob,'ChapYar-'+(i+1)+'.png'):alert('ذخیرهٔ تصویر انجام نشد.'),'image/png')
+});btn('استخراج متن',()=>readText(p));btn('صاف کردن متن',()=>{p.fine=0;p.src=alignText(warp(p.raw,p.q));paint(p)});btn('قبلی',()=>pages.splice(i-1,0,...pages.splice(i,1)),!i);btn('بعدی',()=>pages.splice(i+1,0,...pages.splice(i,1)),i===pages.length-1);btn('چرخش ↻',()=>{p.turn=(p.turn+1)%4;paint(p)});btn('بازنشانی',()=>{p.src=p.raw;p.q=null;p.proposal=null;p.filter=null;p.fine=p.contrast=p.light=p.turn=0;paint(p)});btn('حذف',()=>{if(confirm('صفحهٔ '+fa(i+1)+' حذف شود؟'))pages.splice(i,1)});$('grid').append(card)
 })}
 $('sort').onclick=()=>{pages.sort(compare);show()};
 for(let id of ['size','dirn','margin','mode'])$(id).onchange=()=>{if(id==='mode'){pages.forEach(paint)};show()};
@@ -285,7 +300,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۱ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۲ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -622,9 +637,92 @@ function tintSheet(src){
 }
 
 // Keep tentative paper boundaries for the editor only.
+// Secondary detector for light paper on a nearly uniform surface.
+// Estimate border noise first, then require a filled, four-sided silhouette.
+function paleSheet(src){
+ const scale=Math.min(1,360/Math.max(src.width,src.height));
+ const w=Math.round(src.width*scale),h=Math.round(src.height*scale);
+ if(Math.min(w,h)<90)return null;
+ const g=canvas(w,h).getContext('2d');g.drawImage(src,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data,L=new Uint8Array(w*h),rim=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x,k=4*i;
+  L[i]=(d[k]+2*d[k+1]+d[k+2])>>2;
+  if(x<4||y<4||x>=w-4||y>=h-4)rim.push(L[i])
+ }
+ rim.sort((a,b)=>a-b);
+ const bg=rim[rim.length>>1],noise=rim[Math.floor(.96*rim.length)]-rim[Math.floor(.04*rim.length)];
+ if(noise>14)return null;
+ const limit=bg+Math.max(4,noise+2),points=[];
+ let total=0;
+ for(let y=3;y<h-3;y++){
+  let first=-1,last=-1;
+  for(let x=3;x<w-3;x++){
+   const k=y*w+x;
+   if(L[k]<limit||L[k-1]<limit||L[k+1]<limit||L[k-w]<limit||L[k+w]<limit)continue;
+   if(first<0)first=x;
+   last=x;total++
+  }
+  if(last-first>=3)points.push([first,y],[last,y])
+ }
+ if(total<w*h*.06||points.length<40)return null;
+ const cross=([x,y],[a,b],[u,v])=>(a-x)*(v-y)-(b-y)*(u-x);
+ function chain(arr){
+  const out=[];
+  for(const p of arr){
+   while(out.length>=2&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();
+   out.push(p)
+  }
+  out.pop();return out
+ }
+ points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const hull=chain(points).concat(chain(points.reverse()));
+ const area=p=>p.reduce((s,[x,y],i)=>s+x*p[(i+1)%p.length][1]-y*p[(i+1)%p.length][0],0)/2;
+ const A=area(hull);
+ if(A<w*h*.09||total<A*.45)return null;
+ // Recover corners lost to antialiasing only for near-rectangular silhouettes.
+ let bestArea=Infinity,box;
+ for(let i=0;i<hull.length;i++){
+  const [x,y]=hull[i],[a,b]=hull[(i+1)%hull.length],len=Math.hypot(a-x,b-y);
+  const c=(a-x)/len,s=(b-y)/len;
+  const u=hull.map(([X,Y])=>c*X+s*Y),v=hull.map(([X,Y])=>c*Y-s*X);
+  const l=Math.min(...u),r=Math.max(...u),t=Math.min(...v),z=Math.max(...v);
+  const size=(r-l)*(z-t);
+  if(size<bestArea){
+   bestArea=size;
+   box=[[l,t],[r,t],[r,z],[l,z]].map(([U,V])=>[c*U-s*V,s*U+c*V])
+  }
+ }
+ if(bestArea<A*1.018)hull.splice(0,hull.length,...box);
+ while(hull.length>4){
+  const costs=hull.map((p,i)=>cross(hull.at(i-1),p,hull[(i+1)%hull.length]));
+  hull.splice(costs.indexOf(Math.min(...costs)),1)
+ }
+ if(hull.length!==4||area(hull)<.95*A)return null;
+ const cx=hull.reduce((s,p)=>s+p[0],0)/4,cy=hull.reduce((s,p)=>s+p[1],0)/4;
+ const q=[];
+ for(let i=0;i<4;i++){
+  const [x,y]=hull[i],[a,b]=hull[(i+1)%4],len=Math.hypot(a-x,b-y);
+  if(len<32)return null;
+  let ok=0;
+  for(let j=1;j<=24;j++){
+   const read=r=>{
+    const u=Math.round(x+(a-x)*j/25+r*(y-b)/len),v=Math.round(y+(b-y)*j/25+r*(a-x)/len);
+    return u>=0&&u<w&&v>=0&&v<h?L[v*w+u]:NaN
+   };
+   if(Math.max(read(1),read(3),read(5))>=limit&&(Math.abs(read(-6)-bg)<=noise+2||Math.abs(read(-9)-bg)<=noise+2))ok++
+  }
+  if(ok<18)return null;
+  q.push([(x+3*Math.sign(x-cx))/(w-1),(y+3*Math.sign(y-cy))/(h-1)])
+ }
+ if(!valid(q)||q.flat().some(v=>v<0||v>1))return null;
+ const sums=q.map(([x,y])=>x*w+y*h),start=sums.indexOf(Math.min(...sums));
+ return q.slice(start).concat(q.slice(0,start))
+}
+
 function detect(src){
  src.proposal=null;
- const q=ordinary(src);
+ const q=ordinary(src)||paleSheet(src);
  
  const tint=tintSheet(src);
  if(tint&&(!q||q.some(([x,y],i)=>Math.hypot(x-tint[i][0],y-tint[i][1])>.10))){
@@ -633,6 +731,30 @@ function detect(src){
  if(q){
   const g=canvas(112,84).getContext('2d');g.drawImage(src,0,0,112,84);
   const bytes=g.getImageData(0,0,112,84).data;
+  const scaled=q.map(([x,y])=>[x*111,y*83]);
+  const rim=[1,110,112*83+1,112*84-2].map(i=>bytes[i*4+1]);
+  if(Math.max(...rim)-Math.min(...rim)<6){
+   const bg=rim[0];
+   let brighter=0;
+   for(let i=1;i<bytes.length;i+=4)if(bytes[i]>bg+4)brighter++;
+   if(brighter>650){
+ // A continuous strip of the background between two sheets is not paper.
+ for(const vertical of [true,false]){
+  let run=0;
+  for(let i=10;i<=40;i++){
+   let matches=0;
+   for(let j=3;j<=47;j++){
+    const u=(vertical?i:j)/50,v=(vertical?j:i)/50;
+    const at=k=>Math.round((1-v)*((1-u)*scaled[0][k]+u*scaled[1][k])+v*((1-u)*scaled[3][k]+u*scaled[2][k]));
+    if(Math.abs(bytes[4*(at(1)*112+at(0))+1]-bg)<=2)matches++
+   }
+   run=matches>=43?run+1:0;
+   if(run>=2){src.proposal=q;return null}
+  }
+ }
+
+   }
+  }
   let changes=0,n=0;
   for(let y=2;y<82;y++)for(let x=2;x<110;x++){
    if(q.every(([a,b],k)=>{let [c,e]=q[(k+1)%4];return (c-a)*(y/84-b)>(e-b)*(x/112-a)-.016}))continue;

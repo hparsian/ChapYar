@@ -39,6 +39,10 @@ with sync_playwright() as pw:
     page.select_option('article details select',index=2)
     page.locator('article details input').press('ArrowRight')
     assert page.evaluate('pages[0].fine===0.1 && pages[0].filter===1')
+    assert "پیکسل" in page.inner_text(".resolution")
+    with page.expect_download() as download:
+        page.get_by_text("ذخیرهٔ PNG",exact=True).click()
+    assert download.value.path().read_bytes()[:4]==bytes([137,80,78,71])
     page.click('#cam')
     page.check('#batchScan')
     page.check('#automatic')
