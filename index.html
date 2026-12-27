@@ -82,7 +82,7 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
@@ -94,7 +94,21 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 <div id=grid></div><footer><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>ذخیرهٔ صفحات دستی است • پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
 <dialog id=privacy><h3>حریم خصوصی و نگهداری اسناد</h3><p>کادر و جهت هوشمند در اولین استفاده فایل‌های پردازش را از همین سایت دریافت می‌کنند. حجم هر دو ابزار روی هم حدود ۲۳ مگابایت است. تصویر در مرورگر پردازش می‌شود.</p><p>اسکن، اصلاح تصویر و خواندن متن روی دستگاه انجام می‌شوند. برنامه فایل‌ها را برای پردازش به سرور نمی‌فرستد. در نسخهٔ وب میزبان درخواست‌های عادی وب را دریافت می‌کند. در صورت انتخاب اشتراک یا چاپ، فایل به مقصد انتخابی شما می‌رود.</p><p>دسترسی به دوربین اختیاری است. می‌توانید از انتخاب فایل استفاده کنید. نسخهٔ بایگانی محلی رمزگذاری جداگانه ندارد. از قفل دستگاه استفاده کنید. بایگانی وب و اپ جدا هستند.</p><p>قبل از پاک کردن داده‌ها یا حذف برنامه پشتیبان بگیرید. برای حذف سند به بایگانی بروید. فایل‌های دانلودشده را جداگانه حذف کنید. متن استخراج‌شده و ارقام را با اصل سند بررسی کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog><div id=paper></div>
 <dialog id=how><h3>نصب چاپیار</h3><p>لینک امن برنامه را در مرورگر اصلی دستگاه باز کنید.</p><p>اندروید و ویندوز • در منوی Chrome یا Edge گزینهٔ Install app یا Add to Home screen را بزنید.</p><p>آیفون • در Safari از منوی اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog>
-<dialog id=edit><h3>تنظیم کادر و اصلاح زاویه</h3><div id=guide style="height:4em;overflow:auto">گوشه‌های سبز را تا لبه‌های کاغذ بکشید.</div><canvas id=board></canvas><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button hidden id=undoCrop>کادر قبلی</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
+<dialog id=edit aria-labelledby=cropTitle><h3 id=cropTitle>تنظیم کادر و اصلاح زاویه</h3><div id=guide role=status>گوشه‌ها را تا لبهٔ کاغذ بکشید. گوشهٔ زرد انتخاب شده است.</div><canvas id=board role=img aria-label="کادر برش و گوشهٔ انتخابی"></canvas>
+<div id=precision role=group aria-label="تنظیم دقیق گوشه‌ها">
+<button id=pickCorner title="انتخاب گوشهٔ بعدی" aria-describedby="precisionTip"></button>
+<div dir=ltr><button data-arrow=ArrowLeft aria-label="یک پیکسل به چپ">←</button><button data-arrow=ArrowUp aria-label="یک پیکسل به بالا">↑</button><button data-arrow=ArrowDown aria-label="یک پیکسل به پایین">↓</button><button data-arrow=ArrowRight aria-label="یک پیکسل به راست">→</button></div>
+</div><small id=precisionTip>برای تغییر گوشه روی نام آن بزنید. هر پیکان یک پیکسل است.</small><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button hidden id=undoCrop>کادر قبلی</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
+#guide{height:3.8em;overflow:auto}
+#precision:not([hidden]),#precision div{display:flex;align-items:center;justify-content:center;gap:4px}
+#precision:not([hidden]){flex-wrap:wrap}
+#edit #precision [data-arrow]{font:22px Arial;width:44px;padding:0;color:#065951;background:#ecf7f5;border-color:#cae4e0}
+#edit #pickCorner{color:#553510;background:#fff4d5;border-color:#d9b458;min-width:86px;padding:4px}
+#precisionTip{display:block;font-size:12px;margin:4px 0 9px}
+#precision[hidden]+#precisionTip{display:none}
+#edit #board{max-height:36dvh}
+#edit button:focus-visible{outline:3px solid #9c6404;outline-offset:1px}
+@media(max-width:360px){#edit #precision [data-arrow]{width:40px}#edit #pickCorner{min-width:78px}}
 #vault{width:min(720px,97vw);text-align:right;padding:16px}#vault fieldset{border:none;margin:0;padding:0;min-width:0}#vault input:not([hidden]){padding:10px;border:1px solid #c3d1db;border-radius:9px;font:inherit;width:100%;margin:5px 0}#vault label{display:block;flex:1;min-width:130px}#docs>div{border-top:1px solid #d5dee4;padding:12px 0;overflow-wrap:anywhere}#docs small,#docs b{display:block}#docs button{margin:4px;padding:4px 9px}#notice{color:#765109}#vault .row{margin-bottom:10px}
 #vault .searchHead{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-weight:600}
 #vault #docCount{color:#075f58;background:#e8f6f2;padding:3px 10px;border-radius:16px}
@@ -386,6 +400,9 @@ resolution.className='resolution';card.querySelector('figure').after(resolution)
 p.resolution=resolution;printDensity(p);
 let box=card.querySelector('section');box.style.aspectRatio=W+'/'+H;box.style.padding=0;box.append(p.c);p.c.style.cssText='width:'+((W-2*M)/W*100)+'%;height:'+((H-2*M)/H*100)+'%;place-self:center';
 p.c.onclick=()=>openView(p);
+p.c.tabIndex=0;p.c.setAttribute('role','button');
+p.c.setAttribute('aria-label','پیش‌نمایش و ویرایش صفحهٔ '+fa(i+1));
+p.c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openView(p)}};
 const panel=card.querySelector('label');
 panel.outerHTML='<div class="tones"><label>روشنایی<input type=range min=-50 max=50><output></output></label><label>تیرگی نوشته<input type=range min=-45 max=50><output></output></label><div class="quick"><button>روشن‌تر</button><button>متن پررنگ‌تر</button><button>تنظیم اولیهٔ نور</button></div></div>';
 const controls=card.querySelector('.tones');
@@ -466,7 +483,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۸ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۹ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1061,7 +1078,44 @@ for(let i=0;i<w*h;i++){let x=(i%w)/(w-1),y=(i/w|0)/(h-1),k=1+u*x+v*y,X=Math.max(
 for(let p=0;p<3;p++){let n=4*(m*W+l)+p;img.data[i*4+p]=(1-z)*((1-t)*s[n]+t*s[n+4])+z*((1-t)*s[n+4*W]+t*s[n+4*W+4])}img.data[4*i+3]=255}
 ctx.putImageData(img,0,0);return out}
 let current,quad,drag=-1;const board=$('board'),edit=$('edit');
-function draw(){let s=cropSource,w=board.width,h=board.height,g=board.getContext('2d');g.drawImage(s,0,0,w,h);g.beginPath();quad.forEach(([x,y])=>g.lineTo(x*w,y*h));g.closePath();g.strokeStyle='#00ffd5';g.lineWidth=4;g.stroke();g.rect(0,0,w,h);g.fillStyle='#06142588';g.fill('evenodd');for(let [x,y] of quad){g.beginPath();g.arc(x*w,y*h,Math.max(w,h)*.022,0,7);g.fillStyle='#063547';g.fill();g.stroke()}}
+let selectedCorner=0,activePointer=null,grabOffset=[0,0];
+const namesOfCorners=['بالا چپ','بالا راست','پایین راست','پایین چپ'];
+const arrowSteps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+function draw(){
+ const w=board.width,h=board.height,g=board.getContext('2d');
+ g.drawImage(cropSource,0,0,w,h);
+ g.beginPath();quad.forEach(([x,y])=>g.lineTo(x*w,y*h));g.closePath();
+ g.strokeStyle='#00ffd5';g.lineWidth=4;g.stroke();g.rect(0,0,w,h);
+ g.fillStyle='#06142588';g.fill('evenodd');
+ quad.forEach(([x,y],i)=>{
+  const chosen=i===selectedCorner&&!$('apply').disabled;
+  g.beginPath();g.arc(x*w,y*h,Math.max(w,h)*(chosen ? .032 : .022),0,Math.PI*2);
+  g.fillStyle=chosen?'#ffcd55':'#063547';g.fill();
+  g.strokeStyle=chosen?'#553510':'#00ffd5';g.stroke()
+ });
+ $('pickCorner').textContent=namesOfCorners[selectedCorner]
+}
+function announceCorner(){
+ const [x,y]=quad[selectedCorner];
+ $('guide').textContent=namesOfCorners[selectedCorner]+' • از چپ '+fa(Math.round(x*(cropSource.width-1)))+' و از بالا '+fa(Math.round(y*(cropSource.height-1)))+' پیکسل'
+}
+function selectCorner(i){
+ selectedCorner=i;draw();announceCorner();magnify(i)
+}
+function nudge(key,step){
+ if(drag>=0||$('apply').disabled)return;
+ const [dx,dy]=arrowSteps[key],q=quad.slice(),[x,y]=q[selectedCorner];
+ q[selectedCorner]=[clamp(x+dx*step/Math.max(1,cropSource.width-1)),clamp(y+dy*step/Math.max(1,cropSource.height-1))];
+ if(!valid(q)){$('guide').textContent='گوشه‌ها نباید از هم عبور کنند.';return}
+ editRevision++;quad=q;selectCorner(selectedCorner)
+}
+$('pickCorner').onclick=()=>selectCorner((selectedCorner+1)%4);
+for(const b of $('precision').querySelectorAll('[data-arrow]'))b.onclick=()=>nudge(b.dataset.arrow,1);
+edit.addEventListener('keydown',e=>{
+ if(!arrowSteps[e.key]||e.ctrlKey||e.altKey||e.metaKey||$('apply').disabled)return;
+ e.preventDefault();nudge(e.key,e.shiftKey?10:1)
+});
+
 let aiWorker,aiBusy=false,aiIdle,editRevision=0;
 function inferDocument(kind,src){
  if(aiBusy)return Promise.reject(Error('busy'));
@@ -1145,7 +1199,7 @@ function turnQuad(q,turn){
 }
 function crop(p){
  editRevision++;$('undoCrop').hidden=true;
- current=p;drag=-1;
+ current=p;drag=-1;activePointer=null;selectedCorner=0;
  quad=turnQuad(p.q||p.proposal||full(),p.turn);
  const w=p.raw.width,h=p.raw.height;
  cropSource=p.raw;
@@ -1194,20 +1248,21 @@ function suggestCrop(){
  quad=found?refineEdges(cropSource,found):candidate;tapMode(false);
  $('guide').textContent=found?'لبه‌ها را بررسی کنید و در صورت نیاز جابه‌جا کنید.':'کادر پیشنهادی است. مهر و نوشته‌های کنار صفحه را بررسی کنید.'
 }
-function magnify(){
- let [x,y]=quad[drag],w=board.width,h=board.height,g=board.getContext('2d'),r=Math.min(w,h)*.15,a=x>.5?r+6:w-r-6,b=y>.5?r+6:h-r-6;
+function magnify(index=drag){
+ let [x,y]=quad[index],w=board.width,h=board.height,g=board.getContext('2d'),r=Math.min(w,h)*.15,a=x>.5?r+6:w-r-6,b=y>.5?r+6:h-r-6;
  g.save();g.beginPath();g.arc(a,b,r,0,7);g.clip();g.fillStyle='#153144';g.fillRect(a-r,b-r,2*r,2*r);g.drawImage(cropSource,a-3*x*w,b-3*y*h,3*w,3*h);g.stroke();g.beginPath();g.moveTo(a-r*.4,b);g.lineTo(a+r*.4,b);g.moveTo(a,b-r*.4);g.lineTo(a,b+r*.4);g.lineWidth=3;g.strokeStyle='#ff4937';g.stroke();g.restore()
 }
 function pos(e){let r=board.getBoundingClientRect();return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)]}
 let corners=[];
 function tapMode(on){
  editRevision++;
- corners=[];$('apply').disabled=on;$('taps').textContent=on?'لغو انتخاب':'انتخاب با ۴ لمس';
- $('guide').textContent=on?'چهار گوشه را به هر ترتیبی لمس کنید.':'گوشه‌های سبز را تا لبه‌های کاغذ بکشید.';
+ $('precision').hidden=on;corners=[];$('apply').disabled=on;$('taps').textContent=on?'لغو انتخاب':'انتخاب با ۴ لمس';
+ $('guide').textContent=on?'چهار گوشه را به هر ترتیبی لمس کنید.':'گوشه‌ها را تا لبهٔ کاغذ بکشید. گوشهٔ زرد انتخاب شده است.';
  draw()
 }
 $('taps').onclick=()=>tapMode(!$('apply').disabled);
 board.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||activePointer!==null)return;
  editRevision++;
  if($('apply').disabled){
   const point=pos(e);corners.push(point);
@@ -1223,9 +1278,25 @@ board.onpointerdown=e=>{
   }else $('guide').textContent='گوشهٔ بعدی • '+fa(4-corners.length)+' لمس باقی مانده';
   return
  }
- let [x,y]=pos(e),d=quad.map(([a,b])=>Math.hypot(x-a,y-b));drag=d.indexOf(Math.min(...d));board.setPointerCapture(e.pointerId);draw();magnify()};
-board.onpointermove=e=>{if(drag>=0){quad[drag]=pos(e);draw();magnify()}};
-board.onlostpointercapture=()=>{drag=-1;if(current&&!$('apply').disabled)draw()};
+ const [x,y]=pos(e),rect=board.getBoundingClientRect();
+ const distances=quad.map(([a,b])=>Math.hypot((x-a)*rect.width,(y-b)*rect.height));
+ drag=distances.indexOf(Math.min(...distances));activePointer=e.pointerId;
+ // Preserve the grab point when a fingertip lands slightly inside a handle.
+ grabOffset=distances[drag]<=24?[quad[drag][0]-x,quad[drag][1]-y]:[0,0];
+ board.setPointerCapture(activePointer);selectCorner(drag)
+};
+board.onpointermove=e=>{
+ if(e.pointerId!==activePointer||drag<0)return;
+ const next=quad.slice(),r=board.getBoundingClientRect();
+ next[drag]=[clamp((e.clientX-r.left)/r.width+grabOffset[0]),clamp((e.clientY-r.top)/r.height+grabOffset[1])];
+ if(!valid(next))return;
+ quad=next;draw();magnify()
+};
+board.onlostpointercapture=e=>{
+ if(e.pointerId!==activePointer)return;
+ activePointer=null;drag=-1;
+ if(current&&!$('apply').disabled){draw();announceCorner()}
+};
 $('auto').onclick=suggestCrop;
 $('all').onclick=()=>{quad=full();tapMode(false)};
 $('apply').onclick=()=>{if(!valid(quad))return alert('گوشه‌ها را به ترتیب دور سند قرار دهید.');current.proposal=null;current.q=JSON.stringify(quad)==JSON.stringify(full())?null:turnQuad(quad,(4-current.turn)%4);current.fine=0;current.src=warp(current.raw,current.q);paint(current);edit.close();show();if(viewer.open)refreshView()};
