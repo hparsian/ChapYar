@@ -1,0 +1,10 @@
+ml-web-scanner
+
+This package uses document-corner-detection ONNX models from the DocAligner
+project by DocsaidLab (https://github.com/DocsaidLab/DocAligner), licensed
+under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+
+The model files are not distributed with this package; they are downloaded
+directly from DocsaidLab's published locations by scripts/download-models.mjs
+or hosted by the consuming application.
