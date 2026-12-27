@@ -1,0 +1,60 @@
+"""Run from project root with Python Playwright and Chromium."""
+import threading
+import http.server
+import shutil
+from playwright.sync_api import sync_playwright
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
+    page=browser.new_page(viewport={"width":390,"height":844})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:%s/'%server.server_port)
+    assert not page.is_visible('#choose')
+    page.set_default_timeout(8000)
+    page.uncheck('#edges')
+    page.select_option('#mode',index=2)
+    page.evaluate("""()=>{
+      for(const [w,h,color] of [[1000,1400,'red'],[200,120,'blue'],[950,1300,'green']]){
+        const c=canvas(w,h),g=c.getContext('2d');
+        g.fillStyle=color;g.fillRect(0,0,w,h);add(c,color)
+      }
+      show()
+    }""")
+    page.click('#save')
+    def center():
+        return page.evaluate("""()=>{
+          const c=$('sheetPreview');
+          return Array.from(c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data).slice(0,3)
+        }""")
+    assert center()==[255,0,0]
+    assert page.is_disabled('#sheetBack')
+    page.click('#sheetNext')
+    assert center()==[0,0,255] and 'این صفحه' in page.inner_text('#sheetWarning')
+    page.select_option('#size','A4')
+    page.select_option('#margin','15')
+    assert center()==[0,0,255]
+    page.focus('#sheetBack')
+    page.keyboard.press('ArrowLeft')
+    assert center()==[0,128,0] and page.is_disabled('#sheetNext')
+    for w,h in [(320,640),(390,844),(1280,800)]:
+        page.set_viewport_size({'width':w,'height':h})
+        assert page.evaluate("""()=>{
+          const c=$('sheetPreview'),r=c.getBoundingClientRect();
+          return chooser.scrollWidth<=chooser.clientWidth && Math.abs(r.width/r.height-210/297)<.015
+        }""")
+    with page.expect_download() as dl:
+        page.click('#confirmOutput')
+    data=dl.value.path().read_bytes()
+    assert data.count(b'/Type /Page ')==3
+    assert data.index(b'/Width 1000 ')<data.index(b'/Width 200 ')<data.index(b'/Width 950 ')
+    page.click('#send')
+    assert center()==[255,0,0]
+    page.click('#cancelOutput')
+    printed=page.pdf(prefer_css_page_size=True)
+    assert printed.count(b'/Type /Page\n')==3
+    assert not errors,errors
+    browser.close()
+server.shutdown()
