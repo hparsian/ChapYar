@@ -1,6 +1,6 @@
 // AI and OCR assets unchanged since v16. Bump this key only when those assets change.
 const modelCache='chapyar-16';
-const release=33,key='chapyar-'+release, assets=['./','./app.webmanifest','./192.png','./512.png','./fonts/Vazirmatn.ttf'];
+const release=34,key='chapyar-'+release, assets=['./','./app.webmanifest','./192.png','./512.png','./fonts/Vazirmatn.ttf'];
 self.oninstall=e=>e.waitUntil((async()=>{
  const base=self.registration.scope,cache=await caches.open(key);
  const html=await fetch(base+'?v='+release,{cache:'no-store'});
