@@ -66,6 +66,7 @@ with sync_playwright() as pw:
     page.click('#send')
     assert center()==[255,0,0]
     page.click('#cancelOutput')
+    assert page.evaluate('pages.map(p=>p.turn)')==[0,0,0]
     printed=page.pdf(prefer_css_page_size=True)
     assert printed.count(b'/Type /Page\n')==3
     page.click('#save')
@@ -98,15 +99,14 @@ with sync_playwright() as pw:
     assert page.evaluate('proofSheet.width===200 && proofSheet.height===120')
     assert '۲' in page.inner_text('#flipPage')
     page.click('#flipPage')
-    assert page.evaluate('pages.map(p=>p.turn)')==[0,2,0]
-    assert page.evaluate('outputBatch.length===1 && outputBatch[0]===pages[1]')
-    page.click('#flipPage')
     assert page.evaluate('pages.map(p=>p.turn)')==[0,0,0]
+    assert page.evaluate('outputBatch.length===1 && outputBatch[0]===pages[1]')
     page.click('#sheetFit')
     assert center()==[0,0,255] and page.is_visible('#sheetWarning')
     assert page.evaluate("$('sheetPreview').width>$('sheetPreview').height")
     page.evaluate('window.print=()=>{}')
     page.click('#confirmOutput')
+    assert page.evaluate('pages.map(p=>p.turn)')==[0,2,0]
     printed=page.pdf(prefer_css_page_size=True)
     assert printed.count(b'/Type /Page\n')==1
     assert page.evaluate('pages.length===3 && !printBatch')

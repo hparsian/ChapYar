@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     assert 'به‌پهلو' in page.inner_text('#sheetWarning')
     before=page.evaluate('proofSheet.toDataURL()')
     page.click('#flipPage')
-    assert page.evaluate('pages[0].turn===2 && outputBatch[0]===pages[0]')
+    assert page.evaluate('pages[0].turn===0 && outputBatch[0]===pages[0]')
     assert page.evaluate('proofSheet.toDataURL()')!=before
     page.click('#flipPage')
     assert page.evaluate('proofSheet.toDataURL()')==before
@@ -41,7 +41,11 @@ with sync_playwright() as pw:
     assert 'به‌پهلو' not in page.inner_text('#sheetWarning')
     page.select_option('#dirn',index=2)
     assert 'به‌پهلو' in page.inner_text('#sheetWarning')
+    page.select_option('#detailPage','1')
+    page.click('#flipPage')
+    assert 'بازگردانی' in page.inner_text('#flipPage')
     page.click('#cancelOutput')
+    assert page.evaluate('pages[0].turn===0')
     page.click('article section canvas')
     assert page.evaluate('sideways(viewing.c)')
     page.click('#leftView')
