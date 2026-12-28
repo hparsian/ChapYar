@@ -1,0 +1,113 @@
+@media screen{
+.studioV2 body{background:#e8eef4}
+.studioV2 header{padding:10px 3%;background:#111f32}
+.classic{color:#c6d9e7;font-size:13px;text-decoration:none}
+#workBar,#film{display:none}
+#workBar:has(#backEdit:enabled),#workBar:has(#nextEdit:enabled){display:flex}
+main.editing{max-width:none;padding:0 2%;margin:12px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.editing #workBar,.editing #shelf,.editing footer,.editing #reviewDesk{grid-column:1/-1}
+.editing #workBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#workBar>div{display:flex;align-items:center;gap:6px}
+#workBar button:is(#drop,#cam){margin:0;width:auto;padding:7px 12px;display:flex;gap:7px;align-items:center;border:1px solid #cbd6e0;background:white;color:#1b3c58}
+#workBar #cam{border-radius:11px}
+#workBar button span{font-size:0}
+#workBar strong{font-size:14px}
+#workBar svg{height:20px;width:20px;background:none}
+#workBar button{font-size:14px;min-height:40px}
+#workBar #send{background:#0b756c;color:#fff}
+.editing .studio,.editing aside>small:not(#toneHelp),.editing .processing,.editing #count{display:none}
+main.editing>aside,main.editing>nav{padding:8px 14px;margin:0;border-radius:14px}
+.editing .prefs{margin:0;padding:0;border:none;font-size:14px}
+.editing #reviewDesk:not([hidden]){display:flex;align-items:center;gap:16px;margin:0;padding:8px 14px;border-radius:14px}
+.editing #reviewRail{margin:0;flex:1}
+.editing #reviewRail button{min-height:35px;padding:4px 10px}
+.editing #reviewDesk .row{margin:0}
+.editing #shelf{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px}
+.editing #film{display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:12px 8px;min-width:0}
+.filmTitle{font-size:13px;text-align:center;padding:4px 0 12px}
+#filmCount{border-radius:6px;padding:1px 6px;background:#d6f6ed;color:#085450}
+#thumbs{display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:72dvh;padding:4px}
+#thumbs button{flex:none;padding:6px 6px 2px;font-size:13px;background:#eff3f8;border:2px solid transparent;color:#1a435a}
+#thumbs button[aria-current=true]{border-color:#008776;background:#d9f9ee;color:#005647}
+#thumbs canvas{width:100%;height:92px;display:block;object-fit:contain;cursor:grab}
+#grid article[hidden]{display:none!important}
+.editing #grid article{border:0;gap:12px 20px;padding:14px}
+.editing #grid article>figure{margin:0;background-color:#182739}
+.editing #grid article>b{overflow-wrap:anywhere}
+.editing #grid .proof{padding:6px 10px}
+.editing #grid .proof canvas{height:48px;width:68px}
+.editing #grid .row .toolIcon{font-size:12px;gap:3px;padding:7px}
+.editing #grid .tones{padding:10px}
+.editing #grid details summary{font-size:14px}
+@media(min-width:1050px){
+ .editing #grid article{grid-template-columns:minmax(0,1fr) 340px}
+ .editing #grid article>figure{min-height:540px}
+ .editing #grid article>figure section{max-height:72dvh}
+}
+@media(max-width:1100px){
+ main.editing{grid-template-columns:minmax(0,1fr)}
+ .editing #reviewDesk:not([hidden]){display:block}
+ .editing #reviewRail{margin-top:5px}
+ .editing nav{display:flex;justify-content:center}
+}
+@media(max-width:899px){
+ .editing #shelf{grid-template-columns:minmax(0,1fr)}
+ .editing #film{padding:4px 6px}
+ #thumbs{flex-direction:row;gap:5px}
+ #thumbs button{width:66px}
+ #thumbs canvas{height:50px}
+ .filmTitle{display:none}
+ .editing #grid article>figure{order:-2;padding:14px}
+ .editing #grid article>b{order:-3}
+ .editing #grid article>figure section{max-height:55dvh}
+ .editing #grid .advice{order:-1}
+}
+@media(max-width:700px){
+ .studioV2 header{gap:7px}
+ .studioV2 header img{width:30px;height:30px}
+ .studioV2 header b{font-size:18px}
+ .studioV2 header #install{display:none}
+ .classic{margin-inline-start:auto}
+ main.editing{gap:8px}
+ .editing #workBar>div{gap:4px}
+ #workBar button,#workBar strong{font-size:12px}
+ #workBar button:is(#drop,#cam),#workBar button{padding:6px}
+ #workBar #origin{width:100%}
+ #workBar #origin button{flex:1;justify-content:center}
+ .editing nav button{font-size:12px;padding:5px}
+ .editing nav svg{display:none}
+ .editing #reviewDesk b{font-size:13px}
+ .editing #reviewCount{font-size:12px}
+ .editing #reviewDesk .row{gap:6px}
+ .editing #runLab{width:auto;font-size:13px}
+ .editing #grid article{padding:10px}
+}
+}
+#documentSettings{display:none}
+@media screen and (max-width:899px){
+ .editing #documentSettings{display:block;text-align:right;font-size:13px;padding:4px 12px;min-height:38px}
+ #documentSettings:after{content:'＋';float:left}
+ #documentSettings[aria-expanded=true]:after{content:'−'}
+ main.editing:not(.expanded)>nav{display:none}
+ main.editing:not(.expanded)>aside:not(:has(#loadPanel:not([hidden]),#msg:not(:empty))){display:none}
+ main.editing:not(.expanded)>aside .prefs{display:none}
+ .editing #reviewDesk #reviewRail{display:none}
+ .editing #reviewDesk .row{justify-content:space-between}
+ .editing #reviewDesk .row b{display:none}
+ .editing #reviewDesk .row #runLab{font-size:12px;padding:4px;min-height:38px;margin:0}
+}
+#differences{width:min(980px,96vw);max-height:94dvh;padding:16px;background:#142941;color:#fff}
+#differences .row{justify-content:space-between}
+#differences p,#differences small{color:#dbe7f3;font-size:14px}
+#differences button{color:#15364e}
+#differences .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+#differences canvas{display:block;background:#0b1c2d;object-fit:contain;height:54dvh;width:100%;cursor:default}
+#differences .hotspots{display:flex;gap:6px;overflow:auto;padding:10px 0}
+.hotspots button{flex:none}
+.hotspots [aria-pressed=true]{background:#83ebd4}
+@media(max-width:600px){
+ #differences .duo:has(canvas){gap:5px}
+ #differences:has(.hotspots button:not(:first-child)[aria-pressed=true]) .duo{grid-template-columns:1fr}
+ #differences:has(.hotspots button:not(:first-child)[aria-pressed=true]) canvas{height:20dvh}
+ #differences canvas{height:35dvh}
+}
