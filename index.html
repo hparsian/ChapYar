@@ -29,7 +29,13 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #zoom button{padding:7px 10px;min-height:40px}
 #viewArea{overflow:auto;flex:1;min-height:0;background:#edf2f5;display:flex}
 #zoom img{margin:auto;flex:none;align-self:flex-start;max-width:none;height:auto}
-#axisHint{font-size:13px;line-height:1.6}#msg{white-space:pre-line;color:#925218}#paper{display:none}
+#axisHint{font-size:13px;line-height:1.6}#loadPanel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;background:#edf7f6;padding:12px;border-radius:14px;margin-top:12px;color:#084c48}
+#loadName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#loadBar{grid-column:1/-1;width:100%;accent-color:#06766c;height:10px}
+#stopImport{padding:6px 10px;color:#893524}
+#msg:not(:empty){margin-top:9px;overflow-wrap:anywhere}
+#msg.success{color:#076259}
+#msg{white-space:pre-line;color:#925218}#paper{display:none}
 @media print{body{background:white;margin:0}header,main,dialog{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style>
 footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text-align:right;width:min(580px,94vw)}
@@ -82,13 +88,16 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۰</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
 <button id=drop><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V4q0-2 2-2h8l6 6v12q0 2-2 2H6q-2 0-2-2ZM14 2v6h6M9 14h6m-3-3v6"/></svg><span><strong>افزودن عکس یا PDF</strong>انتخاب از دستگاه یا کشیدن فایل</span></button>
 </div><input id=capture type=file accept="image/*" capture=environment hidden><input hidden type=file multiple accept="image/*,.pdf" id=files>
-<div class=prefs><label>پردازش <select id=mode><option>خودکار</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option><option>متن کم‌رنگ</option><option>کاغذ سفید</option></select></label><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div><small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. پیش از بستن، صفحات را از «بایگانی و پشتیبان» ذخیره کنید.</small><div id=msg role=status></div></aside>
+<div class=prefs><label>پردازش <select id=mode><option>خودکار</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option><option>متن کم‌رنگ</option><option>کاغذ سفید</option></select></label><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div><small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. پیش از بستن، صفحات را از «بایگانی و پشتیبان» ذخیره کنید.</small><div id=loadPanel hidden>
+<div><strong id=loadStatus role=status></strong><bdi id=loadName></bdi></div>
+<button id=stopImport>توقف ورود</button><progress id=loadBar aria-labelledby=loadStatus max=1 value=0></progress>
+</div><div id=msg role=status></div></aside>
 <nav><button id=library>بایگانی و پشتیبان</button><b id=count></b><button id=clear>سند جدید</button><button id=sort>ترتیب نام فایل</button><button id=save>دانلود PDF</button><button class=primary id=send>چاپ مستقیم</button></nav>
 <p>برای اعداد محو، پردازش «متن کم‌رنگ» را انتخاب کنید. حالت «اصلی» رنگ و نور را تغییر نمی‌دهد.</p>
 <div id=grid></div><footer><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>ذخیرهٔ صفحات دستی است • پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
@@ -262,11 +271,11 @@ window.addEventListener('keydown',e=>{
 });
 
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function add(im,name,num=1,seen=null){
+function add(im,name,num=1,seen=null,target=pages){
 let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,r=Math.min(1,2300/Math.max(w,h)),src=canvas(Math.round(w*r),Math.round(h*r)),g=src.getContext('2d');
 checkCapacity(src.width*src.height);g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(im,0,0,src.width,src.height);
 let q=$("edges").checked&&!/\.pdf$/i.test(name)?(seen||detect(src)):null;if(q)q=refineEdges(src,q);
-let p={raw:src,q,proposal:src.proposal,src:!src.proposal&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(warp(src,q)):src,name,num,c:canvas(1,1),turn:0,light:0};paint(p);pages.push(p)}
+let p={raw:src,q,proposal:src.proposal,src:!src.proposal&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(warp(src,q)):src,name,num,c:canvas(1,1),turn:0,light:0};paint(p);target.push(p)}
 // Estimate paper illumination without erasing colored stamps and filled cells.
 function balance(img,w,h,light,mode,contrast){
  const d=img.data,s=Math.max(12,Math.ceil(Math.max(w,h)/64)),n=Math.ceil(w/s),m=Math.ceil(h/s);
@@ -373,16 +382,89 @@ const img=g.getImageData(0,0,c.width,c.height);
 balance(img,c.width,c.height,light,mode,p.contrast||0);
 g.putImageData(img,0,0)}
 const compare=(a,b)=>a.name.localeCompare(b.name,'fa',{numeric:true})||a.num-b.num;
+let importJob=null;
+$('stopImport').onclick=()=>{
+ if(!importJob)return;
+ importJob.cancelled=true;
+ $('stopImport').disabled=true;
+ $('loadStatus').textContent='در حال توقف…';
+ importJob.render?.cancel()
+};
+async function importProgress(job,part,detail){
+ if(job.cancelled)throw Error('cancelled');
+ $('loadStatus').textContent='فایل '+fa(job.index+1)+' از '+fa(job.total)+detail;
+ $('loadBar').value=(job.index+part)/job.total;
+ // Yield between pages so a touch or keyboard stop can interrupt a long PDF.
+ await new Promise(resolve=>setTimeout(resolve,12));
+ if(job.cancelled)throw Error('cancelled')
+}
+async function importPDF(file,job){
+ const bytes=await file.arrayBuffer();
+ if(job.cancelled)throw Error('cancelled');
+ const task=pdfjsLib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true});
+ const staged=[];
+ let pixels=0;
+ try{
+  const doc=await task.promise;
+  for(let i=1;i<=doc.numPages;i++){
+   await importProgress(job,(i-1)/doc.numPages,' • صفحهٔ '+fa(i)+' از '+fa(doc.numPages));
+   const page=await doc.getPage(i);
+   let c;
+   try{
+    const v=page.getViewport({scale:1});
+    const vp=page.getViewport({scale:Math.min(4,2300/Math.max(v.width,v.height))});
+    const w=Math.ceil(vp.width),h=Math.ceil(vp.height);
+    pixels+=w*h;
+    checkCapacity(pixels);
+    if(job.cancelled)throw Error('cancelled');
+    c=canvas(w,h);
+    job.render=page.render({canvasContext:c.getContext('2d'),viewport:vp});
+    await job.render.promise;
+    if(job.cancelled)throw Error('cancelled');
+    add(c,file.name,i,null,staged)
+   }finally{
+    job.render=null;page.cleanup();
+    if(c)c.width=1
+   }
+  }
+ }finally{await task.destroy()}
+ if(!job.cancelled)for(const p of staged)pages.push(p)
+}
 async function load(files){
-if(busy||live.open)return;busy=true;show();let errors=[];
-for(let f of Array.from(files).sort(compare)){
-$('msg').textContent='در حال آماده‌سازی '+f.name;await new Promise(r=>setTimeout(r,10));
-const start=pages.length;try{if(/\.pdf$/i.test(f.name)){
-let doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,useSystemFonts:true}).promise;
-try{for(let i=1;i<=doc.numPages;i++){let page=await doc.getPage(i),v=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(4,2300/Math.max(v.width,v.height))}),c=canvas(Math.ceil(vp.width),Math.ceil(vp.height));await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;add(c,f.name,i);page.cleanup();c.width=1}}finally{await doc.destroy()}
-}else{let im=new Image;im.src=URL.createObjectURL(f);try{await im.decode();add(im,f.name)}finally{URL.revokeObjectURL(im.src)}}}
-catch(e){pages.splice(start);errors.push((e.message==='capacity'?'حجم صفحات زیاد است. خروجی بگیرید و با سند جدید بخش کوچک‌تری باز کنید.':e.name==='PasswordException'?'نسخهٔ بدون رمز PDF را انتخاب کنید.':'فایل خوانده نشد.')+' هیچ صفحه‌ای از این فایل وارد نشد • '+f.name)}}
-busy=false;$('msg').textContent=errors.join('\n');show()}
+ if(busy||live.open||!files.length)return;
+ const list=Array.from(files).sort(compare),errors=[],initial=pages.length;
+ const job=importJob={total:list.length,index:0,cancelled:false};
+ busy=true;show();$('msg').textContent='';
+ $('loadPanel').hidden=false;$('stopImport').disabled=false;$('loadBar').value=0;
+ try{
+  for(const f of list){
+   if(job.cancelled)break;
+   $('loadName').textContent=f.name;
+   try{
+    await importProgress(job,0,'');
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+     await importPDF(/\.pdf$/i.test(f.name)?f:new File([f],f.name+'.pdf',{type:f.type}),job)
+    }else{
+     const im=new Image(),url=URL.createObjectURL(f);
+     try{im.src=url;await im.decode();if(!job.cancelled)add(im,f.name)}
+     finally{URL.revokeObjectURL(url)}
+    }
+   }catch(e){
+    if(job.cancelled)break;
+    const reason=e.message==='capacity'?'فضای کار کافی نیست. بخش کوچک‌تری از سند را وارد کنید.':
+     e.name==='PasswordException'?'نسخهٔ بدون رمز PDF را انتخاب کنید.':'فایل خوانده نشد.';
+    errors.push('«'+f.name+'» وارد نشد. '+reason)
+   }
+   job.index++
+  }
+ }finally{
+  busy=false;importJob=null;$('loadPanel').hidden=true;$('loadName').textContent='';
+  const summary=(job.cancelled?'ورود متوقف شد. ':'')+fa(pages.length-initial)+' صفحه اضافه شد.';
+  $('msg').textContent=[summary,...errors].join('\n');
+  $('msg').classList.toggle('success',!errors.length&&!job.cancelled);
+  show()
+ }
+}
 $('drop').onclick=()=>$('files').click();$('files').onchange=e=>{load(e.target.files);e.target.value=''};
 window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();if(!chooser.open)load(e.dataTransfer.files)};
 function show(){
@@ -390,7 +472,7 @@ function show(){
 $('rule').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}@media print{#paper div{width:'+W+'mm;height:'+(H-.3)+'mm;padding:'+M+'mm}}';
 $('count').textContent=fa(pages.length)+' صفحه';
 for(let id of ['save','send','sort','drop','cam','clear'])$(id).disabled=busy||(!pages.length&&id!='drop'&&id!='cam');
-$('grid').inert=busy;$('library').disabled=busy;$('grid').replaceChildren();
+document.querySelector('.prefs').inert=busy;$('grid').inert=busy;$('library').disabled=busy;$('grid').replaceChildren();
 pages.forEach((p,i)=>{
 let card=document.createElement('article');card.innerHTML='<b></b><figure><section></section></figure><label class=row>روشنایی <input type=range min=-50 max=50><output></output></label><div class=row></div>';
 card.querySelector('b').textContent=fa(i+1)+' · '+p.name+(/\.pdf$/i.test(p.name)?' • '+fa(p.num):'');
@@ -483,7 +565,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۹ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۰ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
