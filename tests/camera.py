@@ -91,6 +91,18 @@ with sync_playwright() as pw:
     page.evaluate('resumeOld()')
     assert page.evaluate('stream.active && video.srcObject===stream && pages.length===1')
     page.keyboard.press('Escape')
+    page.click('#cam')
+    page.wait_for_selector('#snap:enabled')
+    page.evaluate('''()=>{
+      window.frozen=stream;
+      video.pause()
+    }''')
+    page.wait_for_selector('#reconnect',timeout=6000)
+    assert 'ثابت ماند' in page.inner_text('#hint')
+    assert page.evaluate('!frozen.active && !video.srcObject && pages.length===1 && frameCallback===null')
+    page.evaluate('captureFrame()')
+    assert page.evaluate('pages.length===1')
+    page.keyboard.press('Escape')
     assert not errors,errors
     browser.close()
 server.shutdown()
