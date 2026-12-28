@@ -1,4 +1,4 @@
-<!doctype html><html data-release="34" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="35" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -252,21 +252,117 @@ main:not(:has(article)) nav:before{content:'سندهای ذخیره‌شده ر�
  main:not(:has(article)) nav:before{font-size:12px;flex:1}
 }
 }
+</style><style>@media screen{
+body{background:#eff2f7;color:#182641}
+header{background:#101d35;color:white;border:0;padding-block:16px}
+header span{color:#c5d2e7}
+header b small{color:#90f3d9;background:#213a4b;border:1px solid #3c5869}
+header #install{background:#243853;border:1px solid #52647e}
+main{max-width:1220px;margin-top:22px}
+header{padding-inline:max(4%,calc((100vw - 1188px)/2))}
+main>aside{border-radius:24px;box-shadow:0 12px 35px #152b4c0c}
+main:not(:has(article)) .studio{background:radial-gradient(ellipse at 20% 65%,#22587670,transparent 58%),linear-gradient(112deg,#0d203c,#192e52 76%,#1a3254);isolation:isolate;overflow:hidden}
+.studio:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#aed6ff0b 1px,transparent 1px),linear-gradient(90deg,#aed6ff0b 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(90deg,black,transparent 86%);z-index:-2}
+.studio h1{font-weight:850}
+.studio .kicker{display:flex;align-items:center;gap:8px;color:#8ef1d4;font-weight:600;font-size:13px;margin-bottom:10px}
+.studio .kicker:before{content:"";width:22px;height:2px;background:#67e1cb}
+.studio .launch #cam{background:#67ead1}
+.studio .launch #drop{background:#273e60;border-color:#5b7695}
+.studio .launch #drop:hover{background:#365375}
+.studio p{color:#d5e0f0}
+main:has(article) .kicker{display:none}
+main:has(article) .studio{background:#172c47}
+main:has(article) nav{gap:9px}
+nav button,.toolIcon{display:inline-flex;justify-content:center;align-items:center;gap:7px}
+nav button[hidden]{display:none}
+nav button svg,.toolIcon svg{width:19px;height:19px;flex-shrink:0}
+#library{background:#1b3050}
+#reviewDesk{background:linear-gradient(115deg,#11233f,#203d60);border:1px solid #1b385c;padding:16px 21px}
+#runLab,#acceptLab{background:#6ce8cf;color:#0c353b;border:0;font-weight:700}
+#runLab{margin-inline-start:auto}
+#runLab:hover,#acceptLab:hover{background:#9df8df}
+#reviewRail button{background:#2c4664;border:1px solid #4f6782}
+#reviewRail .flagged{color:#ffdc9c;background:#3c3942;border-color:#a88452}
+#grid article{border-radius:22px;box-shadow:0 8px 24px #102f4910}
+#grid article>b{display:block;color:#193454;font-size:17px}
+#grid article>.row{margin:0;border-top:1px solid #dae2ee;padding-top:14px}
+#grid article>.row .toolIcon{background:#f5f8fc;border-color:#e1e9f4;color:#223a58;flex-direction:column;gap:4px;padding:10px 4px;font-size:13px}
+#grid article>.row .toolIcon:hover{background:#deedf6}
+#grid article>.row .toolIcon:first-child{background:#183959;color:white}
+#grid article>.row .toolIcon:last-child{flex-direction:row;background:#fff5f4;color:#973345;border-color:#f4dfdf}
+#grid figure{background:radial-gradient(#94bad72e 1px,transparent 1px) 0 0/16px 16px,#152844}
+#grid .tones{background:#eff5fa;padding:14px}
+#grid input[type=range]{accent-color:#147d80}
+#grid .tones .quick button{font-size:12px}
+#grid .proof{padding:10px 12px;background:#f4f7fc;border-radius:12px}
+#toneLab{width:min(920px,96vw);padding:20px;max-height:94dvh;overscroll-behavior:contain;color:#ebf3ff;background:#132642;border:1px solid #364d70}
+html:has(#toneLab[open]){overflow:hidden}
+#toneLab::backdrop{background:#06102dc9;backdrop-filter:blur(7px)}
+#toneLab h2{margin:0;font-size:21px}
+#labStatus,#measurement{color:#c1d9e8;font-size:14px}
+#choices{display:flex;gap:8px;overflow:auto;padding:8px 2px}
+#choices button,#closeLab{flex:none;background:#273e60;border-color:#526987;color:white}
+#choices button[aria-pressed=true]{border-color:#6bf1dc}
+#choices button.picked:before{content:'✓ ';color:#7dfade}
+#labImages{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px}
+#labImages>div{min-width:0;background:#091831;padding:10px;border-radius:14px;text-align:center}
+#labImages>div:last-child{color:#83f5d6}
+#labImages canvas{display:block;width:100%;height:clamp(150px,40dvh,480px);object-fit:contain;cursor:default;margin-top:6px}
+#toneLab label{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+#useTone{accent-color:#14867a;width:20px;height:20px}
+@media(min-width:950px){
+ main:not(:has(article)) .studio{padding:42px 52px}
+ main:not(:has(article)) .studio .scanArt{width:37%;left:2%}
+ main:not(:has(article)) .studio h1{font-size:40px}
+ #grid article{grid-template-columns:minmax(0,1.55fr) minmax(375px,1fr)}
+ #grid article>figure{padding:28px;min-height:570px}
+ #grid article>figure section{max-height:74vh}
+}
+@media(max-width:760px){
+ #toneLab{padding:12px}
+ #labImages{gap:6px}
+ #labImages>div{padding:5px}
+ #labImages canvas{height:27dvh}
+ .studio .kicker{display:none}
+ .studio h1{font-size:20px}
+ #runLab{width:100%}
+ #reviewDesk{padding:12px}
+ #grid article>.row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #grid article>.row .toolIcon:last-child{grid-column:span 3}
+ #grid article>.row .toolIcon{font-size:12px}
+ nav button{gap:4px}
+ nav button svg{width:16px}
+}
+}
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۴</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۵</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
-<svg class="scanArt" aria-hidden="true" viewBox="0 0 320 226" fill="none">
-<g stroke="#70ead3" opacity=".18"><circle cx="160" cy="114" r="105"/><circle cx="160" cy="114" r="87"/><circle cx="160" cy="114" r="130"/></g>
-<rect x="100" y="36" width="123" height="164" rx="10" fill="#409187" transform="rotate(12 160 115)"/>
-<g transform="rotate(-8 160 115)"><rect x="95" y="28" width="123" height="165" rx="9" fill="#f3faf9"/>
-<path d="M112 52h45" stroke="#184557" stroke-width="8"/><path stroke="#b9d0d6" stroke-width="4" d="M112 70h88m-88 11h64m-64 11h88m-88 11h77m-77 11h88m-88 11h62m-62 12h42"/>
-<circle cx="182" cy="154" r="19" stroke="#0a9584" stroke-width="3"/><path d="m172 154 6 6 14-13" stroke="#0a9584" stroke-width="4"/>
-<path d="M112 168q10-24 11-4t14-4l11 4" stroke="#325675" stroke-width="2"/></g>
-<path d="M66 57V33h25m135 0h25v24M66 166v24h25m135 0h25v-24" stroke="#97f6df" stroke-width="4" stroke-linecap="round"/>
-<path d="M50 108h220" stroke="#31efc1" opacity=".26" stroke-width="13"/><path d="M50 108h220" stroke="#36efbe" stroke-width="3"/></svg>
-<h1>اسکن سند</h1><p>با دوربین اسکن کنید یا فایل را اینجا بکشید.</p>
+<svg class="scanArt" aria-hidden="true" viewBox="0 0 420 340" fill="none">
+<defs>
+<linearGradient id="glass35" x2="1" y2="1"><stop stop-color="#7ffee6" stop-opacity=".36"/><stop offset="1" stop-color="#6698ff" stop-opacity=".1"/></linearGradient>
+<linearGradient id="page35" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c1d7ec"/></linearGradient>
+<linearGradient id="beam35" x2="0" y2="1"><stop stop-color="#6deac6" stop-opacity="0"/><stop offset="1" stop-color="#2ff4cd" stop-opacity=".5"/></linearGradient>
+</defs>
+<circle cx="206" cy="170" r="152" stroke="#9befff" stroke-opacity=".14"/>
+<circle cx="206" cy="170" r="129" stroke="#9befff" stroke-opacity=".18" stroke-dasharray="3 8"/>
+<rect x="129" y="58" width="172" height="226" rx="14" fill="url(#glass35)" stroke="#6b9ebd" transform="rotate(18 215 171)"/>
+<rect x="123" y="54" width="172" height="226" rx="14" fill="#699aba" transform="rotate(7 215 171)"/>
+<g transform="rotate(-7 200 170)">
+<rect x="110" y="49" width="172" height="226" rx="12" fill="url(#page35)"/>
+<rect x="130" y="73" width="38" height="37" rx="7" fill="#24496a"/>
+<path d="M140 99v-8m9 8V82m9 17V87" stroke="#8ff1d6" stroke-width="4"/>
+<path d="M182 82h76" stroke="#1b3859" stroke-width="8"/>
+<path d="M182 98h52M130 131h129m-129 15h104m-104 15h116m-116 15h130m-130 15h76" stroke="#8ba9c2" stroke-width="6"/>
+<path d="M131 242q19-39 17-11t24-11l-6 15 23-5" stroke="#244769" stroke-width="3"/>
+<circle cx="233" cy="229" r="21" stroke="#128987" stroke-width="4"/><path d="m223 229 7 7 14-15" stroke="#128987" stroke-width="5"/>
+</g>
+<path d="M82 84V48h36m163 0h36v36M82 251v36h36m163 0h36v-36" stroke="#87ffde" stroke-width="4" stroke-linecap="round"/>
+<path fill="url(#beam35)" d="M63 92h275v77H63z"/><path d="M63 169h275" stroke="#51ffda" stroke-width="3"/>
+<g transform="translate(273 212)"><rect width="83" height="62" rx="15" fill="#0c324a" stroke="#509f9f"/><path d="M16 20h27M16 31h50M16 42h40" stroke="#7cf2d7" stroke-width="4" stroke-linecap="round"/></g>
+</svg>
+<div class=kicker>اسکن و آماده‌سازی چاپ</div><h1>سند جدید</h1><p>عکس یا PDF را اینجا بکشید یا با دوربین اسکن کنید.</p>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
 <button id=drop><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V4q0-2 2-2h8l6 6v12q0 2-2 2H6q-2 0-2-2ZM14 2v6h6M9 14h6m-3-3v6"/></svg><span><strong>افزودن عکس یا PDF</strong>انتخاب از دستگاه یا کشیدن فایل</span></button>
@@ -279,7 +375,18 @@ main:not(:has(article)) nav:before{content:'سندهای ذخیره‌شده ر�
 </div><div id=msg role=status></div></aside>
 <nav><button id=library>بایگانی و پشتیبان</button><b id=count></b><button id=clear>سند جدید</button><button id=sort>ترتیب نام فایل</button><button id=save>دانلود PDF</button><button class=primary id=send>چاپ مستقیم</button></nav>
 <p>برای اعداد محو، پردازش «متن کم‌رنگ» را انتخاب کنید. حالت «اصلی» رنگ و نور را تغییر نمی‌دهد.</p>
-<div id=reviewDesk hidden><div class=row><b>مرور هوشمند سند</b><span role=status id=reviewCount></span></div><div id=reviewRail aria-label="رفتن به صفحه" role=group></div></div><div id=grid></div><footer><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>ذخیرهٔ صفحات دستی است • پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
+<div id=reviewDesk hidden><div class=row><b>مرور هوشمند سند</b><span role=status id=reviewCount></span><button class=toolIcon id=runLab>اصلاح هوشمند سند</button></div><div id=reviewRail aria-label="رفتن به صفحه" role=group></div></div><div id=grid></div><footer><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>ذخیرهٔ صفحات دستی است • پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
+<dialog id=toneLab aria-labelledby=labTitle>
+<h2 id=labTitle>اصلاح هوشمند سند</h2>
+<div id=labStatus role=status></div>
+<div id=labResult hidden>
+<div id=choices aria-label="صفحات پیشنهادی"></div>
+<div id=labImages></div>
+<div id=measurement aria-live=polite></div>
+<label><input id=useTone type=checkbox>اصلاح این صفحه اعمال شود</label>
+</div>
+<div class=row><button id=acceptLab hidden></button><button id=closeLab>انصراف</button></div>
+</dialog>
 <dialog id=privacy><h3>حریم خصوصی و نگهداری اسناد</h3><p>کادر و جهت هوشمند در اولین استفاده فایل‌های پردازش را از همین سایت دریافت می‌کنند. حجم هر دو ابزار روی هم حدود ۲۳ مگابایت است. تصویر در مرورگر پردازش می‌شود.</p><p>اسکن، اصلاح تصویر و خواندن متن روی دستگاه انجام می‌شوند. برنامه فایل‌ها را برای پردازش به سرور نمی‌فرستد. در نسخهٔ وب میزبان درخواست‌های عادی وب را دریافت می‌کند. در صورت انتخاب اشتراک یا چاپ، فایل به مقصد انتخابی شما می‌رود.</p><p>دسترسی به دوربین اختیاری است. می‌توانید از انتخاب فایل استفاده کنید. نسخهٔ بایگانی محلی رمزگذاری جداگانه ندارد. از قفل دستگاه استفاده کنید. بایگانی وب و اپ جدا هستند.</p><p>قبل از پاک کردن داده‌ها یا حذف برنامه پشتیبان بگیرید. برای حذف سند به بایگانی بروید. فایل‌های دانلودشده را جداگانه حذف کنید. متن استخراج‌شده و ارقام را با اصل سند بررسی کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog><div id=paper></div>
 <dialog id=how><h3>نصب چاپیار</h3><p>لینک امن برنامه را در مرورگر اصلی دستگاه باز کنید.</p><p>اندروید و ویندوز • در منوی Chrome یا Edge گزینهٔ Install app یا Add to Home screen را بزنید.</p><p>آیفون • در Safari از منوی اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog>
 <dialog id=edit aria-labelledby=cropTitle><h3 id=cropTitle>تنظیم کادر و اصلاح زاویه</h3><div id=guide role=status>گوشه‌ها را تا لبهٔ کاغذ بکشید. گوشهٔ زرد انتخاب شده است.</div><canvas id=board role=img aria-label="کادر برش و گوشهٔ انتخابی"></canvas>
@@ -800,7 +907,7 @@ async function load(files){
  }
 }
 $('drop').onclick=()=>$('files').click();$('files').onchange=e=>{load(e.target.files);e.target.value=''};
-window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();if(!chooser.open)load(e.dataTransfer.files)};
+window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();if(!document.querySelector("dialog[open]"))load(e.dataTransfer.files)};
 // Use only files supplied by an explicit paste, never read the clipboard in the background.
 window.addEventListener('paste',e=>{
  if(busy||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
@@ -911,6 +1018,127 @@ function reviewScans(){
  $('reviewCount').textContent=flagged?fa(flagged)+' صفحه برای بررسی':'مورد مشکوکی پیدا نشد'
 }
 
+const toolPaths=["M4 3v15h17M3 6h15v15", "M12 3v18M9 5H3v14h6m6 0h6V5h-6", "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5", "M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M8 8h8m-4 0v9", "M3 17h18M3 12l18-6M3 21h18", "M9 5l7 7-7 7", "M15 5l-7 7 7 7", "M19 11a8 8 0 1 1-3-6l4 4m0-6v6h-6", "M5 10a8 8 0 1 1 0 6M4 4v7h7", "M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7", "M4 7h16v14H4zM3 3h18v4H3zM10 11h4", "M4 4h16v16H4zM7 12h10m-5-5v10", "M3 6h11M3 12h8M3 18h5m10-13v15m-4-4 4 4 4-4", "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5", "M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z", "M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"];
+function toolSymbol(b,i){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.innerHTML='<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="'+toolPaths[i]+'"/>';
+ b.prepend(svg)
+}
+['library','clear','sort','save','send','runLab'].forEach((id,i)=>toolSymbol($(id),10+i));
+// Compare the same stroke positions across candidate renderings at a bounded scale.
+function scanSample(c){
+ const k=Math.min(1,640/Math.max(c.width,c.height));
+ const w=Math.max(1,Math.round(c.width*k)),h=Math.max(1,Math.round(c.height*k));
+ const g=canvas(w,h).getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);
+ return g.canvas
+}
+function inkMetrics(c,anchors){
+ const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;
+ const L=new Uint8Array(w*h),hist=new Uint32Array(256);
+ let color=0,dense=0;
+ for(let i=0,j=0;i<L.length;i++,j+=4){
+  const y=L[i]=(d[j]+2*d[j+1]+d[j+2])>>2;
+  hist[y]++;if(y<45)dense++;
+  if(Math.max(d[j],d[j+1],d[j+2])-Math.min(d[j],d[j+1],d[j+2])>30)color++
+ }
+ let paper=255,n=L.length*.15;
+ while(paper>0&&(n-=hist[paper])>0)paper--;
+ const edge=i=>Math.max(Math.min(L[i-3],L[i+3]),Math.min(L[i-3*w],L[i+3*w]))-L[i];
+ if(!anchors){
+  anchors=[];
+  for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){
+   const i=y*w+x;
+   if(edge(i)>=10)anchors.push(i)
+  }
+ }
+ let sum=0,kept=0;
+ for(const i of anchors){
+  const e=edge(i);sum+=Math.max(0,Math.min(e,110));if(e>=8)kept++
+ }
+ return {anchors,ink:Math.round(sum/Math.max(1,anchors.length)),paper,kept,color,dense:dense/L.length}
+}
+function chooseTone(p,scratch){
+ const before=scanSample(p.c),base=inkMetrics(before),r=inspectScan(p);
+ if(r.blank||p.lastAssist||base.anchors.length<60||base.dense>.28||base.color>before.width*before.height*.18)return;
+ const dark=base.paper<190;
+ if(!dark&&!r.faint&&base.ink>=53)return;
+ const options=dark?[[0,18,0],[7,10,5],[0,32,12]]:[[6,0,12],[6,0,28],[7,0,16]];
+ let best;
+ for(const [filter,light,contrast] of options){
+  const settings={filter,light,contrast};
+  paint({...p,...settings,c:scratch,resolution:null,wait:null});
+  const after=scanSample(scratch),m=inkMetrics(after,base.anchors);
+  if(m.kept<base.kept*.94||m.color<base.color*.7||m.dense>base.dense+.08||m.paper<base.paper-5)continue;
+  const gain=dark?m.paper-base.paper:m.ink-base.ink;
+  if(gain<(dark?15:6)||m.ink<base.ink*.9)continue;
+  const score=Math.min(m.paper,248)+Math.min(m.ink,68)-m.dense*140;
+  if(!best||score>best.score)best={p,before,after,settings,score,dark,
+   from:dark?base.paper:base.ink,to:dark?m.paper:m.ink,selected:true}
+ }
+ return best
+}
+const lab=$('toneLab');
+let labJob=null;
+function closeLab(){
+ labJob=null;$('choices').replaceChildren();$('labImages').replaceChildren()
+}
+function labCount(job){
+ const n=job.items.filter(t=>t.selected).length;
+ $('acceptLab').disabled=!n;
+ $('acceptLab').textContent=n?'اعمال روی '+fa(n)+' صفحه':'صفحه‌ای انتخاب نشده'
+}
+function previewTone(item){
+ for(const b of $('choices').children)b.setAttribute('aria-pressed',String(b===item.button));
+ $('labImages').replaceChildren();
+ for(const [img,text] of [[item.before,'فعلی'],[item.after,'پیشنهادی']]){
+  const block=document.createElement('div'),label=document.createElement('b');
+  label.textContent=text;block.append(label,img);$('labImages').append(block)
+ }
+ $('measurement').textContent=(item.dark?'روشنایی زمینه':'اختلاف روشنایی نوشته و زمینه')+' از '+fa(item.from)+' به '+fa(item.to)+' در مقیاس ۲۵۵ رسیده است.';
+ $('useTone').checked=item.selected;
+ $('useTone').onchange=()=>{
+  item.selected=$('useTone').checked;item.button.classList.toggle('picked',item.selected);labCount(labJob)
+ }
+}
+$('runLab').onclick=async()=>{
+ if(!pages.length||busy||lab.open)return;
+ flushTone();
+ const job=labJob={items:[]},scratch=canvas(1,1);
+ $('labResult').hidden=true;$('acceptLab').hidden=true;
+ $('labStatus').textContent='در حال بررسی…';lab.showModal();
+ try{
+  for(const [i,p] of pages.entries()){
+   $('labStatus').textContent='بررسی صفحهٔ '+fa(i+1)+' از '+fa(pages.length);
+   await new Promise(resolve=>setTimeout(resolve,16));
+   if(job!==labJob||!lab.open)return;
+   const item=chooseTone(p,scratch);
+   if(!item)continue;
+   const b=item.button=document.createElement('button');
+   b.textContent='صفحهٔ '+fa(i+1);b.className='picked';b.onclick=()=>previewTone(item);
+   job.items.push(item);$('choices').append(b)
+  }
+  const n=job.items.length;
+  $('labStatus').textContent=n?fa(n)+' پیشنهاد برای نور و خوانایی':'اصلاح مطمئنی برای نور یا خوانایی پیدا نشد. صفحات تغییری نکردند.';
+  if(n){
+   $('labResult').hidden=false;$('acceptLab').hidden=false;
+   previewTone(job.items[0]);labCount(job)
+  }
+ }catch{ $('labStatus').textContent='بررسی کامل نشد. تعداد صفحه‌های کمتری را امتحان کنید.' }
+ finally{scratch.width=scratch.height=1}
+};
+$('acceptLab').onclick=()=>{
+ if(!labJob)return;
+ for(const {p,settings,selected} of labJob.items){
+  if(!selected||!pages.includes(p))continue;
+  p.lastAssist={filter:p.filter,contrast:p.contrast,light:p.light};
+  Object.assign(p,settings);paint(p)
+ }
+ lab.close();show()
+};
+$('closeLab').onclick=()=>lab.close();
+lab.onclose=()=>{if(!lab.open)closeLab()};
+
 function show(){
  const help=$('toneHelp'),mode=$('mode').selectedIndex;
  const tip=mode===7?'در حالت «کاغذ سفید» کاهش سایه همیشه فعال است. برای مقایسه با اصل، تصویر را باز کنید.':
@@ -976,7 +1204,7 @@ controls.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
  clearTimeout(p.wait);syncTone();paint(p)
 });
 syncTone();
-function btn(label,fn,disabled=false){let b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fn();show()};card.lastChild.append(b)}
+function btn(label,fn,disabled=false){let b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fn();show()};b.className='toolIcon';toolSymbol(b,card.lastChild.childElementCount);card.lastChild.append(b)}
 btn(p.q?'ویرایش کادر':'برش و زاویه',()=>crop(p));btn('قبل و بعد',()=>comparePage(p));
 btn('ذخیرهٔ PNG',()=>{
  flushTone();
@@ -1061,7 +1289,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۳۴ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۳۵ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

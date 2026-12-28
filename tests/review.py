@@ -38,6 +38,26 @@ with sync_playwright() as pw:
     for width in (320,390,900,1280):
         page.set_viewport_size(dict(width=width,height=820))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+    original=page.evaluate("pages.map(p=>p.c.toDataURL())")
+    page.click('#runLab')
+    page.locator('#acceptLab').wait_for(timeout=7000)
+    print(page.evaluate("labJob.items.map(v=>[v.p.name,v.from,v.to])"))
+    assert page.evaluate("labJob.items.every(v=>v.to>v.from) && labJob.items.length===2")
+    for w in [320,390,1280]:
+        page.set_viewport_size(dict(width=w,height=820))
+        assert page.evaluate('lab.scrollWidth<=lab.clientWidth')
+    page.click('#closeLab')
+    assert page.evaluate("pages.map(p=>p.c.toDataURL())")==original
+    page.click('#runLab')
+    page.locator('#acceptLab').wait_for(timeout=7000)
+    page.locator('#choices button').last.click()
+    page.uncheck('#useTone')
+    page.click('#acceptLab')
+    assert page.evaluate("pages.map(p=>p.c.toDataURL())")[:2]==original[:2]
+    assert page.evaluate("pages[2].c.toDataURL()")!=original[2]
+    assert page.evaluate("pages.slice(3).map(p=>p.c.toDataURL())")==original[3:]
+    page.get_by_text('لغو اصلاح پیشنهادی',exact=True).first.click()
+    assert page.evaluate("pages.map(p=>p.c.toDataURL())")==original
     page.locator('#reviewRail button').nth(2).click()
     assert page.evaluate("document.activeElement===$('grid').children[2]")
     before=page.evaluate('pages[2].c.toDataURL()')
