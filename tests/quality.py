@@ -16,7 +16,7 @@ with sync_playwright() as pw:
       const results=[];
       for(const [a,b] of [[310,220],[96,290],[240,305],[300,90]])
       for(const angle of [0,12,26,-18])
-      for(const bg of [55,216,232]){
+      for(const bg of [55,216,232,235,241]){
         const c=canvas(900,900),g=c.getContext('2d');
         g.fillStyle='rgb('+[bg,bg,bg]+')';g.fillRect(0,0,900,900);
         g.translate(450,450);g.rotate(angle*Math.PI/180);
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     print(len(results),len(failures),failures)
     rejected=page.evaluate("""()=>{
       const out=[];
-      for(let kind=0;kind<5;kind++){
+      for(let kind=0;kind<8;kind++){
         const c=canvas(800,700),g=c.getContext('2d');
         g.fillStyle='#eee';g.fillRect(0,0,800,700);
         if(kind===1||kind===2){
@@ -44,7 +44,8 @@ with sync_playwright() as pw:
           if(kind===2){g.font='24px sans-serif';g.fillStyle='black';g.fillText('فاکتور فروش ۱۲۳۴',100,70)}
         }
         if(kind===3){g.fillStyle='white';g.beginPath();g.arc(400,350,240,0,7);g.fill()}
-        if(kind===4){g.fillStyle='white';g.fillRect(50,90,320,500);g.fillRect(430,90,320,500)}
+        if(kind>=4&&kind<=6){g.fillStyle=["white","#ebebeb","#f1f1f1"][kind-4];g.fillRect(50,90,320,500);g.fillRect(430,90,320,500)}
+        if(kind===7){g.fillStyle="#ebebeb";for(let j=120;j<580;j+=25)g.fillRect(90,j,620,3)}
         out.push(!detect(c))
       }
       return out

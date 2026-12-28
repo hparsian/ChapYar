@@ -100,7 +100,7 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۶</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۷</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
@@ -672,7 +672,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۶ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۷ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1065,13 +1065,29 @@ function paleSheet(src){
  rim.sort((a,b)=>a-b);
  const bg=rim[rim.length>>1],noise=rim[Math.floor(.96*rim.length)]-rim[Math.floor(.04*rim.length)];
  if(noise>14)return null;
- const limit=bg+Math.max(4,noise+2),points=[];
+ // On a uniform light surface, look for a second near-white paper tone.
+ // Limit the dark band so ink and table rules cannot define the silhouette.
+ let polarity=1,step=Math.max(4,noise+2);
+ if(noise<=1&&bg>=200){
+  let light=0,dark=0,strong=0;
+  for(const l of L){
+   const delta=l-bg;
+   if(delta>=4)strong++;
+   if(delta>=3)light++;
+   if(delta<=-3&&delta>=-20)dark++
+  }
+  if(strong<L.length*.06&&Math.max(light,dark)>=L.length*.08){
+   polarity=dark>light?-1:1;step=3
+  }
+ }
+ const paper=l=>polarity===1?l>=bg+step:l<=bg-step&&l>=bg-20;
+ const points=[];
  let total=0;
  for(let y=3;y<h-3;y++){
   let first=-1,last=-1;
   for(let x=3;x<w-3;x++){
    const k=y*w+x;
-   if(L[k]<limit||L[k-1]<limit||L[k+1]<limit||L[k-w]<limit||L[k+w]<limit)continue;
+   if(!paper(L[k])||!paper(L[k-1])||!paper(L[k+1])||!paper(L[k-w])||!paper(L[k+w]))continue;
    if(first<0)first=x;
    last=x;total++
   }
@@ -1122,9 +1138,9 @@ function paleSheet(src){
     const u=Math.round(x+(a-x)*j/25+r*(y-b)/len),v=Math.round(y+(b-y)*j/25+r*(a-x)/len);
     return u>=0&&u<w&&v>=0&&v<h?L[v*w+u]:NaN
    };
-   if(Math.max(read(1),read(3),read(5))>=limit&&(Math.abs(read(-6)-bg)<=noise+2||Math.abs(read(-9)-bg)<=noise+2))ok++
+   if((paper(read(1))||paper(read(3))||paper(read(5)))&&(Math.abs(read(-6)-bg)<=noise+2||Math.abs(read(-9)-bg)<=noise+2))ok++
   }
-  if(ok<18)return null;
+  if(ok<(step===3?21:18))return null;
   q.push([(x+3*Math.sign(x-cx))/(w-1),(y+3*Math.sign(y-cy))/(h-1)])
  }
  if(!valid(q)||q.flat().some(v=>v<0||v>1))return null;
@@ -1149,7 +1165,7 @@ function detect(src){
    const bg=rim[0];
    let brighter=0;
    for(let i=1;i<bytes.length;i+=4)if(bytes[i]>bg+4)brighter++;
-   if(brighter>650){
+   if(brighter>650||bg>=200){
  // A continuous strip of the background between two sheets is not paper.
  for(const vertical of [true,false]){
   let run=0;
