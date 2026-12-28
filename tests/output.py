@@ -20,6 +20,28 @@ with sync_playwright() as pw:
     assert not page.is_visible('#size')
     page.click('#send')
     assert page.is_visible('#size') and page.evaluate('calls===0')
+    page.locator('#sheetPreview').scroll_into_view_if_needed()
+    box=page.locator('#sheetPreview').bounding_box()
+    x,y=box['x']+box['width']/2,box['y']+box['height']/2
+    page.mouse.move(x,y)
+    pos=page.evaluate('[scrollY,chooser.scrollTop]')
+    page.mouse.wheel(0,-240)
+    page.wait_for_timeout(250)
+    assert page.locator('#sheetPreview').bounding_box()['height']>box['height']*1.3
+    assert page.evaluate('[scrollY,chooser.scrollTop]')==pos
+    start=page.evaluate("$('sheetStage').scrollTop")
+    page.mouse.down()
+    page.mouse.move(x,y-25)
+    page.mouse.up()
+    assert page.evaluate("$('sheetStage').scrollTop")>start+15
+    page.mouse.wheel(0,300)
+    page.wait_for_timeout(250)
+    assert abs(page.locator('#sheetPreview').bounding_box()['height']-box['height'])<1
+    assert page.evaluate('[scrollY,chooser.scrollTop]')==pos
+    page.click('#sheetPlus')
+    assert page.evaluate("sheetZoom>1")
+    page.click('#sheetFit')
+    assert page.evaluate("sheetZoom===1")
     page.select_option('#size','A3')
     page.click('#cancelOutput')
     page.wait_for_timeout(150)
@@ -98,5 +120,19 @@ with sync_playwright() as pw:
     assert printed.count(b"/Subtype /Image")>=2
     assert page.locator('#grid section canvas').count()==2
     assert not errors,errors
+    page=browser.new_page(viewport=dict(width=1280,height=800))
+    page.goto('http://127.0.0.1:%s/'%server.server_port)
+    assert page.is_visible('#install')
+    page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+    assert not page.is_visible('#install')
+    page.reload()
+    assert not page.is_visible('#install')
+    page.evaluate("window.dispatchEvent(new Event('beforeinstallprompt'))")
+    page.locator('#install').wait_for(state='visible',timeout=3000)
+    page.add_init_script("""const realMedia=window.matchMedia.bind(window);
+        window.matchMedia=q=>q.includes('display-mode: standalone')?
+            {matches:true,addEventListener(){}}:realMedia(q)""")
+    page.reload()
+    assert not page.is_visible('#install')
     browser.close()
 server.shutdown()

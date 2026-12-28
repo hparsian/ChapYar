@@ -21,8 +21,16 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #choose select{max-width:70%;padding:6px;font-size:15px}
 #choose button{flex:1;padding:8px 4px}
 #choose .row{margin-top:12px}
-#sheetPreview{display:block;width:auto;height:auto;max-height:24dvh;max-width:98%;box-shadow:0 2px 10px #16334533;margin:auto;cursor:default}
-#sheetStage{margin-top:12px;padding:12px;border-radius:14px;background:#edf2f4}
+html:has(#choose[open]){overflow:hidden}
+#choose{overscroll-behavior:contain}
+#sheetPreview{display:block;width:auto;height:auto;max-height:100%;max-width:100%;flex:none;box-shadow:0 2px 10px #16334533;margin:auto;cursor:zoom-in}
+#sheetStage{margin-top:10px;height:26dvh;min-height:120px;display:flex;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;contain:inline-size;border-radius:12px;background:#dce6eb}
+#sheetStage.zoomed canvas{max-width:none;max-height:none;cursor:grab}
+#sheetStage.zoomed canvas:active{cursor:grabbing}
+#choose #sheetTools{justify-content:center;gap:6px;margin-top:6px}
+#choose #sheetTools button{flex:none;padding:4px 10px;min-width:44px}
+#install[hidden]{display:none}
+@media(display-mode:standalone),(display-mode:window-controls-overlay){#install{display:none}}
 #choose #sheetPager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
 #choose #sheetPager button{width:auto;flex:none;padding:6px 12px;color:#075f58}
 #sheetNumber{flex:1;font-size:14px;font-weight:650}
@@ -167,7 +175,7 @@ nav button{font-size:13px;padding:8px}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۱</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۲</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
 <svg class="scanArt" aria-hidden="true" viewBox="0 0 320 226" fill="none">
@@ -255,7 +263,8 @@ nav button{font-size:13px;padding:8px}
 <label>حاشیه <select id=margin><option value=6>۶ میلی‌متر</option><option value=10>۱۰ میلی‌متر</option><option value=15>۱۵ میلی‌متر</option></select></label>
 
 <button id=mono type=button aria-pressed=false>سیاه‌وسفید برای همهٔ صفحات</button>
-<div id=sheetStage><canvas id=sheetPreview role=img></canvas></div>
+<div id=sheetStage dir=ltr><canvas id=sheetPreview role=img></canvas></div>
+<div id=sheetTools class=row dir=ltr><button id=sheetMinus aria-label="کوچک کردن پیش‌نمایش">−</button><button id=sheetFit dir=rtl>کل صفحه</button><button id=sheetPlus aria-label="بزرگ کردن پیش‌نمایش">＋</button></div>
 <div id=sheetPager><button id=sheetBack aria-label="صفحهٔ قبلی">قبلی</button><span id=sheetNumber role=status></span><button id=sheetNext aria-label="صفحهٔ بعدی">بعدی</button></div>
 <div id=sheetInfo aria-live=polite></div><div id=sheetWarning role=status hidden></div>
 <small id=printTip>در پنجرهٔ چاپگر همین اندازه و مقیاس ۱۰۰٪ را بررسی کنید.</small>
@@ -371,9 +380,45 @@ function fitScale(c,x,y,m){
  if(turnForPrint(c,x,y))[x,y]=[y,x];
  return Math.min((x-2*m)/c.width,(y-2*m)/c.height)
 }
+const stage=$('sheetStage'),proofSheet=$('sheetPreview');
+let sheetZoom=1,sheetDrag;
+function zoomSheet(next,point){
+ const box=stage.getBoundingClientRect(),old=proofSheet.getBoundingClientRect();
+ const x=point?.clientX??box.left+box.width/2,y=point?.clientY??box.top+box.height/2;
+ const base=old.width/sheetZoom;
+ sheetZoom=Math.min(10,Math.max(1,next));
+ stage.classList.toggle('zoomed',sheetZoom>1);
+ proofSheet.style.width=sheetZoom===1?'':base*sheetZoom+'px';
+ $('sheetFit').textContent=sheetZoom===1?'کل صفحه':'کل صفحه · '+fa(Math.round(sheetZoom*100))+'٪';
+ if(sheetZoom===1){stage.scrollTo(0,0);return}
+ const now=proofSheet.getBoundingClientRect();
+ stage.scrollLeft+=now.left+(x-old.left)*now.width/old.width-x;
+ stage.scrollTop+=now.top+(y-old.top)*now.height/old.height-y
+}
+$('sheetFit').onclick=()=>zoomSheet(1);
+$('sheetPlus').onclick=()=>zoomSheet(sheetZoom*1.5);
+$('sheetMinus').onclick=()=>zoomSheet(sheetZoom/1.5);
+stage.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1;
+ const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
+ if(delta)zoomSheet(sheetZoom*Math.exp(-delta*.0025),e)
+},{passive:false});
+stage.onpointerdown=e=>{
+ if(e.pointerType!=='mouse'||e.button!==0||sheetZoom===1)return;
+ stage.setPointerCapture(e.pointerId);
+ sheetDrag={id:e.pointerId,x:e.clientX+stage.scrollLeft,y:e.clientY+stage.scrollTop}
+};
+stage.onpointermove=e=>{
+ if(sheetDrag?.id===e.pointerId)stage.scrollTo(sheetDrag.x-e.clientX,sheetDrag.y-e.clientY)
+};
+stage.onlostpointercapture=()=>sheetDrag=null;
+proofSheet.onclick=e=>{if(sheetZoom===1)zoomSheet(2,e)};
+window.addEventListener('resize',()=>{if(chooser.open)zoomSheet(1)});
 function updateOutput(){
+ zoomSheet(1);
  const [x,y,m]=sheetLayout();
- const c=$('sheetPreview'),k=400/Math.max(x,y);
+ const c=$('sheetPreview'),k=1440/Math.max(x,y);
  c.width=Math.round(x*k);c.height=Math.round(y*k);
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
  const src=pages[sheetIndex].c,scale=fitScale(src,x,y,m);
@@ -825,7 +870,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۳۱ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۳۲ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -2143,7 +2188,28 @@ async function connectCamera(){
 };
 
 $('capture').onchange=$('files').onchange;
-let promptInstall;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
+let promptInstall;
+const installedMode=matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)');
+const installKey='chapyar-installed';
+function installVisibility(){
+ let known=false;
+ try{known=localStorage.getItem(installKey)==='1'}catch{}
+ $('install').hidden=!!(device||apple||navigator.standalone||installedMode.matches||known)
+}
+function rememberInstallation(){
+ promptInstall=null;
+ try{localStorage.setItem(installKey,'1')}catch{}
+ $('install').hidden=true
+}
+if(installedMode.matches)rememberInstallation();else installVisibility();
+installedMode.addEventListener?.('change',installVisibility);
+window.addEventListener('storage',e=>{if(e.key===installKey)installVisibility()});
+window.addEventListener('appinstalled',rememberInstallation);
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();promptInstall=e;
+ try{localStorage.removeItem(installKey)}catch{}
+ installVisibility()
+});
 $('install').onclick=async()=>{if(promptInstall){await promptInstall.prompt();promptInstall=null}else $('how').showModal()};
 if(!device&&!apple&&window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
