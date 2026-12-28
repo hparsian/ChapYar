@@ -1,4 +1,4 @@
-<!doctype html><html data-release="46" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="47" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -373,7 +373,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۴۶</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۴۷</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -717,11 +717,13 @@ window.addEventListener('resize',()=>{if(chooser.open)zoomSheet(1)});
 const detailPage=$('detailPage');
 const inspectLow=$('inspectLow');
 let lowPages=[];
-function warnPrintTone(cells){
+function warnPrintIssues(cells){
  // Reuse local scan analysis only for the currently visible sheet.
  const groups={faint:[],darkPaper:[],blank:[]};
- for(const {page} of cells){
+ const sidewaysPages=[];
+ for(const {page,turn} of cells){
   const scan=inspectScan(page);
+  if(scan.axis===(turn?-1:1))sidewaysPages.push(fa(pages.indexOf(page)+1));
   for(const key of Object.keys(groups)){
    if(scan[key])groups[key].push(fa(pages.indexOf(page)+1))
   }
@@ -731,6 +733,7 @@ function warnPrintTone(cells){
  function note(numbers,title,tip){
   if(numbers.length)messages.push(title+(numbers.length===1?' در صفحهٔ ':' در صفحه‌های ')+numbers.join('، ')+'. '+tip)
  }
+ note(sidewaysPages,'احتمال متن به‌پهلو','جهت نوشته‌ها را در پیش‌نمایش بررسی کنید.');
  note(groups.faint,'احتمال چاپ کم‌رنگ','متن و اعداد را بررسی کنید.');
  note(groups.darkPaper,'زمینهٔ تیره','برای کاهش مصرف جوهر، روشنایی را بررسی کنید.');
  note(groups.blank,'احتمال برگهٔ سفید','انتخاب صفحات را بررسی کنید.');
@@ -775,7 +778,7 @@ detailPage.onchange=()=>{
  $('sheetInfo').textContent=name+' • فقط پیش‌نمایش • ابعاد چاپ '+fa(Math.round(proofSheet.width*scale))+' × '+fa(Math.round(proofSheet.height*scale))+' میلی‌متر • '+fa(Math.round(density))+' پیکسل در اینچ';
  $('sheetWarning').hidden=density>=150;
  $('sheetWarning').textContent=reviewTarget(index)+'وضوح این صفحه پایین است. پیش از چاپ، نوشته‌های ریز را بررسی کنید.';
- warnPrintTone([cell]);
+ warnPrintIssues([cell]);
  $('sheetFit').textContent='کل برگه'
 };
 function updateOutput(){
@@ -825,7 +828,7 @@ function updateOutput(){
  reviewTarget();
  $('sheetWarning').hidden=!low;
  $('sheetWarning').textContent=count>1?'وضوح پایین در '+fa(low)+' صفحه از خروجی':dpi<150?'وضوح این صفحه پایین است'+(low>1?' • '+fa(low)+' صفحه در کل':''):fa(low)+' صفحهٔ دیگر وضوح پایینی دارد'
- warnPrintTone(sheet)
+ warnPrintIssues(sheet)
 }
 function setSheetPager(label,total){
  $('sheetNumber').textContent=label;
@@ -1178,7 +1181,8 @@ function inspectScan(p){
  const faint=!blank&&paper>185&&weak>L.length*.004&&strong<weak*.035&&color<L.length*.01;
  const thumb=canvas(64,64),g=thumb.getContext('2d');
  g.imageSmoothingQuality='high';g.drawImage(c,0,0,64,64);
- const result={blank,faint,dark:paper<142,darkPaper:paper<142&&color<L.length*.1,side:!blank&&strong>80&&sideways(c),
+ const axis=!blank&&strong>80?textAxis(c):0;
+ const result={blank,faint,dark:paper<142,darkPaper:paper<142&&color<L.length*.1,axis,side:axis===1,
   pixels:g.getImageData(0,0,64,64).data,ratio:c.width/c.height};
  reviews.set(p,result);return result
 }
@@ -1538,7 +1542,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۴۶ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۴۷ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -2459,10 +2463,12 @@ function alignText(src){
 
 // Count short local contrast transitions. Lines of type cluster along one axis.
 // This only detects the axis. The reader chooses which end is up.
-function sideways(c){
+function sideways(c){return textAxis(c)===1}
+// 1 = vertical lines, -1 = horizontal lines, 0 = insufficient evidence.
+function textAxis(c){
  const scale=Math.min(1,850/Math.max(c.width,c.height));
  const w=Math.round(c.width*scale),h=Math.round(c.height*scale);
- if(Math.min(w,h)<90)return false;
+ if(Math.min(w,h)<90)return 0;
  const g=canvas(w,h).getContext('2d');g.drawImage(c,0,0,w,h);
  const d=g.getImageData(0,0,w,h).data,rows=new Uint32Array(h),cols=new Uint32Array(w);
  let n=0;
@@ -2480,7 +2486,10 @@ function sideways(c){
   while(hi>lo&&(right-=v[hi])>0)hi--;
   return sum*(hi-lo+1)/(n*n)
  }
- return n>260&&score(cols)>Math.max(.35,score(rows)*1.75)
+ if(n<=260)return 0;
+ const vertical=score(cols),horizontal=score(rows);
+ if(vertical>Math.max(.35,horizontal*1.75))return 1;
+ return horizontal>Math.max(.35,vertical*1.75)?-1:0
 }
 const viewer=$('zoom'),preview=viewer.querySelector('canvas');
 let viewing=null,initialTurn=0,zoomFactor=1;
