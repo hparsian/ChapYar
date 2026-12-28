@@ -90,7 +90,7 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۲</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۳</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
@@ -170,10 +170,14 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 <small id=printTip>در پنجرهٔ چاپگر همین اندازه و مقیاس ۱۰۰٪ را بررسی کنید.</small>
 <div class=row><button class=primary id=confirmOutput></button><button id=cancelOutput>انصراف</button></div></dialog>
 <style>
-#live [hidden]{display:none}#live:has(#strip:not([hidden])) video{max-height:39dvh}#live{width:min(660px,96vw);padding:14px}#stage{position:relative;width:fit-content;margin:auto;background:#102e41;border-radius:12px;overflow:hidden}#video{display:block;max-height:55dvh;max-width:100%;width:auto}#overlay{position:absolute;inset:0;pointer-events:none}#comparison{width:min(1080px,96vw)}#comparison div{display:grid;grid-template-columns:1fr 1fr;gap:12px}#comparison img{display:block;width:100%;height:auto}#live .row{justify-content:center}#hint{margin:8px;color:#09675e}#live button{padding:7px 10px}
+#live [hidden]{display:none}
+#live #hint.cameraIssue{background:#fff4e0;border:1px solid #efd4a4;color:#744311;padding:12px;border-radius:12px}
+#live #strip:not([hidden]){padding:8px;border-radius:12px;background:#edf7f6}
+#live #mini{width:52px;height:58px;cursor:default}
+#live .row{gap:8px;flex-wrap:wrap}#live:has(#strip:not([hidden])) video{max-height:39dvh}#live{width:min(660px,96vw);padding:14px}#stage{position:relative;width:fit-content;margin:auto;background:#102e41;border-radius:12px;overflow:hidden}#video{display:block;max-height:55dvh;max-width:100%;width:auto}#overlay{position:absolute;inset:0;pointer-events:none}#comparison{width:min(1080px,96vw)}#comparison div{display:grid;grid-template-columns:1fr 1fr;gap:12px}#comparison img{display:block;width:100%;height:auto}#live .row{justify-content:center}#hint{margin:8px;color:#09675e}#live button{padding:7px 10px}
 @media(max-width:600px){#comparison div{grid-template-columns:1fr}#comparison button{position:sticky;top:0}}
 </style>
-<dialog id=live><div id=stage><video id=video playsinline muted></video><canvas id=overlay></canvas></div><p id=hint aria-live=polite></p><div class=row><label><input id=automatic type=checkbox> ثبت خودکار</label><label><input id=batchScan type=checkbox> چندصفحه‌ای</label><button id=torch hidden>چراغ</button></div><div class=row id=strip hidden><canvas id=mini width=52 height=58></canvas><span id=tally></span><button id=retryScan>تکرار آخرین عکس</button></div><div class=row><button class=primary id=snap>ثبت عکس</button><button id=native>دوربین گوشی</button><button onclick="this.closest('dialog').close()">پایان</button></div></dialog>
+<dialog id=live aria-label="اسکن با دوربین"><div id=stage><video id=video playsinline muted></video><canvas id=overlay></canvas></div><p id=hint aria-live=polite></p><div class=row><label><input id=automatic type=checkbox> ثبت خودکار</label><label><input id=batchScan type=checkbox> چندصفحه‌ای</label><button id=torch hidden>چراغ</button></div><div class=row id=strip hidden><canvas id=mini width=52 height=58></canvas><span id=tally></span><button id=retryScan>تکرار آخرین عکس</button></div><div class=row><button class=primary id=snap>ثبت عکس</button><button id=reconnect class=primary hidden>اتصال دوباره</button><button id=native>دوربین گوشی</button><button onclick="this.closest('dialog').close()">پایان</button></div></dialog>
 <dialog id=comparison><button onclick="this.parentNode.close()">بستن ×</button><div><b>عکس اصلی<img alt="قبل از پردازش"></b><b>خروجی چاپ<img alt="بعد از پردازش"></b></div></dialog>
 <dialog id=reader><h3>استخراج متن فارسی و انگلیسی</h3><small>در اولین استفاده فایل‌های تشخیص متن دانلود می‌شوند. تصویر روی دستگاه می‌ماند.</small><p id=progress role=status></p><textarea id=result dir=auto style="width:100%;height:38vh;font:16px/1.8 Tahoma"></textarea><button id=copyText class=primary>کپی متن</button> <button onclick="this.parentNode.close()">بستن</button></dialog><dialog id=zoom aria-label="بررسی و چرخش صفحه">
 <div class=row><button id=leftView>↶ چپ</button><button id=rightView>↷ راست</button><button id=undoView>بازگردانی</button><button class=primary onclick="this.closest('dialog').close()">تأیید</button></div>
@@ -622,7 +626,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۲ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۳ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1659,13 +1663,50 @@ $('torch').onclick=async()=>{
  catch{$('torch').hidden=true}
 };
 
-function shutdown(){
- anchor=null;lastTime=-1;
- session++;clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;last=null;stable=0
+let cameraPaused=false;
+function cameraHint(text){
+ if($('hint').textContent!==text)$('hint').textContent=text
 }
-live.onclose=shutdown;
+function shutdown(){
+ anchor=null;lastTime=-1;cameraPaused=false;
+ session++;clearTimeout(timer);
+ for(const track of stream?.getTracks()||[]){
+  track.onended=track.onmute=track.onunmute=null;
+  track.stop()
+ }
+ stream=null;video.srcObject=null;last=null;stable=0;
+ $('snap').disabled=true;$('torch').hidden=true;
+ overlay.width=1;overlay.height=1;
+ $('mini').getContext('2d').clearRect(0,0,52,58)
+}
+function cameraFailure(id,message){
+ if(id!==session||!live.open)return;
+ shutdown();scanStrip();
+ $('stage').hidden=true;$('snap').hidden=true;
+ $('reconnect').hidden=false;$('retryScan').disabled=true;
+ $('hint').classList.add('cameraIssue');cameraHint(message)
+}
+function pauseCamera(id,paused){
+ if(id!==session||!live.open||!stream)return;
+ cameraPaused=paused;stable=0;anchor=last=null;clearTimeout(timer);
+ overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height);
+ $('snap').disabled=true;
+ $('hint').classList.toggle('cameraIssue',paused);
+ if(paused){
+  cameraHint('تصویر دوربین موقتاً قطع است. ثبت عکس متوقف شد.');
+  $('reconnect').hidden=false;
+ }else{
+  $('reconnect').hidden=true;
+  if(waitingPage){$('snap').disabled=false;cameraHint('برگه را عوض کنید و صفحهٔ بعد را بزنید')}
+  else cameraHint('در انتظار تصویر تازه…');
+  timer=setTimeout(scanFrame,180)
+ }
+}
+live.onclose=()=>{if(!live.open)shutdown()};
 window.addEventListener('pagehide',()=>{if(live.open)live.close();shutdown()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&live.open)live.close()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&live.open){shutdown();live.close()}
+});
 function captureAdvice(ctx,q,w,h){
  if(!q&&ctx.canvas.proposal)return 'چند مرز احتمالی • برگه را جدا کنید یا دستی عکس بگیرید';
  if(!q)return 'هر چهار لبه را در تصویر بگیرید';
@@ -1685,7 +1726,7 @@ function captureAdvice(ctx,q,w,h){
  return ''
 }
 function scanFrame(){
- if(!live.open||!stream)return;
+ if(!live.open||!stream||cameraPaused)return;
  if(waitingPage){timer=setTimeout(scanFrame,180);return}
  if(video.readyState>=2&&video.videoWidth&&video.currentTime!==lastTime){
   lastTime=video.currentTime;
@@ -1696,14 +1737,14 @@ function scanFrame(){
   else {stable++;last=q.map(([x,y],i)=>[.6*x+.4*last[i][0],.6*y+.4*last[i][1]])}
   q=last||overlay.proposal;
   if(q){ctx.beginPath();q.forEach(([x,y])=>ctx.lineTo(w*x,h*y));ctx.closePath();ctx.strokeStyle=stable>=3?'#3effb0':'#ffce54';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#22edb21a';ctx.fill()}
-  $('hint').textContent=advice?advice:stable<3?'دوربین را ثابت نگه دارید':'کادر ثابت است • آمادهٔ ثبت';
+  cameraHint(advice||(stable<3?'دوربین را ثابت نگه دارید':'کادر ثابت است • آمادهٔ ثبت'));
   $('snap').disabled=false;
-  if(stable>=5&&$('automatic').checked){captureFrame(true);return}
+  if(stable>=5&&$('automatic').checked&&!document.hidden){captureFrame(true);return}
  }
  timer=setTimeout(scanFrame,180)
 }
 function captureFrame(automatic=false){
- if(!video.videoWidth||!stream)return;
+ if(!live.open||document.hidden||cameraPaused||!video.videoWidth||!stream||video.readyState<2||stream.getVideoTracks()[0]?.readyState!=='live')return;
  let c=canvas(video.videoWidth,video.videoHeight);c.getContext('2d').drawImage(video,0,0);
  let locked=null;
  if(stable>=3&&last){
@@ -1725,17 +1766,28 @@ function captureFrame(automatic=false){
  $('grid').lastChild.scrollIntoView({block:'center'})
 }
 $('snap').onclick=()=>waitingPage?resetScan():captureFrame();
-$('native').onclick=()=>{live.close();$('capture').click()};
-$('cam').onclick=async()=>{
+$('native').onclick=()=>{shutdown();live.close();$('capture').click()};
+$('cam').onclick=()=>{
  if(!navigator.mediaDevices?.getUserMedia)return $('capture').click();
- scanStart=pages.length;resetScan();scanStrip();$('torch').hidden=true;
- const id=++session;live.showModal();overlay.width=1;$('hint').textContent='در انتظار دسترسی به دوربین…';$('snap').disabled=true;
+ scanStart=pages.length;live.showModal();connectCamera()
+};
+$('reconnect').onclick=()=>connectCamera();
+async function connectCamera(){
+ if(!live.open||document.hidden)return;
+ shutdown();resetScan();scanStrip();
+ $('retryScan').disabled=false;
+ $('reconnect').hidden=true;$('snap').hidden=false;$('stage').hidden=false;
+ $('hint').classList.remove('cameraIssue');
+ const id=session;
+ cameraHint('در انتظار دسترسی به دوربین…');
  try{
   let media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false});
   if(id!==session||!live.open){media.getTracks().forEach(t=>t.stop());return}
   stream=media;
   const track=media.getVideoTracks()[0];
-  track.onended=()=>{if(session===id){shutdown();$('snap').disabled=true;$('hint').textContent='ارتباط دوربین قطع شد. پنجره را ببندید و دوباره باز کنید.'}};
+  track.onended=()=>cameraFailure(id,'اتصال دوربین قطع شد. صفحه‌های ثبت‌شده محفوظ‌اند.');
+  track.onmute=()=>pauseCamera(id,true);
+  track.onunmute=()=>pauseCamera(id,false);
   try{
    const caps=track.getCapabilities?.(),opts={};
    if(caps?.torch){$('torch').hidden=false;$('torch').textContent='روشن کردن چراغ'}
@@ -1743,8 +1795,22 @@ $('cam').onclick=async()=>{
    if(Object.keys(opts).length)await track.applyConstraints({advanced:[opts]})
   }catch{}
   if(session!==id||!live.open)return;
-  video.srcObject=media;await video.play();if(id===session)scanFrame()
- }catch(err){if(id===session){shutdown();$('hint').textContent='دوربین در دسترس نیست. از دوربین گوشی یا انتخاب فایل استفاده کنید.'}}
+  video.srcObject=media;await video.play();
+  if(id!==session||!live.open)return;
+  if(track.muted)pauseCamera(id,true);
+  if(pages.length>scanStart&&$('automatic').checked){
+   waitingPage=true;$('snap').textContent='صفحهٔ بعد';
+   if(!cameraPaused){$('snap').disabled=false;cameraHint('برگه را عوض کنید و صفحهٔ بعد را بزنید')}
+  }
+  clearTimeout(timer);scanFrame()
+ }catch(err){
+  const hints={
+   NotAllowedError:'اجازهٔ دوربین داده نشد. در تنظیمات سایت، دسترسی دوربین را فعال کنید.',
+   NotReadableError:'دوربین در دسترس نیست. اگر برنامهٔ دیگری از آن استفاده می‌کند، آن را ببندید.',
+   NotFoundError:'دوربینی پیدا نشد. اتصال دوربین را بررسی کنید یا یک عکس انتخاب کنید.'
+  };
+  cameraFailure(id,hints[err.name]||'راه‌اندازی دوربین انجام نشد. دوباره تلاش کنید یا یک عکس انتخاب کنید.')
+ }
 };
 
 $('capture').onchange=$('files').onchange;

@@ -1,0 +1,71 @@
+"""Run from project root with Python Playwright and Chromium."""
+import threading
+import http.server
+import shutil
+from playwright.sync_api import sync_playwright
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
+    page=browser.new_page(viewport={"width":390,"height":844})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:%s/'%server.server_port)
+    assert not page.is_visible('#choose')
+    page.set_default_timeout(7000)
+    page.evaluate("""()=>{
+      const c=canvas(480,640),g=c.getContext('2d');
+      g.fillStyle='#eee';g.fillRect(0,0,480,640);
+      g.fillStyle='#246';g.fillText('رسید ۱۲۳',100,120);
+      setInterval(()=>g.fillRect(5,5,1,1),70);
+      window.attempts=0;window.streams=[];
+      navigator.mediaDevices.getUserMedia=async opts=>{
+        if(opts.audio!==false)throw Error('audio');
+        if(!attempts++)throw new DOMException('denied','NotAllowedError');
+        let media=c.captureStream(10);streams.push(media);return media
+      }
+    }""")
+    page.click('#cam')
+    page.wait_for_selector('#reconnect')
+    assert 'اجازه' in page.inner_text('#hint') and page.is_disabled('#snap')
+    page.check('#batchScan')
+    page.click('#reconnect')
+    page.click('#snap')
+    page.wait_for_selector('#strip')
+    assert page.evaluate('pages.length===1')
+    page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('mute'))")
+    assert page.is_disabled('#snap')
+    page.evaluate('captureFrame()')
+    assert page.evaluate('pages.length===1')
+    page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('unmute'))")
+    page.wait_for_selector('#snap:enabled')
+    page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('ended'))")
+    page.wait_for_selector('#reconnect')
+    assert page.evaluate("streams[0].getTracks()[0].readyState==='ended' && !video.srcObject")
+    page.check('#automatic')
+    page.click('#reconnect')
+    page.wait_for_selector('#snap:enabled')
+    assert page.evaluate('waitingPage && pages.length===1')
+    page.evaluate("""()=>{
+      Object.defineProperty(document,'hidden',{value:true,configurable:true});
+      document.dispatchEvent(new Event('visibilitychange'))
+    }""")
+    assert page.evaluate("""!live.open && streams.every(s=>!s.active) && !video.srcObject &&
+      !$('mini').getContext('2d').getImageData(0,0,52,58).data.some(Boolean) && pages.length===1""")
+    page.evaluate("""()=>{
+      delete document.hidden;
+      navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>window.grantLate=resolve)
+    }""")
+    page.click('#cam')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#live',state='hidden')
+    assert page.evaluate("""async()=>{
+      const late=canvas(320,320).captureStream(1);
+      grantLate(late);
+      await new Promise(resolve=>setTimeout(resolve,100));
+      return !late.active && !video.srcObject && !stream && pages.length===1
+    }""")
+    assert not errors,errors
+    browser.close()
+server.shutdown()
