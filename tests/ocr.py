@@ -39,8 +39,9 @@ with sync_playwright() as pw:
         page.click('#saveText')
     data=dl.value.path().read_bytes().decode('utf-8-sig')
     assert '۱۲۳۴۵۶۷۸۹۰' in data and '۱۲۳۴۵۶' in data.splitlines()[1]
+    page.evaluate("() => { window.readerClosed = new Promise(done => readerDialog.addEventListener('close', () => done(true), {once:true})) }")
     page.keyboard.press('Escape')
-    page.wait_for_timeout(100)
+    page.evaluate('window.readerClosed')
     assert page.evaluate("!readJob && !resultText.value && !$('numberText').textContent")
     page.context.set_offline(True)
     page.reload()
@@ -51,8 +52,9 @@ with sync_playwright() as pw:
       add(c,'offline');show();await readText(pages[0])
     }''')
     assert '123456' in page.input_value('#result')
+    page.evaluate("() => { window.readerClosed = new Promise(done => readerDialog.addEventListener('close', () => done(true), {once:true})) }")
     page.keyboard.press('Escape')
-    page.wait_for_timeout(120)
+    page.evaluate('window.readerClosed')
     page.evaluate('''()=>{
       window.stopped=0;
       window.Tesseract={createWorker:async()=>({
@@ -61,8 +63,9 @@ with sync_playwright() as pw:
       })};
       window.oldJob=readText(pages[0])
     }''')
+    page.evaluate("() => { window.readerClosed = new Promise(done => readerDialog.addEventListener('close', () => done(true), {once:true})) }")
     page.keyboard.press('Escape')
-    page.wait_for_timeout(120)
+    page.evaluate('window.readerClosed')
     assert page.evaluate('''async()=>{
       Tesseract.createWorker=async()=>({
         terminate:()=>{},recognize:async()=>({data:{text:'new page'}})
@@ -72,6 +75,22 @@ with sync_playwright() as pw:
       await oldJob;
       return stopped===1 && resultText.value==='new page' && $('digitsPanel').hidden
     }''')
+    for width in (320,1280):
+        page.set_viewport_size({'width':width,'height':720})
+        page.fill('#result','اصلاح ۱۲۳')
+        assert 'ذخیره نشده' in page.inner_text('#editStatus')
+        assert page.evaluate('readerDialog.scrollWidth<=readerDialog.clientWidth')
+        page.once('dialog',lambda d:d.dismiss())
+        page.keyboard.press('Escape')
+        assert page.is_visible('#result') and page.input_value('#result')=='اصلاح ۱۲۳'
+        page.fill('#result','new page')
+        assert not page.inner_text('#editStatus')
+    page.fill('#result','اصلاح')
+    page.once('dialog',lambda d:d.accept())
+    page.evaluate("() => { window.readerClosed = new Promise(done => readerDialog.addEventListener('close', () => done(true), {once:true})) }")
+    page.click('#closeReader')
+    page.evaluate('window.readerClosed')
+    assert page.evaluate('!readJob && !resultText.value')
     assert not errors,errors
     browser.close()
 server.shutdown()

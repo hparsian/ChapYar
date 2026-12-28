@@ -33,7 +33,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Pages) as server, sync_pl
     page.goto(base)
     assert page.get_attribute('html','data-release')=='29'
     page.goto(base+'?v='+release)
-    page.wait_for_function('!!navigator.serviceWorker.controller')
+    page.evaluate('() => navigator.serviceWorker.controller ? true : new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", () => resolve(true), {once:true}))')
     page.goto(base)
     assert page.get_attribute('html','data-release')==release
     server.down = True

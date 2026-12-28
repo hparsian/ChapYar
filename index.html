@@ -1,4 +1,4 @@
-<!doctype html><html data-release="39" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="40" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -371,7 +371,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۴۰</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -519,8 +519,8 @@ html:has(#toneLab[open]){overflow:hidden}
 <div class=row><small>تشخیص اولیه</small><bdi id=numberText></bdi><button id=findNumber>انتخاب در متن</button></div>
 </div>
 <textarea id=result aria-label="متن قابل ویرایش" dir=auto spellcheck=false autocomplete=off></textarea>
-<div class=row><button id=copyText class=primary>کپی متن</button><button id=saveText>ذخیرهٔ TXT</button><button onclick="this.closest('dialog').close()">بستن</button></div>
-<small>قبل از بستن، متن ویرایش‌شده را ذخیره کنید.</small>
+<div class=row><button id=copyText class=primary>کپی متن</button><button id=saveText>ذخیرهٔ TXT</button><button id=closeReader>بستن</button></div>
+<small id=editStatus role=status></small>
 </dialog>
 <style>
 html:has(#zoom[open]){overflow:hidden}
@@ -1455,7 +1455,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۳۹ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۴۰ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1491,7 +1491,7 @@ async function downloadFile(blob,name,print=false){
    }
    if(device)device.finish(print,W>H,$('size').value);
    if(apple)apple.postMessage({action:print?'print':'save'})
-  }catch{alert('صدور فایل انجام نشد. عملیات قبلی و فضای خالی دستگاه را بررسی کنید.')}
+  }catch{alert('صدور فایل انجام نشد. عملیات قبلی و فضای خالی دستگاه را بررسی کنید.');return false}
   return
  }
 
@@ -2492,7 +2492,24 @@ viewer.onclose=()=>{preview.width=preview.height=1;viewing=null};
 
 let readJob=null,ocrLibrary;
 const readerDialog=$('reader'),resultText=$('result');
+function warnReaderExit(event){
+ event.preventDefault();event.returnValue=true
+}
+function canLeaveReader(){
+ return !readJob?.dirty||confirm('ویرایش‌های متن ذخیره نشده‌اند. بدون ذخیره ببندید؟')
+}
+$('closeReader').onclick=()=>{if(canLeaveReader())readerDialog.close()};
+readerDialog.oncancel=e=>{if(!canLeaveReader())e.preventDefault()};
 function readerActions(){
+ const dirty=!!readJob && resultText.value!==readJob.baseline;
+ if(readJob)readJob.dirty=dirty;
+ if(dirty)window.addEventListener('beforeunload',warnReaderExit);
+ else window.removeEventListener('beforeunload',warnReaderExit);
+ const status=$('editStatus');
+ const message=dirty?'تغییرات ذخیره نشده‌اند. برای نگهداری متن، ذخیرهٔ TXT را بزنید.':
+  readJob?.exported?'درخواست دانلود ارسال شد. فایل را در دانلودها بررسی کنید.':'';
+ if(status.textContent!==message)status.textContent=message;
+
  const empty=!resultText.value.trim();
  $('saveText').disabled=$('copyText').disabled=empty
 }
@@ -2560,7 +2577,7 @@ resultText.oninput=()=>{
 async function readText(p){
  if(readerDialog.open)return;
  resetReader();flushTone();
- const job=readJob={src:p.c,index:0,words:[],previous:''},note=$('progress');
+ const job=readJob={src:p.c,index:0,words:[],baseline:'',previous:''},note=$('progress');
  const active=()=>readJob===job&&readerDialog.open;
  readerDialog.showModal();note.textContent='آماده‌سازی تشخیص متن روی دستگاه…';
  try{
@@ -2580,7 +2597,7 @@ async function readText(p){
   job.worker=worker;
   const {data}=await worker.recognize(job.src,{}, {text:true,tsv:true});
   if(!active())return;
-  resultText.value=data.text.trim();job.previous=resultText.value;
+  resultText.value=data.text.trim();job.baseline=job.previous=resultText.value;
   job.words=numericWords(data.tsv,resultText.value);
   reviewNumber(0);resultText.readOnly=false;readerActions();
   note.textContent=resultText.value?'اعداد و نام‌ها را با تصویر بررسی کنید.':'متن خوانایی پیدا نشد.'
@@ -2588,7 +2605,11 @@ async function readText(p){
   if(active())note.textContent='تشخیص متن انجام نشد. اتصال اینترنت و فایل را بررسی کنید.'
  }finally{job.worker?.terminate();job.worker=null}
 }
-$('saveText').onclick=()=>downloadFile(new Blob(['\uFEFF',resultText.value],{type:'text/plain;charset=utf-8'}),'ChapYar.txt');
+$('saveText').onclick=async()=>{
+ const job=readJob,text=resultText.value;
+ if(!job||await downloadFile(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}),'ChapYar.txt')===false)return;
+ if(job===readJob){job.baseline=text;job.exported=true;readerActions()}
+};
 $('copyText').onclick=async()=>{
  const job=readJob;resultText.select();
  try{await navigator.clipboard.writeText(resultText.value);if(job===readJob)$('progress').textContent='متن کپی شد.'}
