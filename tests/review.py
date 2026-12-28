@@ -49,6 +49,16 @@ with sync_playwright() as pw:
     assert 'کم‌رنگ در صفحهٔ ۳' in page.inner_text('#sheetWarning')
     page.click('#sheetNext')
     assert 'کم‌رنگ' not in page.inner_text('#sheetWarning')
+    page.select_option('#detailPage','6')
+    assert 'زمینهٔ تیره در صفحهٔ ۶' in page.inner_text('#sheetWarning')
+    page.select_option('#perSheet','4')
+    warning=page.inner_text('#sheetWarning')
+    assert 'سفید در صفحهٔ ۱' in warning and 'کم‌رنگ در صفحهٔ ۳' in warning
+    assert 'تیره' not in warning and '۲' not in warning.split('سفید در صفحهٔ ')[1]
+    page.click('#sheetNext')
+    assert 'تیره در صفحهٔ ۶' in page.inner_text('#sheetWarning')
+    assert 'سفید' not in page.inner_text('#sheetWarning')
+    assert page.evaluate('outputBatch.length===6 && outputBatch.every((p,i)=>p===pages[i])')
     page.click('#cancelOutput')
     original=page.evaluate("pages.map(p=>p.c.toDataURL())")
     page.click('#runLab')
