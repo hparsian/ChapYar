@@ -70,6 +70,25 @@ with sync_playwright() as pw:
     page.click('#sheetNext')
     assert page.is_disabled('#sheetNext')
     page.click('#cancelOutput')
+    page.click('#save')
+    page.select_option('#perSheet','2')
+    page.select_option('#pageScope','odd')
+    assert page.locator('#detailPage option').count()==4
+    page.select_option('#detailPage','3')
+    assert page.evaluate("sheetIndex===1 && proofSheet.width===400 && proofSheet.height===600")
+    assert 'صفحهٔ ۵' in page.inner_text('#sheetInfo')
+    assert page.evaluate("proofSheet.getContext('2d').getImageData(30,30,1,1).data[0]===128")
+    page.click('#sheetPlus')
+    assert page.evaluate("chooser.scrollWidth<=chooser.clientWidth")
+    page.click('#sheetFit')
+    assert page.evaluate("sheetIndex===1 && proofSheet.width===1440")
+    page.select_option('#detailPage','2')
+    with page.expect_download() as chosen:
+        page.click('#confirmOutput')
+    selected=chosen.value.path().read_bytes()
+    assert selected.count(b'/Type /Page ')==2 and selected.count(b'/Subtype /Image')==3
+    page.wait_for_timeout(120)
+    assert page.evaluate('proofSheet.width===1 && pages.length===5')
     assert not errors,errors
     browser.close()
 server.shutdown()

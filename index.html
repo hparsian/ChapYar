@@ -1,4 +1,4 @@
-<!doctype html><html data-release="38" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="39" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -35,6 +35,9 @@ html:has(#choose[open]){overflow:hidden}
 #sheetStage{margin-top:10px;height:26dvh;min-height:120px;display:flex;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;contain:inline-size;border-radius:12px;background:#dce6eb}
 #sheetStage.zoomed canvas{max-width:none;max-height:none;cursor:grab}
 #sheetStage.zoomed canvas:active{cursor:grabbing}
+#choose #detailLabel{background:#233f57;padding:5px 9px;font-size:13px;border-radius:10px;gap:8px;margin:7px 0}
+#choose #detailPage{background:#10263b;color:white;min-width:0;flex:1;font-size:14px;border-color:#5a798d}
+#choose #detailPage:focus-visible{outline:3px solid #69f1cf}
 #choose #sheetTools{justify-content:center;gap:6px;margin-top:6px}
 #choose #sheetTools button{flex:none;padding:4px 10px;min-width:44px}
 #install[hidden]{display:none}
@@ -368,7 +371,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -492,6 +495,7 @@ html:has(#toneLab[open]){overflow:hidden}
 </div><div id=outputProof><div id=sheetStage dir=ltr><canvas id=sheetPreview role=img></canvas></div>
 <div id=sheetTools class=row dir=ltr><button id=sheetMinus aria-label="کوچک کردن پیش‌نمایش">−</button><button id=sheetFit dir=rtl>کل صفحه</button><button id=sheetPlus aria-label="بزرگ کردن پیش‌نمایش">＋</button></div>
 <div id=sheetPager><button id=sheetBack aria-label="صفحهٔ قبلی">قبلی</button><span id=sheetNumber role=status></span><button id=sheetNext aria-label="صفحهٔ بعدی">بعدی</button></div>
+<label id=detailLabel>بررسی صفحه<select id=detailPage aria-describedby=sheetInfo></select></label>
 <div id=sheetInfo aria-live=polite></div><div id=sheetWarning role=status hidden></div>
 </div><div id=outputActions><small id=printTip>در پنجرهٔ چاپگر همین اندازه و مقیاس ۱۰۰٪ را بررسی کنید.</small>
 <div class=row><button class=primary id=confirmOutput></button><button id=cancelOutput>انصراف</button></div></div></dialog>
@@ -653,13 +657,17 @@ function zoomSheet(next,point){
  sheetZoom=Math.min(10,Math.max(1,next));
  stage.classList.toggle('zoomed',sheetZoom>1);
  proofSheet.style.width=sheetZoom===1?'':base*sheetZoom+'px';
- $('sheetFit').textContent=sheetZoom===1?'کل صفحه':'کل صفحه · '+fa(Math.round(sheetZoom*100))+'٪';
+ const fitLabel=$('detailPage').value?'کل برگه':'کل صفحه';
+ $('sheetFit').textContent=sheetZoom===1?fitLabel:fitLabel+' · '+fa(Math.round(sheetZoom*100))+'٪';
  if(sheetZoom===1){stage.scrollTo(0,0);return}
  const now=proofSheet.getBoundingClientRect();
  stage.scrollLeft+=now.left+(x-old.left)*now.width/old.width-x;
  stage.scrollTop+=now.top+(y-old.top)*now.height/old.height-y
 }
-$('sheetFit').onclick=()=>zoomSheet(1);
+$('sheetFit').onclick=()=>{
+ if($('detailPage').value){updateOutput();return}
+ zoomSheet(1)
+};
 $('sheetPlus').onclick=()=>zoomSheet(sheetZoom*1.5);
 $('sheetMinus').onclick=()=>zoomSheet(sheetZoom/1.5);
 stage.addEventListener('wheel',e=>{
@@ -679,7 +687,34 @@ stage.onpointermove=e=>{
 stage.onlostpointercapture=()=>sheetDrag=null;
 proofSheet.onclick=e=>{if(sheetZoom===1)zoomSheet(2,e)};
 window.addEventListener('resize',()=>{if(chooser.open)zoomSheet(1)});
+// Inspect the rendered source pixels directly, without changing the export batch.
+const detailPage=$('detailPage');
+detailPage.onchange=()=>{
+ const selected=detailPage.value;
+ if(!selected){updateOutput();return}
+ const count=+$('perSheet').value,index=Number(selected)-1;
+ sheetIndex=Math.floor(index/count);
+ zoomSheet(1);
+ const [x,y,m]=sheetLayout(outputBatch,count);
+ const sheets=planSheets(outputBatch,count,x,y,m);
+ const cell=sheets[sheetIndex][index%count];
+ setSheetPager('برگهٔ '+fa(sheetIndex+1)+' از '+fa(sheets.length),sheets.length);
+ const {c,turn,scale,page}=cell;
+ proofSheet.width=turn?c.height:c.width;
+ proofSheet.height=turn?c.width:c.height;
+ const g=proofSheet.getContext('2d');
+ if(turn){g.translate(proofSheet.width,0);g.rotate(Math.PI/2)}
+ g.drawImage(c,0,0);
+ const name='صفحهٔ '+fa(pages.indexOf(page)+1);
+ proofSheet.setAttribute('aria-label','جزئیات '+name);
+ const density=25.4/scale;
+ $('sheetInfo').textContent=name+' • فقط پیش‌نمایش • ابعاد چاپ '+fa(Math.round(proofSheet.width*scale))+' × '+fa(Math.round(proofSheet.height*scale))+' میلی‌متر • '+fa(Math.round(density))+' پیکسل در اینچ';
+ $('sheetWarning').hidden=density>=150;
+ $('sheetWarning').textContent='وضوح این صفحه پایین است. پیش از چاپ، نوشته‌های ریز را بررسی کنید.';
+ $('sheetFit').textContent='کل برگه'
+};
 function updateOutput(){
+ detailPage.replaceChildren(new Option('نمای برگه',''));
  zoomSheet(1);
  outputBatch=selectedPages();
  const invalid=!outputBatch.length;
@@ -688,11 +723,16 @@ function updateOutput(){
  $('rangeStatus').classList.toggle('invalid',invalid);
  $('rangeStatus').textContent=invalid?'شماره‌ای بین ۱ و '+fa(pages.length)+' یا بازهٔ صعودی وارد کنید.':
   fa(outputBatch.length)+' از '+fa(pages.length)+' صفحه، به ترتیب سند';
- for(const id of ['sheetStage','sheetTools','sheetPager','sheetInfo','sheetWarning'])$(id).style.display=invalid?'none':'';
+ for(const id of ['sheetStage','sheetTools','sheetPager','sheetInfo','sheetWarning','detailLabel'])$(id).style.display=invalid?'none':'';
  if(invalid)return;
  const count=+$('perSheet').value;
  const [x,y,m]=sheetLayout(outputBatch,count);
  const sheets=planSheets(outputBatch,count,x,y,m),sheet=sheets[sheetIndex];
+ const choices=sheets.flat().map(({page,scale},i)=>{
+  const n=fa(pages.indexOf(page)+1);
+  return new Option('صفحهٔ '+n+(25.4/scale<150?' • وضوح پایین':''),String(i+1))
+ });
+ detailPage.append(...choices);
  const c=$('sheetPreview'),k=1440/Math.max(x,y);
  c.width=Math.round(x*k);c.height=Math.round(y*k);
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
@@ -708,15 +748,18 @@ function updateOutput(){
  if(count>1)$('rangeStatus').textContent=fa(outputBatch.length)+' صفحه روی '+fa(sheets.length)+' برگه • '+(count===2&&x<y?'از بالا به پایین':'از راست به چپ');
  $('printTip').textContent=count>1?'در پنجرهٔ چاپگر، تعداد صفحه در هر برگه را روی ۱ بگذارید.':'در پنجرهٔ چاپگر همین اندازه و مقیاس ۱۰۰٪ را بررسی کنید.';
  c.setAttribute('aria-label','پیش‌نمایش '+label);
- $('sheetNumber').textContent=label;
- $('sheetBack').disabled=sheetIndex===0;
- $('sheetNext').disabled=sheetIndex===sheets.length-1;
- $('sheetBack').hidden=$('sheetNext').hidden=sheets.length===1;
+ setSheetPager(label,sheets.length);
  $('sheetInfo').textContent=(x>y?'افقی':'عمودی')+' • '+fa(Math.round(dpi))+' پیکسل در اینچ'+(turned?' • چرخش ۹۰ درجه':'');
  if(count>1)$('sheetInfo').textContent='شمارهٔ صفحه‌ها '+sheet.map(cell=>fa(pages.indexOf(cell.page)+1)).join('، ')+' • '+$('sheetInfo').textContent;
  const low=sheets.flat().filter(cell=>25.4/cell.scale<150).length;
  $('sheetWarning').hidden=!low;
  $('sheetWarning').textContent=count>1?'وضوح پایین در '+fa(low)+' صفحه از خروجی':dpi<150?'وضوح این صفحه پایین است'+(low>1?' • '+fa(low)+' صفحه در کل':''):fa(low)+' صفحهٔ دیگر وضوح پایینی دارد'
+}
+function setSheetPager(label,total){
+ $('sheetNumber').textContent=label;
+ $('sheetBack').disabled=sheetIndex===0;
+ $('sheetNext').disabled=sheetIndex===total-1;
+ $('sheetBack').hidden=$('sheetNext').hidden=total===1;
 }
 function stepSheet(delta){
  const i=sheetIndex+delta;
@@ -755,7 +798,7 @@ function outputDialog(type){
 }
 chooser.onclose=()=>{
  if(chooser.open)return;
- outputBatch=[];
+ outputBatch=[];proofSheet.width=proofSheet.height=1;detailPage.replaceChildren();
  if(previousSettings)fieldsForPrint.forEach((id,i)=>$(id).value=previousSettings[i])
 };
 $('cancelOutput').onclick=()=>chooser.close();
@@ -1412,7 +1455,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۳۸ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۳۹ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
