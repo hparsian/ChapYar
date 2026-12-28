@@ -28,7 +28,9 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #zoom .row{justify-content:center;gap:5px;margin:0}
 #zoom button{padding:7px 10px;min-height:40px}
 #viewArea{overflow:auto;flex:1;min-height:0;background:#edf2f5;display:flex}
-#zoom img{margin:auto;flex:none;align-self:flex-start;max-width:none;height:auto}
+#zoom #toneProof[aria-pressed=true]{background:#ffe6ad;color:#542f05;border-color:#b9822e}
+#zoom #toneProof{min-width:74px}
+#zoom canvas{cursor:default;margin:auto;flex:none;align-self:flex-start;max-width:none;height:auto}
 #axisHint{font-size:13px;line-height:1.6}#loadPanel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;background:#edf7f6;padding:12px;border-radius:14px;margin-top:12px;color:#084c48}
 #loadName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 #loadBar{grid-column:1/-1;width:100%;accent-color:#06766c;height:10px}
@@ -88,7 +90,7 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۱</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۲</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
@@ -175,9 +177,9 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 <dialog id=comparison><button onclick="this.parentNode.close()">بستن ×</button><div><b>عکس اصلی<img alt="قبل از پردازش"></b><b>خروجی چاپ<img alt="بعد از پردازش"></b></div></dialog>
 <dialog id=reader><h3>استخراج متن فارسی و انگلیسی</h3><small>در اولین استفاده فایل‌های تشخیص متن دانلود می‌شوند. تصویر روی دستگاه می‌ماند.</small><p id=progress role=status></p><textarea id=result dir=auto style="width:100%;height:38vh;font:16px/1.8 Tahoma"></textarea><button id=copyText class=primary>کپی متن</button> <button onclick="this.parentNode.close()">بستن</button></dialog><dialog id=zoom aria-label="بررسی و چرخش صفحه">
 <div class=row><button id=leftView>↶ چپ</button><button id=rightView>↷ راست</button><button id=undoView>بازگردانی</button><button class=primary onclick="this.closest('dialog').close()">تأیید</button></div>
-<div class=row><button id=cropView>چهار گوشه</button><button id=whiteView>کاغذ سفید</button><button id=saveView>ذخیرهٔ تصویر</button></div>
+<div class=row><button id=cropView>چهار گوشه</button><button id=toneProof aria-pressed=false>بدون فیلتر</button><button id=whiteView>کاغذ سفید</button><button id=saveView>ذخیرهٔ تصویر</button></div>
 <small id=axisHint role=status></small>
-<div id=viewArea dir=ltr><img alt="نمای نزدیک"></div>
+<div id=viewArea dir=ltr><canvas role=img aria-label="نمای نزدیک"></canvas></div>
 <div class=row><button id=smaller aria-label="کوچک‌تر">−</button><button id=fit>کل صفحه</button><button id=orientView>جهت هوشمند</button><button id=actual>۱۰۰٪</button><button id=larger aria-label="بزرگ‌تر">＋</button></div></dialog>
 <script>/*MIT License
 
@@ -311,8 +313,28 @@ function balance(img,w,h,light,mode,contrast){
   let a=count*.86,k=0;while(k<255&&(a-=bins[k])>0)k++;
   bg[y*n+x]=k
  }
- const d0=d.slice();
+ // Preserve the original luminance only. Quarter steps fit into ten bits.
+ const luma=new Uint16Array(w*h);
+ for(let i=0,p=0;i<luma.length;i++,p+=4)luma[i]=d[p]+2*d[p+1]+d[p+2];
+ const offsets=[-5,5,-5*w,5*w,3*w+3,3*w-3,-3*w+3,-3*w-3];
  const maxPaper=bg.slice().sort()[Math.floor(bg.length*.85)];
+ // Estimate the paper's red and blue bias using only bright samples.
+ let castR=0,castB=0;
+ if(mode===7){
+  const reds=new Uint32Array(511),blues=new Uint32Array(511);
+  let count=0;
+  for(let i=0;i<luma.length;i+=13){
+   if(luma[i]<maxPaper*3.8)continue;
+   const p=i*4;
+   reds[255+d[p]-d[p+1]]++;blues[255+d[p+2]-d[p+1]]++;count++
+  }
+  function median(bins){
+   let sum=0;
+   for(let j=0;j<bins.length;j++)if((sum+=bins[j])>count/2)return j-255;
+   return 0
+  }
+  castR=median(reds);castB=median(blues)
+ }
  const correct=(mode===7||$('shadow').checked)&&maxPaper>=45;
  // Estimate faint ink from local paper-relative contrast, excluding blank pixels.
  let faint=0,solid=0;
@@ -340,17 +362,24 @@ function balance(img,w,h,light,mode,contrast){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const X=Math.max(0,(x+.5)/s-.5),Y=Math.max(0,(y+.5)/s-.5),i=X|0,j=Y|0,u=X-i,v=Y-j,k=j*n+i,l=k+(i<n-1),r=j<m-1?n:0;
   const paper=(smooth[k]*(1-u)+smooth[l]*u)*(1-v)+(smooth[k+r]*(1-u)+smooth[l+r]*u)*v;
-  const p=4*(y*w+x),lum=(d[p]+2*d[p+1]+d[p+2])/4;
+  const idx=y*w+x,p=4*idx,lum=luma[idx]/4;
+  const tintScale=lum/Math.max(1,maxPaper);
+  const inkColor=mode===7?Math.max(Math.abs(d[p]-d[p+1]-castR*tintScale),Math.abs(d[p+2]-d[p+1]-castB*tintScale)):0;
   let local=paper;
   // Follow narrow shadow bands only where adjacent paper has similar luminance.
   if(lum>54&&lum<paper-4&&lum>paper*(mode===7 ? .31 : .47)&&x>5&&x<w-6&&y>5&&y<h-6){
    let hits=0,top=lum;
-   for(let delta of [-5,5,-5*w,5*w,3*w+3,3*w-3,-3*w+3,-3*w-3]){
-    let a=p+4*delta,v=(d0[a]+2*d0[a+1]+d0[a+2])/4;
+   for(const delta of offsets){
+    const v=luma[idx+delta]/4;
     if(Math.abs(v-lum)<Math.max(7,lum*.05)){hits++;top=Math.max(top,v)}
    }
    const chroma=Math.max(d[p],d[p+1],d[p+2])-Math.min(d[p],d[p+1],d[p+2]);
-   if(mode===7&&hits>=5&&chroma<28)local=top+1;
+   // Brighter paper on opposite sides indicates a stroke, not a shadow edge.
+   const ridge=mode===7 && hits>=5 && (
+    Math.min(luma[idx-5],luma[idx+5])>4*(lum+12)||
+    Math.min(luma[idx-5*w],luma[idx+5*w])>4*(lum+12));
+   if(mode===7&&(ridge||inkColor>12))local=paper;
+   else if(mode===7&&hits>=5&&chroma<28)local=top+1;
    else if(hits>=5&&chroma<28&&paper-lum<75)local=paper-.92*Math.max(0,paper-top-1)
   }
   const white=mode===7?255:correct?Math.max(251,local):255;
@@ -363,7 +392,7 @@ function balance(img,w,h,light,mode,contrast){
   const target=lookup[Math.round(Math.max(0,adjusted)*4096/255)];
   // Reduce the paper tint, preserving saturated stamps and darker pen strokes.
   const range=Math.max(d[p],d[p+1],d[p+2])-Math.min(d[p],d[p+1],d[p+2]);
-  const keep=mode===7?clamp(Math.max((range-30)/42,(ink-8)/55)):1;
+  const keep=mode===7?clamp(Math.max((range-30)/42,(ink-8)/55,(inkColor-5)/14)):1;
   const sat=mode===1?0:Math.min(gain,1.48)*keep;
   for(let a=p;a<p+3;a++)d[a]=target+(d[a]-lum)*sat
 
@@ -392,12 +421,17 @@ function printDensity(p){
  (Math.max(p.c.width,p.c.height)<800?' — برای نوشتهٔ ریز، عکس نزدیک‌تر یا کاغذ کوچک‌تر انتخاب کنید.':'');
  p.resolution.style.color=Math.max(p.c.width,p.c.height)<800?'#994303':''
 }
-function paint(p){clearTimeout(p.wait);p.wait=null;
-let {src,c,turn,light}=p,w=src.width,h=src.height;const angle=(p.fine||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.abs(Math.sin(angle));
+function renderGeometry(p,c){
+let {src,turn}=p,w=src.width,h=src.height;const angle=(p.fine||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.abs(Math.sin(angle));
 const W=Math.ceil(w*cs+h*sn),H=Math.ceil(h*cs+w*sn);
 c.width=turn%2?H:W;c.height=turn%2?W:H;
 let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
 g.translate(c.width/2,c.height/2);g.rotate(turn*Math.PI/2+angle);g.drawImage(src,-w/2,-h/2);
+return g
+}
+function paint(p){
+clearTimeout(p.wait);p.wait=null;
+const {c,light}=p,g=renderGeometry(p,c);
 printDensity(p);
 const mode=p.filter??$('mode').selectedIndex;
 if(mode===2)return;
@@ -588,7 +622,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۱ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۲ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1516,7 +1550,7 @@ function sideways(c){
  }
  return n>260&&score(cols)>Math.max(.35,score(rows)*1.75)
 }
-const viewer=$('zoom'),preview=viewer.querySelector('img');
+const viewer=$('zoom'),preview=viewer.querySelector('canvas');
 let viewing=null,initialTurn=0,zoomFactor=1;
 function scaleView(value){
  zoomFactor=Math.max(1,Math.min(24,value));
@@ -1540,10 +1574,23 @@ $('saveView').onclick=()=>{
   if(viewing===page)$('axisHint').textContent='درخواست دانلود تصویر ارسال شد. پوشهٔ دانلودها را بررسی کنید.'
  },'image/png')
 };
+function showProof(original){
+ const button=$('toneProof'),src=viewing.c;
+ button.setAttribute('aria-pressed',String(original));
+ button.textContent=original?'با فیلتر':'بدون فیلتر';
+ preview.setAttribute('aria-label',original?'صفحه بدون پردازش رنگ':'صفحهٔ خروجی');
+ $('saveView').disabled=original;
+ if(original)renderGeometry(viewing,preview);
+ else{
+  preview.width=src.width;preview.height=src.height;
+  preview.getContext('2d').drawImage(src,0,0)
+ }
+}
+$('toneProof').onclick=()=>showProof($('toneProof').getAttribute('aria-pressed')!=='true');
 function refreshView(){
  editRevision++;
  $('whiteView').textContent=(viewing.filter??$('mode').selectedIndex)===7?'رنگ قبلی':'کاغذ سفید';
- preview.src=viewing.c.toDataURL('image/png');
+ showProof(false);
  $('axisHint').textContent=sideways(viewing.c)?'متن احتمالاً به پهلوست. جهت چرخش را انتخاب کنید.':'چرخش در چاپ و فایل خروجی هم اعمال می‌شود.';
  $('undoView').disabled=viewing.turn===initialTurn;
  scaleView(1)
@@ -1566,7 +1613,7 @@ $('actual').onclick=()=>{
 $('larger').onclick=()=>scaleView(zoomFactor*1.5);
 $('smaller').onclick=()=>scaleView(zoomFactor/1.5);
 window.addEventListener('resize',()=>{if(viewer.open)scaleView(zoomFactor)});
-viewer.onclose=()=>{preview.removeAttribute('src');viewing=null};
+viewer.onclose=()=>{preview.width=preview.height=1;viewing=null};
 
 let engine,loadOCR;
 async function readText(p){
