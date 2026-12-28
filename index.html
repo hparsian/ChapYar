@@ -13,6 +13,11 @@
 
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182e43;font:15px/1.9 Tahoma,Arial,sans-serif}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102e41;color:white;padding:16px 5%;justify-content:space-between}header b{font-size:24px}header span{color:#ade4d7;font-size:13px}main{max-width:1120px;margin:26px auto;padding:0 16px}aside,article,dialog{background:white;border:1px solid #dce4ec;border-radius:20px;padding:22px}dialog{color:inherit;width:min(410px,94vw);text-align:center}dialog::backdrop{background:#0d233a94;backdrop-filter:blur(4px)}
 h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;background:white;font:inherit;color:inherit;padding:8px 14px;border:1px solid #ccd8df;border-radius:11px}button:hover{background:#ebfaf6;border-color:#028578}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:#05796b;color:white;border-color:transparent;font-weight:bold}.primary:hover{background:#045d55}nav{margin:18px 0}nav b{margin-left:auto}#drop{display:block;width:100%;border:2px dashed #7eb9b1;background:#effaf8;padding:26px;margin-top:18px;color:#08695f}#drop strong{font-size:19px;display:block}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}article{min-width:0}article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figure{margin:14px 0;background:#e6edf2;padding:18px;display:grid;place-items:center;border-radius:12px}section{background:white;box-shadow:0 3px 12px #20304021;width:100%;max-width:390px;display:grid;place-items:center}canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;cursor:zoom-in}section{grid-template: minmax(0,1fr)/minmax(0,1fr)}article button{padding:5px 10px;font-size:14px}input{accent-color:#05796b}input[type=range]{flex:1;min-width:90px;direction:ltr}article .row{margin-top:10px;gap:7px}#choose label{display:flex;align-items:center;justify-content:space-between;margin:9px 0;gap:4px}
+#choose #mono{width:100%;margin:8px 0;border-radius:12px}
+#mono[aria-pressed=true]{background:#173749;color:white}
+#mono[aria-pressed=true]::before{content:"✓ "}
+#mono[aria-pressed=true]~#sheetStage canvas{filter:grayscale(1)}
+@media print{#paper.mono canvas{filter:grayscale(1)}}
 #choose select{max-width:70%;padding:6px;font-size:15px}
 #choose button{flex:1;padding:8px 4px}
 #choose .row{margin-top:12px}
@@ -162,7 +167,7 @@ nav button{font-size:13px;padding:8px}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۰</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۱</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
 <svg class="scanArt" aria-hidden="true" viewBox="0 0 320 226" fill="none">
@@ -249,6 +254,7 @@ nav button{font-size:13px;padding:8px}
 <dialog id=choose aria-labelledby=outputTitle><h3 id=outputTitle></h3><label>اندازهٔ کاغذ<select id=size dir=ltr></select></label><label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
 <label>حاشیه <select id=margin><option value=6>۶ میلی‌متر</option><option value=10>۱۰ میلی‌متر</option><option value=15>۱۵ میلی‌متر</option></select></label>
 
+<button id=mono type=button aria-pressed=false>سیاه‌وسفید برای همهٔ صفحات</button>
 <div id=sheetStage><canvas id=sheetPreview role=img></canvas></div>
 <div id=sheetPager><button id=sheetBack aria-label="صفحهٔ قبلی">قبلی</button><span id=sheetNumber role=status></span><button id=sheetNext aria-label="صفحهٔ بعدی">بعدی</button></div>
 <div id=sheetInfo aria-live=polite></div><div id=sheetWarning role=status hidden></div>
@@ -404,8 +410,12 @@ chooser.addEventListener('keydown',e=>{
   e.preventDefault();stepSheet(e.key==='ArrowLeft'?1:-1)
  }
 });
+const monoOutput=()=>$('mono').getAttribute('aria-pressed')==='true';
+$('mono').onclick=()=>$('mono').setAttribute('aria-pressed',String(!monoOutput()));
 function outputDialog(type){
  if(!pages.length||busy)return;
+ $('mono').hidden=type==='archive';
+ $('mono').setAttribute('aria-pressed','false');
  flushTone();outputType=type;sheetIndex=0;
  previousSettings=fieldsForPrint.map(id=>$(id).value);
  $('outputTitle').textContent=type==='print'?'روی چه کاغذی چاپ می‌کنید؟':'اندازهٔ صفحات PDF';
@@ -420,9 +430,12 @@ $('cancelOutput').onclick=()=>chooser.close();
 $('confirmOutput').onclick=()=>{
  previousSettings=null;chooser.close();show();
  if(outputType==='archive')return storePages();
- if(outputType==='pdf')downloadFile(makePDF(),'Print-'+$('size').value+'.pdf');
- else if(device||apple)downloadFile(makePDF(),'ChapYar.pdf',true);
- else window.print()
+ if(outputType==='pdf')downloadFile(makePDF(pages,monoOutput()),'Print-'+$('size').value+'.pdf');
+ else if(device||apple)downloadFile(makePDF(pages,monoOutput()),'ChapYar.pdf',true);
+ else {
+  $('paper').classList.toggle('mono',monoOutput());
+  window.print()
+ }
 };
 window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&pages.length&&!busy){
@@ -765,9 +778,26 @@ window.onbeforeprint=()=>{
   $('paper').append(sheet)
  }
 };
-window.onafterprint=restorePrintPages;
+window.onafterprint=()=>{restorePrintPages();$('paper').classList.remove('mono')};
 $('send').onclick=()=>outputDialog('print');show();
-function makePDF(batch=pages){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
+function outputJPEG(c,mono){
+ if(!mono)return c.toDataURL('image/jpeg',.99);
+ const copy=canvas(c.width,c.height),ctx=copy.getContext('2d');
+ ctx.drawImage(c,0,0);
+ // Small strips bound the extra memory on phones without canvas filter support.
+ for(let y=0;y<c.height;y+=128){
+  const block=ctx.getImageData(0,y,c.width,Math.min(128,c.height-y)),d=block.data;
+  for(let i=0;i<d.length;i+=4){
+   const gray=Math.round(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]);
+   d[i]=d[i+1]=d[i+2]=gray
+  }
+  ctx.putImageData(block,0,y)
+ }
+ const jpeg=copy.toDataURL('image/jpeg',.99);
+ copy.width=copy.height=1;
+ return jpeg
+}
+function makePDF(batch=pages,mono=false){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
 let parts=[],pos=0,offset=[0];
 function add(v){parts.push(v);pos+=v.length}
 function obj(n,v){offset[n]=pos;add(n+' 0 obj\n'+v+'\nendobj\n')}
@@ -775,7 +805,7 @@ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
 obj(2,'<< /Type /Pages /Count '+batch.length+' /Kids ['+batch.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
 batch.forEach((im,i)=>{
 let n=3+i*3,c=im.c,w=c.width,h=c.height;
-const encoded=c.toDataURL('image/jpeg',.99).split(',')[1];
+const encoded=outputJPEG(c,mono).split(',')[1];
 let jpg;
 if(Uint8Array.fromBase64)jpg=Uint8Array.fromBase64(encoded);
 else{
@@ -795,7 +825,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۳۰ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۳۱ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

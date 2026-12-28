@@ -37,18 +37,37 @@ with sync_playwright() as pw:
     assert page.evaluate("pages[0].c.width===500 && pages[0].c.height===700")
     from PIL import Image
     import subprocess, tempfile, pathlib
-    def check_mark(data):
+    def check_mark(data,mono=False):
         with tempfile.TemporaryDirectory() as folder:
             path=pathlib.Path(folder)/'proof'
             subprocess.run(['pdftoppm','-singlefile','-scale-to','400','-png','-',str(path)],input=data,check=True)
             with Image.open(path.with_suffix('.png')) as im:
                 r,g,b=im.convert('RGB').getpixel((int(im.width*.83),int(im.height*.18)))
+                if mono:
+                    assert 20<r<170 and max(r,g,b)-min(r,g,b)<4,(r,g,b)
+                    return
                 assert r>180 and g<100 and b<100,(r,g,b)
     check_mark(page.pdf(prefer_css_page_size=True))
     page.click('#save')
     with page.expect_download() as landscape:
         page.click('#confirmOutput')
     check_mark(landscape.value.path().read_bytes())
+    for action in ['#send','#save']:
+        page.click(action)
+        assert page.get_attribute('#mono','aria-pressed')=='false'
+        page.click('#mono')
+        assert page.evaluate("getComputedStyle($('sheetPreview')).filter==='grayscale(1)'")
+        page.click('#mono')
+        assert page.evaluate("getComputedStyle($('sheetPreview')).filter==='none'")
+        page.click('#mono')
+        if action=='#send':
+            page.click('#confirmOutput')
+            check_mark(page.pdf(prefer_css_page_size=True),True)
+        else:
+            with page.expect_download() as gray:
+                page.click('#confirmOutput')
+            check_mark(gray.value.path().read_bytes(),True)
+        assert page.evaluate("pages[0].c.getContext('2d').getImageData(55,55,1,1).data[1]<100")
     page.click('#save')
     page.select_option('#size','A5')
     page.select_option('#dirn',index=1)

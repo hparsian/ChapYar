@@ -1,6 +1,6 @@
 // AI and OCR assets unchanged since v16. Bump this key only when those assets change.
 const modelCache='chapyar-16';
-const key='chapyar-30', assets=['./','./app.webmanifest','./192.png','./512.png','./fonts/Vazirmatn.ttf'];
+const key='chapyar-31', assets=['./','./app.webmanifest','./192.png','./512.png','./fonts/Vazirmatn.ttf'];
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets)).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(self.clients.claim());
 self.onfetch=e=>{
