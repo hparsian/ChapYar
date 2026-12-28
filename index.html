@@ -1,4 +1,4 @@
-<!doctype html><html data-release="40" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="41" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -33,6 +33,7 @@ html:has(#choose[open]){overflow:hidden}
 #choose{overscroll-behavior:contain}
 #sheetPreview{display:block;width:auto;height:auto;max-height:100%;max-width:100%;flex:none;box-shadow:0 2px 10px #16334533;margin:auto;cursor:zoom-in}
 #sheetStage{margin-top:10px;height:26dvh;min-height:120px;display:flex;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;contain:inline-size;border-radius:12px;background:#dce6eb}
+#sheetStage:focus-visible{outline:3px solid #24c6bb;outline-offset:-3px}
 #sheetStage.zoomed canvas{max-width:none;max-height:none;cursor:grab}
 #sheetStage.zoomed canvas:active{cursor:grabbing}
 #choose #detailLabel{background:#233f57;padding:5px 9px;font-size:13px;border-radius:10px;gap:8px;margin:7px 0}
@@ -371,7 +372,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۴۰</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۴۱</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -492,8 +493,8 @@ html:has(#toneLab[open]){overflow:hidden}
 <input id=pageRange hidden dir=ltr maxlength=256 aria-label="شماره یا بازهٔ صفحه‌ها" aria-describedby=rangeStatus autocomplete=off placeholder="۱، ۳-۵، ۸">
 <small id=rangeStatus role=status></small></div>
 <button id=mono type=button aria-pressed=false>خروجی سیاه‌وسفید</button>
-</div><div id=outputProof><div id=sheetStage dir=ltr><canvas id=sheetPreview role=img></canvas></div>
-<div id=sheetTools class=row dir=ltr><button id=sheetMinus aria-label="کوچک کردن پیش‌نمایش">−</button><button id=sheetFit dir=rtl>کل صفحه</button><button id=sheetPlus aria-label="بزرگ کردن پیش‌نمایش">＋</button></div>
+</div><div id=outputProof><div id=sheetStage dir=ltr tabindex=0 role=region aria-label="پیش‌نمایش چاپ" aria-description="با مثبت و منفی بزرگ‌نمایی کنید، با کلیدهای جهت تصویر بزرگ‌شده را جابه‌جا کنید و با صفر به اندازهٔ اولیه برگردید."><canvas id=sheetPreview role=img></canvas></div>
+<div id=sheetTools class=row dir=ltr><button id=sheetMinus aria-label="کوچک کردن پیش‌نمایش">−</button><button id=sheetFit dir=rtl aria-live=polite>کل صفحه</button><button id=sheetPlus aria-label="بزرگ کردن پیش‌نمایش">＋</button></div>
 <div id=sheetPager><button id=sheetBack aria-label="صفحهٔ قبلی">قبلی</button><span id=sheetNumber role=status></span><button id=sheetNext aria-label="صفحهٔ بعدی">بعدی</button></div>
 <label id=detailLabel>بررسی صفحه<select id=detailPage aria-describedby=sheetInfo></select></label>
 <div id=sheetInfo aria-live=polite></div><div id=sheetWarning role=status hidden></div>
@@ -773,6 +774,17 @@ $('sheetBack').onclick=()=>stepSheet(-1);
 $('sheetNext').onclick=()=>stepSheet(1);
 chooser.addEventListener('keydown',e=>{
  if(e.target.matches('select,input')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.target===stage){
+  const shifts={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]};
+  if(sheetZoom>1 && Object.hasOwn(shifts,e.key)){
+   e.preventDefault();stage.scrollBy(...shifts[e.key]);return
+  }
+  if(['+','=','-','0','۰'].includes(e.key)){
+   e.preventDefault();
+   zoomSheet(e.key==='-'?sheetZoom/1.5:['0','۰'].includes(e.key)?1:sheetZoom*1.5);
+   return
+  }
+ }
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault();stepSheet(e.key==='ArrowLeft'?1:-1)
  }
@@ -1455,7 +1467,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۴۰ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۴۱ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
