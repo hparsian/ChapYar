@@ -30,7 +30,14 @@ with sync_playwright() as pw:
     assert 'به‌پهلو در صفحهٔ ۱' in page.inner_text('#sheetWarning')
     page.select_option('#detailPage','1')
     assert 'به‌پهلو' in page.inner_text('#sheetWarning')
+    before=page.evaluate('proofSheet.toDataURL()')
+    page.click('#flipPage')
+    assert page.evaluate('pages[0].turn===2 && outputBatch[0]===pages[0]')
+    assert page.evaluate('proofSheet.toDataURL()')!=before
+    page.click('#flipPage')
+    assert page.evaluate('proofSheet.toDataURL()')==before
     page.select_option('#dirn',index=1)
+    assert not page.is_visible('#flipPage')
     assert 'به‌پهلو' not in page.inner_text('#sheetWarning')
     page.select_option('#dirn',index=2)
     assert 'به‌پهلو' in page.inner_text('#sheetWarning')

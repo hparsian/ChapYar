@@ -96,6 +96,12 @@ with sync_playwright() as pw:
     page.click('#inspectLow')
     assert page.input_value('#detailPage')=='1' and not page.is_visible('#inspectLow')
     assert page.evaluate('proofSheet.width===200 && proofSheet.height===120')
+    assert '۲' in page.inner_text('#flipPage')
+    page.click('#flipPage')
+    assert page.evaluate('pages.map(p=>p.turn)')==[0,2,0]
+    assert page.evaluate('outputBatch.length===1 && outputBatch[0]===pages[1]')
+    page.click('#flipPage')
+    assert page.evaluate('pages.map(p=>p.turn)')==[0,0,0]
     page.click('#sheetFit')
     assert center()==[0,0,255] and page.is_visible('#sheetWarning')
     assert page.evaluate("$('sheetPreview').width>$('sheetPreview').height")
