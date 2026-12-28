@@ -18,7 +18,9 @@ with sync_playwright() as pw:
     page.evaluate("""async()=>{
       await document.fonts.load('22px Vazir');
       for(const type of ['blank','tiny','faint','text','copy','dark']){
-       const c=canvas(600,800),g=c.getContext('2d');
+       const scale=type==='faint'?2:1;
+       const c=canvas(600*scale,800*scale),g=c.getContext('2d');
+       g.scale(scale,scale);
        g.fillStyle=type==='dark'?'#565656':'white';g.fillRect(0,0,600,800);
        g.fillStyle=type==='faint'?'#dcdcdc':'#141414';
        if(type==='tiny')g.fillText('۱۲۳',100,100);
@@ -38,6 +40,16 @@ with sync_playwright() as pw:
     for width in (320,390,900,1280):
         page.set_viewport_size(dict(width=width,height=820))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+    page.click('#save')
+    page.select_option('#size','A5')
+    page.select_option('#detailPage','3')
+    assert 'کم‌رنگ' in page.inner_text('#sheetWarning')
+    assert 'وضوح این صفحه' not in page.inner_text('#sheetWarning')
+    page.click('#sheetFit')
+    assert 'کم‌رنگ در صفحهٔ ۳' in page.inner_text('#sheetWarning')
+    page.click('#sheetNext')
+    assert 'کم‌رنگ' not in page.inner_text('#sheetWarning')
+    page.click('#cancelOutput')
     original=page.evaluate("pages.map(p=>p.c.toDataURL())")
     page.click('#runLab')
     page.locator('#acceptLab').wait_for(timeout=7000)
