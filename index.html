@@ -48,7 +48,7 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #msg:not(:empty){margin-top:9px;overflow-wrap:anywhere}
 #msg.success{color:#076259}
 #msg{white-space:pre-line;color:#925218}#paper{display:none}
-@media print{body{background:white;margin:0}header,main,dialog,#offlineNotice{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{width:100%!important;height:100%!important;display:block;object-fit:contain;print-color-adjust:exact}}
+@media print{body{background:white;margin:0}header,main,dialog,#offlineNotice{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper .turned canvas{width:var(--turn-w)!important;height:var(--turn-h)!important;flex:none;transform:rotate(90deg)}#paper canvas{width:100%!important;height:100%!important;display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style>
 #toneHelp:not([hidden]){display:block;border-inline-start:3px solid #08786b;background:#e8f6f2;color:#12483f;padding:8px 12px;margin:8px 0;border-radius:8px}
 footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text-align:right;width:min(580px,94vw)}
@@ -162,7 +162,7 @@ nav button{font-size:13px;padding:8px}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۰</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
 <svg class="scanArt" aria-hidden="true" viewBox="0 0 320 226" fill="none">
@@ -358,7 +358,11 @@ function sheetLayout(){
  const landscape=dir===2||(!dir&&pages.filter(p=>p.c.width>p.c.height).length>pages.length/2);
  return landscape?[h,w,m]:[w,h,m]
 }
+function turnForPrint(c,x,y){
+ return $('dirn').selectedIndex!==0 && (c.width-c.height)*(x-y)<0
+}
 function fitScale(c,x,y,m){
+ if(turnForPrint(c,x,y))[x,y]=[y,x];
  return Math.min((x-2*m)/c.width,(y-2*m)/c.height)
 }
 function updateOutput(){
@@ -368,7 +372,10 @@ function updateOutput(){
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
  const src=pages[sheetIndex].c,scale=fitScale(src,x,y,m);
  const a=src.width*scale*k,b=src.height*scale*k;
- g.drawImage(src,(c.width-a)/2,(c.height-b)/2,a,b);
+ const turned=turnForPrint(src,x,y);
+ g.translate(c.width/2,c.height/2);
+ if(turned)g.rotate(Math.PI/2);
+ g.drawImage(src,-a/2,-b/2,a,b);
  const dpi=25.4/scale;
  const label='صفحهٔ '+fa(sheetIndex+1)+' از '+fa(pages.length);
  c.setAttribute('aria-label','پیش‌نمایش '+label);
@@ -376,7 +383,7 @@ function updateOutput(){
  $('sheetBack').disabled=sheetIndex===0;
  $('sheetNext').disabled=sheetIndex===pages.length-1;
  $('sheetBack').hidden=$('sheetNext').hidden=pages.length===1;
- $('sheetInfo').textContent=(x>y?'افقی':'عمودی')+' • '+fa(Math.round(dpi))+' پیکسل در اینچ';
+ $('sheetInfo').textContent=(x>y?'افقی':'عمودی')+' • '+fa(Math.round(dpi))+' پیکسل در اینچ'+(turned?' • چرخش ۹۰ درجه':'');
  const low=pages.filter(({c})=>25.4/fitScale(c,x,y,m)<150).length;
  $('sheetWarning').hidden=!low;
  $('sheetWarning').textContent=dpi<150?'وضوح این صفحه پایین است'+(low>1?' • '+fa(low)+' صفحه در کل':''):fa(low)+' صفحهٔ دیگر وضوح پایینی دارد'
@@ -749,6 +756,11 @@ window.onbeforeprint=()=>{
   const slot=document.createComment('preview'),sheet=document.createElement('div');
   c.replaceWith(slot);
   printSlots.set(c,slot);
+  if(turnForPrint(c,W,H)){
+   sheet.className='turned';
+   sheet.style.setProperty('--turn-w',(H-.3-2*M)+'mm');
+   sheet.style.setProperty('--turn-h',(W-2*M)+'mm')
+  }
   sheet.append(c);
   $('paper').append(sheet)
  }
@@ -771,7 +783,10 @@ else{
  for(let j=0;j<bytes.length;j++)jpg[j]=bytes.charCodeAt(j)
 }
 let k=fitScale(c,W,H,M)*72/25.4,a=w*k,b=h*k;
-let op='q '+a+' 0 0 '+b+' '+((X-a)/2)+' '+((Y-b)/2)+' cm /Photo Do Q\n';
+// Clockwise quarter turn in PDF's bottom-left coordinate system.
+let op=turnForPrint(c,W,H)?
+ 'q 0 '+(-a)+' '+b+' 0 '+((X-b)/2)+' '+((Y+a)/2)+' cm /Photo Do Q\n':
+ 'q '+a+' 0 0 '+b+' '+((X-a)/2)+' '+((Y-b)/2)+' cm /Photo Do Q\n';
 obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + X + ' ' + Y + '] /Resources << /XObject << /Photo '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>');
 obj(n+1,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream');
 offset[n+2]=pos;add((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n')});
@@ -780,7 +795,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۹ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۳۰ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
