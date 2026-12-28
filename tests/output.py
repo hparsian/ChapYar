@@ -37,6 +37,27 @@ with sync_playwright() as pw:
     data=download.value.path().read_bytes()
     dims=data.split(b'/MediaBox [0 0 ')[1].split(b']')[0].split()
     assert [round(float(x)*25.4/72) for x in dims]==[148,210]
+    page.evaluate("""()=>{
+      add(canvas(700,500),'second');show();
+      window.originals=pages.map(p=>p.c);
+      originals.forEach((c,i)=>{const ctx=c.getContext("2d");ctx.fillStyle=i?"blue":"red";ctx.fillRect(15,15,120,90)})
+      window.parents=originals.map(c=>c.parentNode)
+    }""")
+    page.emulate_media(media='print')
+    for _ in range(2):
+        page.evaluate('onbeforeprint();onbeforeprint()')
+        assert page.evaluate("""()=>{
+          const sheets=document.querySelectorAll('#paper canvas');
+          return sheets.length===2 && originals.every((c,i)=>sheets[i]===c &&
+            Math.abs(c.getBoundingClientRect().width-(W-2*M)*96/25.4)<1)
+        }""")
+        page.evaluate('onafterprint()')
+        assert page.evaluate("originals.every((c,i)=>c.parentNode===parents[i]) && !$('paper').childElementCount")
+    page.emulate_media(media=None)
+    printed=page.pdf(prefer_css_page_size=True)
+    assert printed.count(b'/Type /Page\n')==2
+    assert printed.count(b"/Subtype /Image")>=2
+    assert page.locator('#grid section canvas').count()==2
     assert not errors,errors
     browser.close()
 server.shutdown()
