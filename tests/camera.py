@@ -66,6 +66,31 @@ with sync_playwright() as pw:
       await new Promise(resolve=>setTimeout(resolve,100));
       return !late.active && !video.srcObject && !stream && pages.length===1
     }""")
+    page.evaluate('''()=>{
+      navigator.mediaDevices.getUserMedia=async()=>{
+        const c=canvas(320,320);
+        return window.stalled=c.captureStream(5)
+      };
+      video.play=()=>new Promise(resolve=>window.resumeOld=resolve)
+    }''')
+    page.click('#cam')
+    page.wait_for_selector('#reconnect',timeout=13000)
+    assert 'خاموش' in page.inner_text('#hint')
+    assert page.evaluate('!stalled.active && !stream && !video.srcObject && pages.length===1')
+    page.evaluate('''()=>{
+      delete video.play;
+      navigator.mediaDevices.getUserMedia=async()=>{
+        const c=canvas(320,320);
+        const media=c.captureStream(5);
+        setInterval(()=>c.getContext('2d').fillRect(0,0,1,1),100);
+        return media
+      }
+    }''')
+    page.click('#reconnect')
+    page.wait_for_selector('#snap:enabled')
+    page.evaluate('resumeOld()')
+    assert page.evaluate('stream.active && video.srcObject===stream && pages.length===1')
+    page.keyboard.press('Escape')
     assert not errors,errors
     browser.close()
 server.shutdown()
