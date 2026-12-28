@@ -36,6 +36,13 @@ with sync_playwright() as pw:
     page.select_option('#size','A4')
     page.select_option('#margin','15')
     assert center()==[0,0,255]
+    page.click('#sheetBack')
+    assert '۲' in page.inner_text('#inspectLow')
+    page.click('#inspectLow')
+    assert page.input_value('#detailPage')=='2'
+    assert page.evaluate('document.activeElement===stage && outputBatch.length===3 && sheetIndex===1')
+    assert center()==[0,0,255] and not page.is_visible('#inspectLow')
+    page.click('#sheetFit')
     page.focus('#sheetBack')
     page.keyboard.press('ArrowLeft')
     assert center()==[0,128,0] and page.is_disabled('#sheetNext')
@@ -67,7 +74,7 @@ with sync_playwright() as pw:
     assert center()==[255,0,0]
     page.click('#sheetNext')
     assert center()==[0,128,0] and page.is_disabled('#sheetNext')
-    assert not page.is_visible('#sheetWarning')
+    assert not page.is_visible('#sheetWarning') and not page.is_visible('#inspectLow')
     with page.expect_download() as dl:
         page.click('#confirmOutput')
     data=dl.value.path().read_bytes()
@@ -79,7 +86,9 @@ with sync_playwright() as pw:
     assert page.evaluate('outputBatch.length===2')
     page.select_option('#pageScope','even')
     assert 'وضوح پایین' in page.locator('#detailPage option').nth(1).inner_text()
-    page.select_option('#detailPage','1')
+    assert '۲' in page.inner_text('#inspectLow')
+    page.click('#inspectLow')
+    assert page.input_value('#detailPage')=='1'
     assert page.evaluate('proofSheet.width===200 && proofSheet.height===120')
     page.click('#sheetFit')
     assert center()==[0,0,255] and page.is_visible('#sheetWarning')
