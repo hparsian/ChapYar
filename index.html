@@ -1,4 +1,4 @@
-<!doctype html><html data-release="37" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="38" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -20,6 +20,7 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #pageRange[aria-invalid=true]{border-color:#b82b2b}
 #rangeStatus{display:block;color:#175755;font-size:13px}
 #rangeStatus.invalid{color:#962c16}
+#choose #layoutLabel[hidden]{display:none}
 #choose #mono{width:100%;margin:8px 0;border-radius:12px}
 #mono[aria-pressed=true]{background:#173749;color:white}
 #mono[aria-pressed=true]::before{content:"✓ "}
@@ -68,7 +69,7 @@ html:has(#choose[open]){overflow:hidden}
 #msg:not(:empty){margin-top:9px;overflow-wrap:anywhere}
 #msg.success{color:#076259}
 #msg{white-space:pre-line;color:#925218}#paper{display:none}
-@media print{body{background:white;margin:0}header,main,dialog,#upgrade,#offlineNotice{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper .turned canvas{width:var(--turn-w)!important;height:var(--turn-h)!important;flex:none;transform:rotate(90deg)}#paper canvas{width:100%!important;height:100%!important;display:block;object-fit:contain;print-color-adjust:exact}}
+@media print{body{background:white;margin:0}header,main,dialog,#upgrade,#offlineNotice{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{width:100%!important;height:100%!important;display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style>
 #toneHelp:not([hidden]){display:block;border-inline-start:3px solid #08786b;background:#e8f6f2;color:#12483f;padding:8px 12px;margin:8px 0;border-radius:8px}
 footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text-align:right;width:min(580px,94vw)}
@@ -367,7 +368,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۷</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۳۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -480,6 +481,7 @@ html:has(#toneLab[open]){overflow:hidden}
 <dialog id=choose aria-labelledby=outputTitle><div id=outputPrefs><h3 id=outputTitle></h3><label>اندازهٔ کاغذ<select id=size dir=ltr></select></label><label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
 <label>حاشیه <select id=margin><option value=6>۶ میلی‌متر</option><option value=10>۱۰ میلی‌متر</option><option value=15>۱۵ میلی‌متر</option></select></label>
 
+<label id=layoutLabel>چیدمان برگه<select id=perSheet><option value=1>یک صفحه</option><option value=2>دو صفحه</option><option value=4>چهار صفحه</option></select></label>
 <div id=sheetSelection hidden>
 <label>صفحه‌ها<select id=pageScope>
 <option value=all>همهٔ صفحه‌ها</option><option value=current>صفحهٔ جاری</option><option value=custom>شماره یا بازه</option><option value=odd>صفحه‌های فرد</option><option value=even>صفحه‌های زوج</option>
@@ -592,7 +594,7 @@ const fieldsForPrint=['size','dirn','margin'];
 for(const [name,[width,height]] of Object.entries(sizes)){
  $('size').add(new Option(name+'  ·  '+width+' × '+height+' mm',name))
 }
-let sheetIndex=0,outputBatch=[],printBatch=null;
+let printCount=1, sheetIndex=0,outputBatch=[],printBatch=null;
 function selectedPages(){
  const scope=$('pageScope').value;
  if(scope==='all'||$('sheetSelection').hidden)return pages;
@@ -617,18 +619,31 @@ function changeSelection(){
 }
 $('pageScope').onchange=changeSelection;
 $('pageRange').oninput=()=>{sheetIndex=0;updateOutput()};
-function sheetLayout(batch=pages){
+function sheetLayout(batch=pages,count=1){
  const [w,h]=sizes[$('size').value],m=+$('margin').value,dir=$('dirn').selectedIndex;
- const landscape=dir===2||(!dir&&batch.filter(p=>p.c.width>p.c.height).length>batch.length/2);
+ const wide=batch.filter(p=>p.c.width>p.c.height).length>batch.length/2;
+ const landscape=dir===2||(!dir&&(count===2?!wide:wide));
  return landscape?[h,w,m]:[w,h,m]
 }
 function turnForPrint(c,x,y){
  return $('dirn').selectedIndex!==0 && (c.width-c.height)*(x-y)<0
 }
-function fitScale(c,x,y,m){
- if(turnForPrint(c,x,y))[x,y]=[y,x];
- return Math.min((x-2*m)/c.width,(y-2*m)/c.height)
+// Coordinates are in millimetres from the upper left. Fill each row right to left.
+function planSheets(batch,count,x,y,m){
+ const cols=count===4||count===2&&x>y?2:1,rows=count/cols,gap=4;
+ const width=(x-2*m-(cols-1)*gap)/cols,height=(y-2*m-(rows-1)*gap)/rows;
+ const sheets=[];
+ batch.forEach((page,index)=>{
+  const slot=index%count,c=page.c,turn=count===1&&turnForPrint(c,x,y);
+  if(!slot)sheets.push([]);
+  const scale=Math.min(width/(turn?c.height:c.width),height/(turn?c.width:c.height));
+  const cx=m+(cols-1-slot%cols)*(width+gap)+width/2;
+  const cy=m+Math.floor(slot/cols)*(height+gap)+height/2;
+  sheets.at(-1).push({page,c,cx,cy,turn,scale,width,height})
+ });
+ return sheets
 }
+$('perSheet').onchange=()=>{sheetIndex=0;updateOutput()};
 const stage=$('sheetStage'),proofSheet=$('sheetPreview');
 let sheetZoom=1,sheetDrag;
 function zoomSheet(next,point){
@@ -675,31 +690,37 @@ function updateOutput(){
   fa(outputBatch.length)+' از '+fa(pages.length)+' صفحه، به ترتیب سند';
  for(const id of ['sheetStage','sheetTools','sheetPager','sheetInfo','sheetWarning'])$(id).style.display=invalid?'none':'';
  if(invalid)return;
- const [x,y,m]=sheetLayout(outputBatch);
+ const count=+$('perSheet').value;
+ const [x,y,m]=sheetLayout(outputBatch,count);
+ const sheets=planSheets(outputBatch,count,x,y,m),sheet=sheets[sheetIndex];
  const c=$('sheetPreview'),k=1440/Math.max(x,y);
  c.width=Math.round(x*k);c.height=Math.round(y*k);
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
- const src=outputBatch[sheetIndex].c,scale=fitScale(src,x,y,m);
- const a=src.width*scale*k,b=src.height*scale*k;
- const turned=turnForPrint(src,x,y);
- g.translate(c.width/2,c.height/2);
- if(turned)g.rotate(Math.PI/2);
- g.drawImage(src,-a/2,-b/2,a,b);
- const dpi=25.4/scale;
- const label='صفحهٔ '+fa(pages.indexOf(outputBatch[sheetIndex])+1)+' از '+fa(pages.length);
+ for(const {c:src,cx,cy,turn,scale} of sheet){
+  const a=src.width*scale*k,b=src.height*scale*k;
+  g.save();g.translate(cx*k,cy*k);
+  if(turn)g.rotate(Math.PI/2);
+  g.drawImage(src,-a/2,-b/2,a,b);g.restore()
+ }
+ const dpi=Math.min(...sheet.map(cell=>25.4/cell.scale)),turned=sheet[0].turn;
+ const label=count===1?'صفحهٔ '+fa(pages.indexOf(sheet[0].page)+1)+' از '+fa(pages.length):
+  'برگهٔ '+fa(sheetIndex+1)+' از '+fa(sheets.length);
+ if(count>1)$('rangeStatus').textContent=fa(outputBatch.length)+' صفحه روی '+fa(sheets.length)+' برگه • '+(count===2&&x<y?'از بالا به پایین':'از راست به چپ');
+ $('printTip').textContent=count>1?'در پنجرهٔ چاپگر، تعداد صفحه در هر برگه را روی ۱ بگذارید.':'در پنجرهٔ چاپگر همین اندازه و مقیاس ۱۰۰٪ را بررسی کنید.';
  c.setAttribute('aria-label','پیش‌نمایش '+label);
  $('sheetNumber').textContent=label;
  $('sheetBack').disabled=sheetIndex===0;
- $('sheetNext').disabled=sheetIndex===outputBatch.length-1;
- $('sheetBack').hidden=$('sheetNext').hidden=outputBatch.length===1;
+ $('sheetNext').disabled=sheetIndex===sheets.length-1;
+ $('sheetBack').hidden=$('sheetNext').hidden=sheets.length===1;
  $('sheetInfo').textContent=(x>y?'افقی':'عمودی')+' • '+fa(Math.round(dpi))+' پیکسل در اینچ'+(turned?' • چرخش ۹۰ درجه':'');
- const low=outputBatch.filter(({c})=>25.4/fitScale(c,x,y,m)<150).length;
+ if(count>1)$('sheetInfo').textContent='شمارهٔ صفحه‌ها '+sheet.map(cell=>fa(pages.indexOf(cell.page)+1)).join('، ')+' • '+$('sheetInfo').textContent;
+ const low=sheets.flat().filter(cell=>25.4/cell.scale<150).length;
  $('sheetWarning').hidden=!low;
- $('sheetWarning').textContent=dpi<150?'وضوح این صفحه پایین است'+(low>1?' • '+fa(low)+' صفحه در کل':''):fa(low)+' صفحهٔ دیگر وضوح پایینی دارد'
+ $('sheetWarning').textContent=count>1?'وضوح پایین در '+fa(low)+' صفحه از خروجی':dpi<150?'وضوح این صفحه پایین است'+(low>1?' • '+fa(low)+' صفحه در کل':''):fa(low)+' صفحهٔ دیگر وضوح پایینی دارد'
 }
 function stepSheet(delta){
  const i=sheetIndex+delta;
- if(i<0||i>=outputBatch.length)return;
+ if(i<0||i>=Math.ceil(outputBatch.length/+$("perSheet").value))return;
  const focus=document.activeElement;
  sheetIndex=i;updateOutput();
  if(focus===$('sheetNext')&&focus.disabled)$('sheetBack').focus();
@@ -717,6 +738,7 @@ const monoOutput=()=>$('mono').getAttribute('aria-pressed')==='true';
 $('mono').onclick=()=>$('mono').setAttribute('aria-pressed',String(!monoOutput()));
 function outputDialog(type){
  if(!pages.length||busy)return;
+ $('perSheet').value='1';$('layoutLabel').hidden=type==='archive'||pages.length<2;
  $('sheetSelection').hidden=pages.length<2||type==='archive';
  $('pageScope').value='all';$('pageRange').value='';$('pageRange').hidden=true;
  const current=$('pageScope').querySelector('[value=current]');
@@ -741,12 +763,13 @@ $('confirmOutput').onclick=()=>{
  const batch=selectedPages();
  if(!batch.length)return;
  previousSettings=null;chooser.close();show();
- applySheet(batch);
+ const count=+$('perSheet').value;
+ applySheet(batch,count);
  if(outputType==='archive')return storePages();
- if(outputType==='pdf')downloadFile(makePDF(batch,monoOutput()),'Print-'+$('size').value+'.pdf');
- else if(device||apple)downloadFile(makePDF(batch,monoOutput()),'ChapYar.pdf',true);
+ if(outputType==='pdf')downloadFile(makePDF(batch,monoOutput(),count),'Print-'+$('size').value+'.pdf');
+ else if(device||apple)downloadFile(makePDF(batch,monoOutput(),count),'ChapYar.pdf',true);
  else {
-  printBatch=batch;
+  printBatch=batch;printCount=count;
   $('paper').classList.toggle('mono',monoOutput());
   try{window.print()}catch(err){window.onafterprint();throw err}
   return
@@ -1227,8 +1250,8 @@ $('acceptLab').onclick=()=>{
 $('closeLab').onclick=()=>lab.close();
 lab.onclose=()=>{if(!lab.open)closeLab()};
 
-function applySheet(batch){
-[W,H,M]=sheetLayout(batch);
+function applySheet(batch,count=1){
+[W,H,M]=sheetLayout(batch,count);
 $('rule').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}@media print{#paper div{width:'+W+'mm;height:'+(H-.3)+'mm;padding:'+M+'mm}}';
 }
 function show(){
@@ -1320,20 +1343,21 @@ function restorePrintPages(){
 window.onbeforeprint=()=>{
  restorePrintPages();
  flushTone();
- for(const {c} of printBatch||pages){
-  const slot=document.createComment('preview'),sheet=document.createElement('div');
-  c.replaceWith(slot);
-  printSlots.set(c,slot);
-  if(turnForPrint(c,W,H)){
-   sheet.className='turned';
-   sheet.style.setProperty('--turn-w',(H-.3-2*M)+'mm');
-   sheet.style.setProperty('--turn-h',(W-2*M)+'mm')
+ for(const cells of planSheets(printBatch||pages,printCount,W,H,M)){
+  const sheet=document.createElement('div');
+  sheet.style.cssText='position:relative;overflow:hidden';
+  for(const {c,cx,cy,width,height,turn} of cells){
+   const slot=document.createComment('preview'),frame=document.createElement('span');
+   c.replaceWith(slot);printSlots.set(c,slot);
+   const fw=turn?height-.3:width,fh=turn?width:height-.3;
+   frame.style.cssText='position:absolute;left:'+(cx-fw/2)+'mm;top:'+(cy-.15-fh/2)+'mm;width:'+
+    fw+'mm;height:'+fh+'mm;'+(turn?'transform:rotate(90deg)':'');
+   frame.append(c);sheet.append(frame)
   }
-  sheet.append(c);
   $('paper').append(sheet)
  }
 };
-window.onafterprint=()=>{printBatch=null;restorePrintPages();applySheet(pages);$('paper').classList.remove('mono')};
+window.onafterprint=()=>{printBatch=null;printCount=1;restorePrintPages();applySheet(pages);$('paper').classList.remove('mono')};
 $('send').onclick=()=>outputDialog('print');show();
 function outputJPEG(c,mono){
  if(!mono)return c.toDataURL('image/jpeg',.99);
@@ -1352,14 +1376,29 @@ function outputJPEG(c,mono){
  copy.width=copy.height=1;
  return jpeg
 }
-function makePDF(batch=pages,mono=false){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
+function makePDF(batch=pages,mono=false,count=1){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
 let parts=[],pos=0,offset=[0];
 function add(v){parts.push(v);pos+=v.length}
 function obj(n,v){offset[n]=pos;add(n+' 0 obj\n'+v+'\nendobj\n')}
 add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
-obj(2,'<< /Type /Pages /Count '+batch.length+' /Kids ['+batch.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
-batch.forEach((im,i)=>{
-let n=3+i*3,c=im.c,w=c.width,h=c.height;
+const sheets=planSheets(batch,count,W,H,M),unit=72/25.4;
+obj(2,'<< /Type /Pages /Count '+sheets.length+' /Kids ['+sheets.map((_,i)=>(3+i*2)+' 0 R').join(' ')+'] >>');
+let imageId=3+2*sheets.length;
+sheets.forEach((cells,i)=>{
+ const n=3+i*2;
+ let resources='',op='';
+ for(const {c,cx,cy,turn,scale} of cells){
+  const a=c.width*scale*unit,b=c.height*scale*unit,px=cx*unit,py=Y-cy*unit;
+  const matrix=turn?[0,-a,b,0,px-b/2,py+a/2]:[a,0,0,b,px-a/2,py-b/2];
+  resources+='/Im'+imageId+' '+imageId+' 0 R ';
+  op+='q '+matrix.join(' ')+' cm /Im'+imageId+' Do Q\n';
+  imageId++
+ }
+ obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+X+' '+Y+'] /Resources << /XObject << '+resources+'>> >> /Contents '+(n+1)+' 0 R >>');
+ obj(n+1,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream')
+});
+batch.forEach(({c},i)=>{
+const n=3+2*sheets.length+i,w=c.width,h=c.height;
 const encoded=outputJPEG(c,mono).split(',')[1];
 let jpg;
 if(Uint8Array.fromBase64)jpg=Uint8Array.fromBase64(encoded);
@@ -1367,20 +1406,13 @@ else{
  const bytes=atob(encoded);jpg=new Uint8Array(bytes.length);
  for(let j=0;j<bytes.length;j++)jpg[j]=bytes.charCodeAt(j)
 }
-let k=fitScale(c,W,H,M)*72/25.4,a=w*k,b=h*k;
-// Clockwise quarter turn in PDF's bottom-left coordinate system.
-let op=turnForPrint(c,W,H)?
- 'q 0 '+(-a)+' '+b+' 0 '+((X-b)/2)+' '+((Y+a)/2)+' cm /Photo Do Q\n':
- 'q '+a+' 0 0 '+b+' '+((X-a)/2)+' '+((Y-b)/2)+' cm /Photo Do Q\n';
-obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + X + ' ' + Y + '] /Resources << /XObject << /Photo '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>');
-obj(n+1,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream');
-offset[n+2]=pos;add((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n')});
+offset[n]=pos;add(n+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n')});
 let start=pos;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');
 offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۳۷ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۳۸ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
