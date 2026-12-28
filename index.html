@@ -50,6 +50,7 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #msg{white-space:pre-line;color:#925218}#paper{display:none}
 @media print{body{background:white;margin:0}header,main,dialog,#offlineNotice{display:none!important}#paper{display:block}#paper div{display:flex;align-items:center;justify-content:center;break-after:page}#paper div:last-child{break-after:auto}#paper canvas{width:100%!important;height:100%!important;display:block;object-fit:contain;print-color-adjust:exact}}
 </style><style>
+#toneHelp:not([hidden]){display:block;border-inline-start:3px solid #08786b;background:#e8f6f2;color:#12483f;padding:8px 12px;margin:8px 0;border-radius:8px}
 footer{margin:26px 0;padding-top:16px;border-top:1px solid #d5dfeb}#privacy{text-align:right;width:min(580px,94vw)}
 :focus-visible{outline:3px solid #168fcb;outline-offset:3px}#msg{overflow-wrap:anywhere}
 @media screen and (max-width:620px){main{margin:10px auto;padding:0 10px}aside,article,dialog{padding:14px}header{padding:9px 14px}header b{font-size:20px}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}nav b{grid-column:1/-1;grid-row:1}nav button{padding:7px 4px}#library{grid-column:1/-1}#grid{grid-template-columns:minmax(0,1fr)}#cam,#drop{margin-top:10px}#drop{padding:14px 6px}aside .row label{min-width:42%}select{max-width:100%}#edit button{min-height:44px}}
@@ -100,14 +101,16 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۷</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
 <button id=drop><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V4q0-2 2-2h8l6 6v12q0 2-2 2H6q-2 0-2-2ZM14 2v6h6M9 14h6m-3-3v6"/></svg><span><strong>افزودن عکس یا PDF</strong>انتخاب از دستگاه یا کشیدن فایل</span></button>
 </div><input id=capture type=file accept="image/*" capture=environment hidden><input hidden type=file multiple accept="image/*,.pdf" id=files>
-<div class=prefs><label>پردازش <select id=mode><option>خودکار</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option><option>متن کم‌رنگ</option><option>کاغذ سفید</option></select></label><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div><small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. پیش از بستن، صفحات را از «بایگانی و پشتیبان» ذخیره کنید.</small><div id=loadPanel hidden>
+<div class=prefs><label>پردازش <select id=mode aria-describedby="toneHelp"><option>خودکار</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option><option>متن کم‌رنگ</option><option>کاغذ سفید</option></select></label><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div>
+<small id="toneHelp" role="status" hidden></small>
+<small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. پیش از بستن، صفحات را از «بایگانی و پشتیبان» ذخیره کنید.</small><div id=loadPanel hidden>
 <div><strong id=loadStatus role=status></strong><bdi id=loadName></bdi></div>
 <button id=stopImport>توقف ورود</button><progress id=loadBar aria-labelledby=loadStatus max=1 value=0></progress>
 </div><div id=msg role=status></div></aside>
@@ -403,10 +406,12 @@ function balance(img,w,h,light,mode,contrast){
    }
    const chroma=Math.max(d[p],d[p+1],d[p+2])-Math.min(d[p],d[p+1],d[p+2]);
    // Brighter paper on opposite sides indicates a stroke, not a shadow edge.
-   const ridge=mode===7 && hits>=5 && (
+   const ridge=hits>=5 && (
     Math.min(luma[idx-5],luma[idx+5])>4*(lum+12)||
-    Math.min(luma[idx-5*w],luma[idx+5*w])>4*(lum+12));
-   if(mode===7&&(ridge||inkColor>12))local=paper;
+    Math.min(luma[idx-5*w],luma[idx+5*w])>4*(lum+12)||
+    Math.min(luma[idx-5*w-5],luma[idx+5*w+5])>4*(lum+12)||
+    Math.min(luma[idx-5*w+5],luma[idx+5*w-5])>4*(lum+12));
+   if(ridge||(mode===7&&inkColor>12))local=paper;
    else if(mode===7&&hits>=5&&chroma<28)local=top+1;
    else if(hits>=5&&chroma<28&&paper-lum<75)local=paper-.92*Math.max(0,paper-top-1)
   }
@@ -553,6 +558,11 @@ async function load(files){
 $('drop').onclick=()=>$('files').click();$('files').onchange=e=>{load(e.target.files);e.target.value=''};
 window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();if(!chooser.open)load(e.dataTransfer.files)};
 function show(){
+ const help=$('toneHelp'),mode=$('mode').selectedIndex;
+ const tip=mode===7?'در حالت «کاغذ سفید» کاهش سایه همیشه فعال است. برای مقایسه با اصل، تصویر را باز کنید.':
+  mode===2?'در حالت «اصلی» کاهش سایه روی تصویر اعمال نمی‌شود.':
+  mode===6?'برای بررسی خوانایی، تصویر را باز کنید و اعداد را در اندازهٔ واقعی ببینید.':'';
+ if(help.textContent!==tip){help.hidden=!tip;help.textContent=tip}
 [W,H,M]=sheetLayout();
 $('rule').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}@media print{#paper div{width:'+W+'mm;height:'+(H-.3)+'mm;padding:'+M+'mm}}';
 $('count').textContent=fa(pages.length)+' صفحه';
@@ -672,7 +682,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۷ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۸ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

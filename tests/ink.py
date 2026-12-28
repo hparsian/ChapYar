@@ -36,6 +36,26 @@ with sync_playwright() as pw:
       return {paper:pixel(80,80),shadow:pixel(312,350),blue:pixel(200,60),red:pixel(200,100),line:pixel(200,154),ink,kept,time}
     }""")
     print(samples)
+    strokes=page.evaluate("""()=>{
+      const out=[],w=560,h=420;
+      for(const mode of [0,6,7])for(const shade of [244,165]){
+        const g=canvas(w,h).getContext('2d');
+        g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);
+        g.fillStyle='rgb('+[shade,shade,shade]+')';g.fillRect(0,0,390,h);
+        const ink=shade-30;
+        g.fillStyle='rgb('+[ink,ink,ink]+')';
+        g.fillRect(50,96,240,9);g.fillRect(205,165,9,180);
+        g.beginPath();g.moveTo(55,190);g.lineTo(160,295);g.lineWidth=7;
+        g.strokeStyle=g.fillStyle;g.stroke();
+        const img=g.getImageData(0,0,w,h);balance(img,w,h,0,mode,0);
+        const read=(x,y)=>img.data[4*(y*w+x)];
+        out.push([mode,shade,read(110,65),read(110,100),read(209,240),read(110,245)])
+      }
+      return out
+    }""")
+    print(strokes)
+    for mode,shade,paper,*marks in strokes:
+        assert paper>=245 and paper-max(marks)>=25,(mode,shade,paper,marks)
     assert min(samples['paper'])>=250 and min(samples['shadow'])>=245
     assert samples['blue'][2]-samples['blue'][0]>=20
     assert samples['red'][0]-samples['red'][1]>=20
@@ -43,6 +63,10 @@ with sync_playwright() as pw:
     assert samples['ink']>200 and samples['kept']/samples['ink']>.98
     page.uncheck('#edges')
     page.select_option('#mode',index=7)
+    assert page.is_visible('#toneHelp') and 'همیشه' in page.inner_text('#toneHelp')
+    for width in (320,390,1280):
+        page.set_viewport_size(dict(width=width,height=844))
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.evaluate("""()=>{
       const src=canvas(800,500),g=src.getContext('2d');
       g.fillStyle='#d5ccbd';g.fillRect(0,0,800,500);
