@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={"width":390,"height":844})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    url='http://127.0.0.1:%s/?studio=2&v=36'%server.server_port
+    url='http://127.0.0.1:%s/?studio=2&v=37'%server.server_port
     page.goto(url)
     page.locator('.studioV2').wait_for(timeout=4000)
     page.uncheck('#edges')
@@ -68,8 +68,13 @@ with sync_playwright() as pw:
     assert page.evaluate('pages.length===2')
     page.click('#backEdit')
     assert page.evaluate('pages.length===3 && pages[1].light===15')
+    page.locator('#thumbs button').nth(2).click()
     page.click('#send')
     assert page.is_visible('#size')
+    page.select_option('#pageScope','current')
+    assert page.evaluate('outputBatch.length===1 && outputBatch[0]===pages[2]')
+    page.set_viewport_size(dict(width=320,height=660))
+    assert page.evaluate('chooser.scrollWidth<=chooser.clientWidth')
     page.click('#cancelOutput')
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.context.set_offline(True)

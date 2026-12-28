@@ -104,7 +104,7 @@ export function mount(api){
   if(focused)thumbs.children[index].focus({preventScroll:true})
  }
  refresh();
- return {refresh,select,reset:history.reset,compare(i,j){compareSheets(pages[i].c,pages[j].c,i,j,format)},queue(){
+ return {refresh,select,activeIndex:()=>Math.max(0,pages.indexOf(active)),reset:history.reset,compare(i,j){compareSheets(pages[i].c,pages[j].c,i,j,format)},queue(){
   cancelAnimationFrame(pending);pending=requestAnimationFrame(refresh)
  }}
 }

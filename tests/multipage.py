@@ -55,6 +55,37 @@ with sync_playwright() as pw:
     page.click('#cancelOutput')
     printed=page.pdf(prefer_css_page_size=True)
     assert printed.count(b'/Type /Page\n')==3
+    page.click('#save')
+    page.select_option('#size','A5')
+    page.select_option('#pageScope','custom')
+    for invalid in ['','۰','۴','۳-۲','۲،','۱.۵','۱-۹۹۹۹۹۹۹۹۹۹۹۹۹']:
+        page.fill('#pageRange',invalid)
+        assert page.is_disabled('#confirmOutput') and not page.is_visible('#sheetPreview')
+    page.fill('#pageRange','۳، ١-١، 3')
+    assert center()==[255,0,0]
+    page.press('#pageRange','ArrowLeft')
+    assert center()==[255,0,0]
+    page.click('#sheetNext')
+    assert center()==[0,128,0] and page.is_disabled('#sheetNext')
+    assert not page.is_visible('#sheetWarning')
+    with page.expect_download() as dl:
+        page.click('#confirmOutput')
+    data=dl.value.path().read_bytes()
+    assert data.count(b'/Type /Page ')==2 and b'/Width 200 ' not in data
+    assert data.index(b'/Width 1000 ')<data.index(b'/Width 950 ')
+    page.click('#send')
+    assert page.input_value('#pageScope')=='all'
+    page.select_option('#pageScope','odd')
+    assert page.evaluate('outputBatch.length===2')
+    page.select_option('#pageScope','even')
+    assert center()==[0,0,255] and page.is_visible('#sheetWarning')
+    assert page.evaluate("$('sheetPreview').width>$('sheetPreview').height")
+    page.evaluate('window.print=()=>{}')
+    page.click('#confirmOutput')
+    printed=page.pdf(prefer_css_page_size=True)
+    assert printed.count(b'/Type /Page\n')==1
+    assert page.evaluate('pages.length===3 && !printBatch')
+    assert page.pdf(prefer_css_page_size=True).count(b'/Type /Page\n')==3
     assert not errors,errors
     browser.close()
 server.shutdown()
