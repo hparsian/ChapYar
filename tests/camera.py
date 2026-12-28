@@ -31,7 +31,15 @@ with sync_playwright() as pw:
     assert 'اجازه' in page.inner_text('#hint') and page.is_disabled('#snap')
     page.check('#batchScan')
     page.click('#reconnect')
-    page.click('#snap')
+    page.wait_for_selector('#snap:enabled')
+    assert page.evaluate("""()=>{
+      $('snap').click();
+      $('snap').click();
+      captureFrame();
+      return $('snap').disabled && pages.length===1
+    }""")
+    page.wait_for_selector('#snap:enabled')
+    assert page.evaluate('capturedStamp===null && pages.length===1')
     page.wait_for_selector('#strip')
     assert page.evaluate('pages.length===1')
     page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('mute'))")
