@@ -24,6 +24,16 @@ h2,h3,p{margin:0 0 12px}p,small{color:#506779}button,select{cursor:pointer;backg
 #sheetInfo{font-size:14px;color:#385968}
 #sheetWarning{font-size:13px;color:#834608;background:#fff5df;border-radius:8px;padding:4px;margin:5px 0}
 @media(max-width:380px){#choose{padding:12px}#choose #sheetPager button{padding:5px 8px}}
+#reader{width:min(96vw,630px);padding:16px}
+#reader .row{justify-content:center;gap:6px}
+#reader button{padding:6px 10px;font-size:14px}
+#reader #progress{margin:6px auto;color:#076456}
+#digitsPanel{padding:10px;border-radius:14px;background:#edf6f5}
+#numberIndex{margin-left:auto}
+#reader #numberCrop{display:block;width:auto;height:auto;max-width:100%;max-height:10dvh;margin:8px auto;cursor:default}
+#numberText{font-size:18px;overflow-wrap:anywhere;flex:1}
+#result{width:100%;height:28dvh;padding:12px;font:16px/1.9 Vazir,Tahoma,sans-serif;border-radius:12px;border:1px solid #8ba9aa;margin:10px auto;resize:vertical}
+#result:focus-visible{outline:3px solid #087768}
 #zoom{width:96vw;max-width:1250px}#zoom[open]{display:flex;flex-direction:column;height:94dvh;padding:10px;gap:6px}
 #zoom .row{justify-content:center;gap:5px;margin:0}
 #zoom button{padding:7px 10px;min-height:40px}
@@ -90,7 +100,7 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۳</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۴</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <main><aside><h3>اسکن سند</h3>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
@@ -179,7 +189,20 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 </style>
 <dialog id=live aria-label="اسکن با دوربین"><div id=stage><video id=video playsinline muted></video><canvas id=overlay></canvas></div><p id=hint aria-live=polite></p><div class=row><label><input id=automatic type=checkbox> ثبت خودکار</label><label><input id=batchScan type=checkbox> چندصفحه‌ای</label><button id=torch hidden>چراغ</button></div><div class=row id=strip hidden><canvas id=mini width=52 height=58></canvas><span id=tally></span><button id=retryScan>تکرار آخرین عکس</button></div><div class=row><button class=primary id=snap>ثبت عکس</button><button id=reconnect class=primary hidden>اتصال دوباره</button><button id=native>دوربین گوشی</button><button onclick="this.closest('dialog').close()">پایان</button></div></dialog>
 <dialog id=comparison><button onclick="this.parentNode.close()">بستن ×</button><div><b>عکس اصلی<img alt="قبل از پردازش"></b><b>خروجی چاپ<img alt="بعد از پردازش"></b></div></dialog>
-<dialog id=reader><h3>استخراج متن فارسی و انگلیسی</h3><small>در اولین استفاده فایل‌های تشخیص متن دانلود می‌شوند. تصویر روی دستگاه می‌ماند.</small><p id=progress role=status></p><textarea id=result dir=auto style="width:100%;height:38vh;font:16px/1.8 Tahoma"></textarea><button id=copyText class=primary>کپی متن</button> <button onclick="this.parentNode.close()">بستن</button></dialog><dialog id=zoom aria-label="بررسی و چرخش صفحه">
+<dialog id=reader aria-labelledby=readerTitle>
+<h3 id=readerTitle>استخراج متن فارسی و انگلیسی</h3>
+<small>تصویر روی دستگاه می‌ماند. اولین استفاده به اینترنت نیاز دارد.</small>
+<p id=progress role=status></p>
+<div id=digitsPanel hidden>
+<div class=row><strong id=numberIndex aria-live=polite></strong><button id=prevNumber>قبلی</button><button id=nextNumber>بعدی</button></div>
+<canvas id=numberCrop role=img aria-label="بخش عددی تصویر اسکن‌شده"></canvas>
+<div class=row><small>تشخیص اولیه</small><bdi id=numberText></bdi><button id=findNumber>انتخاب در متن</button></div>
+</div>
+<textarea id=result aria-label="متن قابل ویرایش" dir=auto spellcheck=false autocomplete=off></textarea>
+<div class=row><button id=copyText class=primary>کپی متن</button><button id=saveText>ذخیرهٔ TXT</button><button onclick="this.closest('dialog').close()">بستن</button></div>
+<small>قبل از بستن، متن ویرایش‌شده را ذخیره کنید.</small>
+</dialog>
+<dialog id=zoom aria-label="بررسی و چرخش صفحه">
 <div class=row><button id=leftView>↶ چپ</button><button id=rightView>↷ راست</button><button id=undoView>بازگردانی</button><button class=primary onclick="this.closest('dialog').close()">تأیید</button></div>
 <div class=row><button id=cropView>چهار گوشه</button><button id=toneProof aria-pressed=false>بدون فیلتر</button><button id=whiteView>کاغذ سفید</button><button id=saveView>ذخیرهٔ تصویر</button></div>
 <small id=axisHint role=status></small>
@@ -626,7 +649,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۳ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۴ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1619,22 +1642,110 @@ $('smaller').onclick=()=>scaleView(zoomFactor/1.5);
 window.addEventListener('resize',()=>{if(viewer.open)scaleView(zoomFactor)});
 viewer.onclose=()=>{preview.width=preview.height=1;viewing=null};
 
-let engine,loadOCR;
-async function readText(p){
- const dlg=$('reader'),out=$('result'),note=$('progress');
- if(dlg.open)return;
- dlg.showModal();out.value='';note.textContent='آماده‌سازی تشخیص متن روی دستگاه…';
- try{
-  if(!engine){
-   const path=new URL('./ocr/',location.href).href;
-   if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=path+'tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
-   engine=await Tesseract.createWorker(['fas','eng'],1,{workerPath:path+'worker.min.js',corePath:path+'tesseract-core-lstm.wasm.js',langPath:path.slice(0,-1),workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')note.textContent='خواندن متن… '+fa(Math.round(m.progress*100))+'٪'}})
-  }
-  let {data}=await engine.recognize(p.c);out.value=data.text.trim();note.textContent=out.value?'اعداد و نام‌ها را با اصل سند بررسی کنید.':'متن خوانایی پیدا نشد.'
- }catch(err){console.error(err);note.textContent='بارگذاری ناموفق بود. نسخهٔ آنلاین را با اینترنت باز کنید.'}
+let readJob=null,ocrLibrary;
+const readerDialog=$('reader'),resultText=$('result');
+function readerActions(){
+ const empty=!resultText.value.trim();
+ $('saveText').disabled=$('copyText').disabled=empty
 }
-$('copyText').onclick=async()=>{let out=$('result');out.select();try{await navigator.clipboard.writeText(out.value);$('progress').textContent='متن کپی شد.'}catch{$('progress').textContent='متن انتخاب شد. گزینهٔ کپی را بزنید.'}};
-
+function resetReader(){
+ const job=readJob;readJob=null;
+ job?.worker?.terminate();
+ if(job)job.worker=null;
+ resultText.value='';resultText.readOnly=true;
+ $('progress').textContent=$('numberIndex').textContent=$('numberText').textContent='';
+ $('numberCrop').width=1;$('digitsPanel').hidden=true;readerActions()
+}
+readerDialog.onclose=()=>{if(!readerDialog.open)resetReader()};
+function numericWords(tsv,text){
+ const words=[];let cursor=0;
+ for(const row of (tsv||'').split('\n')){
+  const columns=row.split('\t');
+  if(columns[0]!=='5')continue;
+  const word=columns[11]?.trim().replace(/[\u200e\u200f]/g,'');
+  if(!word||!/[0-9۰-۹٠-٩]/.test(word))continue;
+  const [x,y,w,h]=columns.slice(6,10).map(Number);
+  if(!(w>0&&h>0&&x>=0&&y>=0))continue;
+  const pos=text.indexOf(word,cursor);
+  if(pos>=0)cursor=pos+word.length;
+  words.push({x,y,w,h,word,pos})
+ }
+ return words
+}
+function reviewNumber(index){
+ const job=readJob,item=job?.words[index];
+ if(!item)return;
+ job.index=index;
+ const src=job.src,c=$('numberCrop'),pad=Math.max(5,Math.ceil(item.h*.35));
+ const x=Math.max(0,item.x-pad),y=Math.max(0,item.y-pad);
+ const w=Math.min(src.width,item.x+item.w+pad)-x,h=Math.min(src.height,item.y+item.h+pad)-y;
+ c.width=w;c.height=h;c.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);
+ $('numberIndex').textContent='عدد '+fa(index+1)+' از '+fa(job.words.length);
+ $('numberText').textContent=item.word;
+ $('prevNumber').disabled=index===0;$('nextNumber').disabled=index===job.words.length-1;
+ $('findNumber').disabled=item.pos<0;
+ $('digitsPanel').hidden=false
+}
+$('prevNumber').onclick=()=>reviewNumber(readJob.index-1);
+$('nextNumber').onclick=()=>reviewNumber(readJob.index+1);
+$('findNumber').onclick=()=>{
+ const {word,pos}=readJob.words[readJob.index];
+ if(pos<0||resultText.value.slice(pos,pos+word.length)!==word)return;
+ resultText.focus();resultText.setSelectionRange(pos,pos+word.length)
+};
+resultText.oninput=()=>{
+ readerActions();
+ const job=readJob;if(!job)return;
+ // Keep selection offsets only for spans untouched by the edit.
+ const a=job.previous,b=resultText.value;
+ let start=0,end=0;
+ while(start<Math.min(a.length,b.length)&&a[start]===b[start])start++;
+ while(end<Math.min(a.length,b.length)-start&&a[a.length-end-1]===b[b.length-end-1])end++;
+ for(const item of job.words){
+  if(item.pos<0)continue;
+  if(item.pos>=a.length-end)item.pos+=b.length-a.length;
+  else if(item.pos+item.word.length>start)item.pos=-1
+ }
+ job.previous=b;
+ $('findNumber').disabled=!(job.words[job.index]?.pos>=0)
+};
+async function readText(p){
+ if(readerDialog.open)return;
+ resetReader();flushTone();
+ const job=readJob={src:p.c,index:0,words:[],previous:''},note=$('progress');
+ const active=()=>readJob===job&&readerDialog.open;
+ readerDialog.showModal();note.textContent='آماده‌سازی تشخیص متن روی دستگاه…';
+ try{
+  const path=new URL('./ocr/',location.href).href;
+  if(!window.Tesseract)await (ocrLibrary??=new Promise((ok,no)=>{
+   const script=document.createElement('script');script.src=path+'tesseract.min.js';
+   script.onload=ok;script.onerror=()=>{ocrLibrary=null;script.remove();no(Error('ocr'))};
+   document.head.append(script)
+  }));
+  if(!active())return;
+  const worker=await Tesseract.createWorker(['fas','eng'],1,{
+   workerPath:path+'worker.min.js',corePath:path+'tesseract-core-lstm.wasm.js',
+   langPath:path.slice(0,-1),workerBlobURL:false,
+   logger:m=>{if(active()&&m.status==='recognizing text')note.textContent='خواندن متن… '+fa(Math.round(m.progress*100))+'٪'}
+  });
+  if(!active()){worker.terminate();return}
+  job.worker=worker;
+  const {data}=await worker.recognize(job.src,{}, {text:true,tsv:true});
+  if(!active())return;
+  resultText.value=data.text.trim();job.previous=resultText.value;
+  job.words=numericWords(data.tsv,resultText.value);
+  reviewNumber(0);resultText.readOnly=false;readerActions();
+  note.textContent=resultText.value?'اعداد و نام‌ها را با تصویر بررسی کنید.':'متن خوانایی پیدا نشد.'
+ }catch{
+  if(active())note.textContent='تشخیص متن انجام نشد. اتصال اینترنت و فایل را بررسی کنید.'
+ }finally{job.worker?.terminate();job.worker=null}
+}
+$('saveText').onclick=()=>downloadFile(new Blob(['\uFEFF',resultText.value],{type:'text/plain;charset=utf-8'}),'ChapYar.txt');
+$('copyText').onclick=async()=>{
+ const job=readJob;resultText.select();
+ try{await navigator.clipboard.writeText(resultText.value);if(job===readJob)$('progress').textContent='متن کپی شد.'}
+ catch{if(job===readJob)$('progress').textContent='متن انتخاب شد. گزینهٔ کپی را بزنید.'}
+};
 function comparePage(p){
  const dlg=$('comparison');dlg.querySelector('img').src=p.raw.toDataURL('image/jpeg',.94);dlg.querySelectorAll('img')[1].src=p.c.toDataURL('image/jpeg',.94);dlg.showModal()
 }
