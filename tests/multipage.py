@@ -41,7 +41,13 @@ with sync_playwright() as pw:
     page.click('#inspectLow')
     assert page.input_value('#detailPage')=='2'
     assert page.evaluate('document.activeElement===stage && outputBatch.length===3 && sheetIndex===1')
-    assert center()==[0,0,255] and not page.is_visible('#inspectLow')
+    assert center()==[0,0,255] and '۱ از ۳' in page.inner_text('#sheetWarning')
+    for number,color in [('3',[0,128,0]),('1',[255,0,0])]:
+        page.click('#inspectLow')
+        assert page.input_value('#detailPage')==number and center()==color
+        assert page.evaluate('outputBatch.every((p,i)=>p===pages[i])')
+    assert not page.is_visible('#inspectLow')
+    page.select_option('#detailPage','2')
     page.click('#sheetFit')
     page.focus('#sheetBack')
     page.keyboard.press('ArrowLeft')
@@ -88,7 +94,7 @@ with sync_playwright() as pw:
     assert 'وضوح پایین' in page.locator('#detailPage option').nth(1).inner_text()
     assert '۲' in page.inner_text('#inspectLow')
     page.click('#inspectLow')
-    assert page.input_value('#detailPage')=='1'
+    assert page.input_value('#detailPage')=='1' and not page.is_visible('#inspectLow')
     assert page.evaluate('proofSheet.width===200 && proofSheet.height===120')
     page.click('#sheetFit')
     assert center()==[0,0,255] and page.is_visible('#sheetWarning')
