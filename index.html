@@ -100,14 +100,85 @@ aside h3{font-size:18px;margin-bottom:10px}
 footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 }
 }
+</style><style>
+@media screen{
+body{background:#eef3f6;color:#162d40}
+header{background:white;color:#102b39;border:0;box-shadow:0 1px 0 #102d3614}
+header b small{color:#146952;border:0;background:#def6ec}
+header span{color:#42605f;font-size:14px}
+header span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a17f;margin-inline-end:8px}
+#install{background:#153846;color:white;border:none}
+main>aside{padding:0 26px 20px;overflow:hidden;border:none;box-shadow:0 10px 34px #122e4210}
+.studio{position:relative;isolation:isolate;background:radial-gradient(ellipse at 15% 70%,#17605d,transparent 52%),linear-gradient(120deg,#102c40,#102332);margin:0 -26px 18px;padding:36px;color:white}
+.scanArt{position:absolute;width:32%;height:100%;left:3%;top:0;z-index:-1}
+.studio h1{font-size:32px;line-height:1.4;margin:0;color:white}
+.studio p{margin:5px 0 22px;color:#c1d6dc;font-size:15px}
+.studio .launch{max-width:65%;gap:12px}
+.studio .launch button:is(#cam,#drop){min-height:84px;gap:10px;padding:13px;font-size:12px;line-height:1.8;border-radius:15px}
+.studio #cam{background:#70e7c4;color:#073a32;border:1px solid transparent}
+.studio #cam:hover{background:#a1f6d9}
+.studio #drop{background:#ffffff0d;border:1px solid #84a6b0;color:white}
+.studio #drop:hover{background:#ffffff22}
+.studio .launch strong{font-size:16px}
+.studio .launch svg{padding:9px;width:44px;height:44px;background:#0c514821}
+.studio #drop svg{background:#ffffff16}
+aside .processing{font-size:16px;margin:0}
+.prefs{margin:8px 0 12px;gap:16px}
+.prefs label:first-child{flex:auto}
+.prefs select{flex:1;background:#f4f7f9;border-color:#d5e2e7;border-radius:12px}
+.prefs input{height:20px;width:20px}
+main>aside>small,main>p,footer small{color:#4e6472;font-size:13px}
+nav{border:none;padding:14px 18px}
+nav b{color:#166457;background:#e7f6f1;border-radius:10px;font-size:14px;text-align:center}
+#library{background:#173749;color:white}
+#library:hover{background:#235369}
+main>p{display:none} main:not(:has(article)) nav{display:flex;justify-content:space-between} main:not(:has(article)) #count{width:auto;order:0}
+main:has(article) .studio{padding:16px 26px}
+main:has(article) .studio :is(h1,p,.scanArt){display:none}
+main:has(article) .launch{max-width:none}
+main:has(article) .launch button:is(#drop,#cam){min-height:54px;padding:7px 14px}
+main:has(article) .launch span{font-size:0}
+article>b{display:block;overflow-wrap:anywhere;color:#214056}
+article figure{background:#e2eaf0;padding:24px}
+article section{box-shadow:0 5px 16px #15364b22}
+article .row button{border-radius:11px}
+footer{margin-top:12px}
+@media(max-width:760px){
+main>aside{padding:0 16px 16px}
+.studio{margin:0 -16px 14px;padding:20px 16px 16px}
+.studio h1{font-size:24px}
+.studio p{font-size:13px;max-width:60%;min-height:48px;margin:4px 0 12px}
+.scanArt{width:38%;height:105px;left:1%;top:8px}
+.studio .launch{max-width:none;grid-template-columns:1fr 1fr;gap:8px}
+.studio .launch button:is(#cam,#drop),main:has(article) .launch button:is(#cam,#drop){padding:8px 2px;flex-direction:column;gap:3px;text-align:center;min-height:76px}
+.studio .launch svg{width:29px;height:29px;background:transparent!important;padding:2px}
+.studio .launch span{font-size:0}
+.studio .launch :is(#cam,#drop) strong{font-size:clamp(12px,3.6vw,15px)}
+main:has(article) .studio{padding:12px}
+.prefs{gap:10px;font-size:13px}
+.prefs label:first-child{width:100%}
+nav{padding:12px;align-items:center}
+nav button{font-size:13px;padding:8px}
+}
+}
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۲۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
-<main><aside><h3>اسکن سند</h3>
+<main><aside><div class="studio">
+<svg class="scanArt" aria-hidden="true" viewBox="0 0 320 226" fill="none">
+<g stroke="#70ead3" opacity=".18"><circle cx="160" cy="114" r="105"/><circle cx="160" cy="114" r="87"/><circle cx="160" cy="114" r="130"/></g>
+<rect x="100" y="36" width="123" height="164" rx="10" fill="#409187" transform="rotate(12 160 115)"/>
+<g transform="rotate(-8 160 115)"><rect x="95" y="28" width="123" height="165" rx="9" fill="#f3faf9"/>
+<path d="M112 52h45" stroke="#184557" stroke-width="8"/><path stroke="#b9d0d6" stroke-width="4" d="M112 70h88m-88 11h64m-64 11h88m-88 11h77m-77 11h88m-88 11h62m-62 12h42"/>
+<circle cx="182" cy="154" r="19" stroke="#0a9584" stroke-width="3"/><path d="m172 154 6 6 14-13" stroke="#0a9584" stroke-width="4"/>
+<path d="M112 168q10-24 11-4t14-4l11 4" stroke="#325675" stroke-width="2"/></g>
+<path d="M66 57V33h25m135 0h25v24M66 166v24h25m135 0h25v-24" stroke="#97f6df" stroke-width="4" stroke-linecap="round"/>
+<path d="M50 108h220" stroke="#31efc1" opacity=".26" stroke-width="13"/><path d="M50 108h220" stroke="#36efbe" stroke-width="3"/></svg>
+<h1>اسکن سند</h1><p>با دوربین اسکن کنید یا فایل را اینجا بکشید.</p>
 <div class=launch>
 <button class=primary id=cam><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span><strong>اسکن با دوربین</strong>ثبت یک یا چند صفحه</span></button>
 <button id=drop><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V4q0-2 2-2h8l6 6v12q0 2-2 2H6q-2 0-2-2ZM14 2v6h6M9 14h6m-3-3v6"/></svg><span><strong>افزودن عکس یا PDF</strong>انتخاب از دستگاه یا کشیدن فایل</span></button>
-</div><input id=capture type=file accept="image/*" capture=environment hidden><input hidden type=file multiple accept="image/*,.pdf" id=files>
+</div></div><h3 class="processing">تنظیمات تصویر</h3><input id=capture type=file accept="image/*" capture=environment hidden><input hidden type=file multiple accept="image/*,.pdf" id=files>
 <div class=prefs><label>پردازش <select id=mode aria-describedby="toneHelp"><option>خودکار</option><option>خاکستری</option><option>اصلی</option><option>فاکتور</option><option>رسید بانکی</option><option>سند حسابداری</option><option>متن کم‌رنگ</option><option>کاغذ سفید</option></select></label><label><input id=edges type=checkbox checked> تشخیص لبهٔ عکس</label><label><input id=shadow type=checkbox checked> کاهش سایه</label></div>
 <small id="toneHelp" role="status" hidden></small>
 <small>کاغذ را روی سطحی با رنگ متفاوت بگذارید و چهار گوشه را در عکس بگنجانید. پیش از بستن، صفحات را از «بایگانی و پشتیبان» ذخیره کنید.</small><div id=loadPanel hidden>
@@ -206,12 +277,39 @@ footer{justify-content:center;gap:4px}footer small{width:100%;text-align:center}
 <div class=row><button id=copyText class=primary>کپی متن</button><button id=saveText>ذخیرهٔ TXT</button><button onclick="this.closest('dialog').close()">بستن</button></div>
 <small>قبل از بستن، متن ویرایش‌شده را ذخیره کنید.</small>
 </dialog>
+<style>
+html:has(#zoom[open]){overflow:hidden}
+#zoom[open]{background:#10212e;color:#f0f7fb;border:1px solid #354958;border-radius:20px;padding:14px;gap:9px;overscroll-behavior:contain}
+#zoom::backdrop{background:#06121bcc;backdrop-filter:blur(7px)}
+.viewerHead{display:flex;gap:8px;align-items:center}
+.viewerHead strong{margin-left:auto;font-size:17px}
+#zoom button{color:#edf5fa;background:#213644;border:1px solid #385261;border-radius:11px;font-size:14px}
+#zoom button:hover:enabled{background:#365366}
+#zoom button.primary{background:#73e1c3;color:#092c28;font-weight:bold}
+#zoom button:focus-visible{outline-color:#8cead7}
+#zoom #axisHint{color:#bfd1db;text-align:center}
+#zoom #viewArea{min-height:140px;border-radius:13px;background:radial-gradient(#314451 1px,transparent 1px) 0 0/18px 18px,#0a1620;overscroll-behavior:contain;overflow-anchor:none;scrollbar-color:#496574 #10212e}
+#zoom canvas{box-shadow:0 6px 24px #0006}
+#zoom .pan canvas{cursor:grab}
+#zoom .pan canvas:active{cursor:grabbing}
+#zoom .magnify{align-self:center;flex-wrap:nowrap}
+#zoom .magnify button{min-width:40px}
+#zoomReadout{color:#90efd7;text-align:center;min-width:52px;font:inherit;font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ #zoom[open]{padding:8px;gap:6px;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ #zoom button{font-size:12px;padding:5px 6px}
+ .viewerHead strong{font-size:13px}
+ #zoom .edits button{flex:auto}
+ #zoom #axisHint{font-size:12px}
+}
+</style>
 <dialog id=zoom aria-label="بررسی و چرخش صفحه">
-<div class=row><button id=leftView>↶ چپ</button><button id=rightView>↷ راست</button><button id=undoView>بازگردانی</button><button class=primary onclick="this.closest('dialog').close()">تأیید</button></div>
-<div class=row><button id=cropView>چهار گوشه</button><button id=toneProof aria-pressed=false>بدون فیلتر</button><button id=whiteView>کاغذ سفید</button><button id=saveView>ذخیرهٔ تصویر</button></div>
+<div class="viewerHead"><strong>ویرایش اسکن</strong><button id=saveView>ذخیرهٔ تصویر</button><button class=primary onclick="this.closest('dialog').close()">تأیید و بستن</button></div>
+<div class="row edits"><button id=cropView>چهار گوشه</button><button id=toneProof aria-pressed=false>بدون فیلتر</button><button id=whiteView>کاغذ سفید</button><button id=orientView>جهت هوشمند</button>
+<button id=leftView>↶ چپ</button><button id=rightView>↷ راست</button><button id=undoView>بازگردانی</button></div>
 <small id=axisHint role=status></small>
-<div id=viewArea dir=ltr><canvas role=img aria-label="نمای نزدیک"></canvas></div>
-<div class=row><button id=smaller aria-label="کوچک‌تر">−</button><button id=fit>کل صفحه</button><button id=orientView>جهت هوشمند</button><button id=actual>۱۰۰٪</button><button id=larger aria-label="بزرگ‌تر">＋</button></div></dialog>
+<div id=viewArea dir=ltr title="چرخ ماوس برای زوم، کشیدن برای جابه‌جایی"><canvas role=img aria-label="نمای نزدیک"></canvas></div>
+<div class="row magnify" dir=ltr><button id=smaller aria-label="کوچک‌تر">−</button><output id=zoomReadout dir=rtl></output><button id=larger aria-label="بزرگ‌تر">＋</button><button id=fit>کل صفحه</button><button id=actual>۱۰۰٪</button></div></dialog>
 <script>/*MIT License
 
 Copyright (c) 2023 Arjun Barrett
@@ -682,7 +780,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۲۸ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۲۹ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1628,13 +1726,39 @@ function sideways(c){
 }
 const viewer=$('zoom'),preview=viewer.querySelector('canvas');
 let viewing=null,initialTurn=0,zoomFactor=1;
-function scaleView(value){
+const viewportScan=$('viewArea');
+function scaleView(value,point){
+ const area=viewportScan,c=viewing.c;
+ const before=preview.getBoundingClientRect();
  zoomFactor=Math.max(1,Math.min(24,value));
- const area=$('viewArea'),c=viewing.c;
  const fit=Math.min(area.clientWidth/c.width,area.clientHeight/c.height);
- preview.style.width=Math.floor(c.width*fit*zoomFactor)+'px';
- area.scrollTop=area.scrollLeft=0
+ const width=Math.max(1,Math.floor(c.width*fit*zoomFactor));
+ preview.style.width=width+'px';
+ $('zoomReadout').textContent=fa(Math.round(width*100/c.width))+'٪';
+ area.classList.toggle('pan',zoomFactor>1);
+ if(!point||zoomFactor===1){area.scrollTop=area.scrollLeft=0;return}
+ const after=preview.getBoundingClientRect();
+ area.scrollLeft+=after.left+(point.clientX-before.left)*after.width/before.width-point.clientX;
+ area.scrollTop+=after.top+(point.clientY-before.top)*after.height/before.height-point.clientY
 }
+viewportScan.addEventListener('wheel',e=>{
+ if(!viewer.open||!viewing)return;
+ e.preventDefault();
+ const unit=e.deltaMode===1?16:e.deltaMode===2?viewportScan.clientHeight:1;
+ const delta=Math.max(-300,Math.min(300,e.deltaY*unit));
+ if(delta)scaleView(zoomFactor*Math.exp(-delta*.0025),e)
+},{passive:false});
+let dragScan=null;
+preview.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='mouse'||e.button!==0||zoomFactor<=1)return;
+ preview.setPointerCapture(e.pointerId);
+ dragScan={id:e.pointerId,x:e.clientX+viewportScan.scrollLeft,y:e.clientY+viewportScan.scrollTop}
+});
+preview.addEventListener('pointermove',e=>{
+ if(dragScan?.id!==e.pointerId)return;
+ viewportScan.scrollTo(dragScan.x-e.clientX,dragScan.y-e.clientY)
+});
+preview.addEventListener('lostpointercapture',()=>dragScan=null);
 $('cropView').onclick=()=>crop(viewing);
 $('whiteView').onclick=()=>{
  if((viewing.filter??$('mode').selectedIndex)===7)viewing.filter=viewing.beforeWhite??($('mode').selectedIndex===7?0:null);

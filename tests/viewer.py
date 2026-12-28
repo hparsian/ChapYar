@@ -33,6 +33,28 @@ with sync_playwright() as pw:
         page.set_viewport_size(dict(width=width,height=height))
         page.wait_for_timeout(150)
         assert page.evaluate("viewer.scrollWidth<=viewer.clientWidth && preview.clientHeight<=$('viewArea').clientHeight+1")
+    # Wheel zoom at a point on the scan.
+    page.set_viewport_size(dict(width=1280,height=720))
+    page.evaluate("document.body.style.minHeight='3000px'")
+    page.wait_for_timeout(200)
+    box=page.locator('#viewArea canvas').bounding_box()
+    x,y=[round(box[k]+box[d]*.55) for k,d in [('x','width'),('y','height')]]
+    page.mouse.move(x,y)
+    pos=page.evaluate('scrollY')
+    page.mouse.wheel(0,-120)
+    page.wait_for_timeout(200); assert page.evaluate('zoomFactor>1')
+    assert page.evaluate('scrollY')==pos
+    enlarged=page.locator('#viewArea canvas').bounding_box()
+    assert enlarged['width']>box['width']
+    assert abs(enlarged['y']+enlarged['height']*.55-y)<2
+    start=page.evaluate("viewportScan.scrollTop")
+    page.mouse.down(); page.mouse.move(x,y-35); page.mouse.up()
+    assert page.evaluate("viewportScan.scrollTop")>start+25
+    page.mouse.wheel(0,360)
+    page.wait_for_timeout(200); assert page.evaluate('zoomFactor===1')
+    page.mouse.wheel(0,300)
+    page.wait_for_timeout(180)
+    assert page.evaluate('scrollY')==pos
     page.click('#actual')
     page.click('#fit')
     page.click('#undoView')
