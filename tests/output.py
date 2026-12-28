@@ -8,7 +8,7 @@ server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTP
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
-    page=browser.new_page(viewport={"width":390,"height":844})
+    page=browser.new_page(has_touch=True,viewport={"width":390,"height":844})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:%s/'%server.server_port)
@@ -21,6 +21,22 @@ with sync_playwright() as pw:
     page.click('#send')
     assert page.is_visible('#size') and page.evaluate('calls===0')
     page.locator('#sheetPreview').scroll_into_view_if_needed()
+    session=page.context.new_cdp_session(page)
+    def pinch(kind,gap=0):
+        points=[dict(x=x+d,y=y,id=i) for i,d in enumerate((-gap,gap))] if gap else []
+        session.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=points))
+    rect=page.locator('#sheetStage').bounding_box()
+    x,y=[rect[k]+rect[size]/2 for k,size in [('x','width'),('y','height')]]
+    position='[scrollY,chooser.scrollTop,sheetIndex,visualViewport.scale]'
+    original=page.evaluate(position)
+    pinch('touchStart',20)
+    pinch('touchMove',50)
+    assert 2.4<page.evaluate('sheetZoom')<2.6
+    assert page.evaluate(position)==original
+    pinch('touchMove',18)
+    pinch('touchEnd')
+    assert page.evaluate('sheetZoom===1 && !sheetPinch')
+    assert page.evaluate(position)==original
     box=page.locator('#sheetPreview').bounding_box()
     x,y=box['x']+box['width']/2,box['y']+box['height']/2
     page.mouse.move(x,y)
@@ -135,7 +151,7 @@ with sync_playwright() as pw:
     assert printed.count(b"/Subtype /Image")>=2
     assert page.locator('#grid section canvas').count()==2
     assert not errors,errors
-    page=browser.new_page(viewport=dict(width=1280,height=800))
+    page=browser.new_page(has_touch=True,viewport=dict(width=1280,height=800))
     page.goto('http://127.0.0.1:%s/'%server.server_port)
     assert page.is_visible('#install')
     page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
