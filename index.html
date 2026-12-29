@@ -1,4 +1,4 @@
-<!doctype html><html data-release="83" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="84" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۸۳</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۸۴</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -1065,6 +1065,13 @@ function balance(img,w,h,light,mode,contrast){
   castR=median(reds);castB=median(blues)
  }
  const correct=(mode===7||$('shadow').checked)&&maxPaper>=45;
+ for(let y=0;y<m;y++)for(let x=0;x<n;x++){
+  let peak=0,total=0,cnt=0;
+  for(let j=Math.max(0,y-1);j<=Math.min(m-1,y+1);j++)for(let i=Math.max(0,x-1);i<=Math.min(n-1,x+1);i++){
+   const v=bg[j*n+i];peak=Math.max(peak,v);total+=v;cnt++
+  }
+  smooth[y*n+x]=Math.max(58,maxPaper*.44,.5*bg[y*n+x]+.25*peak+.25*total/cnt)
+ }
  // Estimate faint ink from local paper-relative contrast, excluding blank pixels.
  let faint=0,solid=0;
  if(mode===0&&correct)for(let y=2;y<h;y+=4)for(let x=2;x<w;x+=4){
@@ -1080,13 +1087,6 @@ function balance(img,w,h,light,mode,contrast){
   const t=i/4096;
   // Tone adjustments keep the black and white endpoints distinct.
   lookup[i]=255*Math.pow(t/(1+bias*(1-t)*.8),gamma)
- }
- for(let y=0;y<m;y++)for(let x=0;x<n;x++){
-  let peak=0,total=0,cnt=0;
-  for(let j=Math.max(0,y-1);j<=Math.min(m-1,y+1);j++)for(let i=Math.max(0,x-1);i<=Math.min(n-1,x+1);i++){
-   const v=bg[j*n+i];peak=Math.max(peak,v);total+=v;cnt++
-  }
-  smooth[y*n+x]=Math.max(58,maxPaper*.44,.5*bg[y*n+x]+.25*peak+.25*total/cnt)
  }
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const X=Math.max(0,(x+.5)/s-.5),Y=Math.max(0,(y+.5)/s-.5),i=X|0,j=Y|0,u=X-i,v=Y-j,k=j*n+i,l=k+(i<n-1),r=j<m-1?n:0;
@@ -1896,7 +1896,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۸۳ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۸۴ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

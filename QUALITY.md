@@ -39,3 +39,6 @@ Synthetic Chromium camera with edge detection off. At 480x640, frame-size camera
 
 ## 2026-12-29 UTC — 83
 12 synthetic low-light 640x800 images with the same geometry, differing contrast. Frames within 12 px of all four corners including proposals: 9/12 on 82, 12/12 on 83. Three additional frames require review. Uniform control rejected. 23 web scripts and 6 extracted asset simulations passed. Real-world accuracy, physical upgrade and crash rate unmeasured.
+
+## 2026-12-29 UTC — 84
+Automatic mode with shadow correction, three synthetic receipts with paper levels 150, 190 and 230. Sampled faint rule contrast rose from 47 to 55 on each, background held at 251 and blue/red outline channel differences exceeded 130. 24 web scripts and 7 extracted asset simulations passed. Physical print, device upgrade and field crash rate unmeasured.
