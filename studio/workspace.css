@@ -106,3 +106,26 @@ main.editing>aside,main.editing>nav{padding:8px 14px;margin:0;border-radius:14px
  #differences:has(.hotspots button:not(:first-child)[aria-pressed=true]) canvas{height:20dvh}
  #differences canvas{height:35dvh}
 }
+#mobileDock{display:none}
+@media screen and (max-width:899px){
+ html:has(main.editing){scroll-padding:70px 0 calc(82px + env(safe-area-inset-bottom))}
+ main.editing{margin-top:5px;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ .editing #shelf{order:-2;gap:5px;scroll-margin-top:0}
+ .editing #film{background:transparent;padding:0}
+ .editing #thumbs{padding:2px;gap:6px}
+ .editing #thumbs button{width:auto;min-width:52px;display:flex;align-items:center;gap:6px;padding:3px 6px;min-height:44px;background:white}
+ .editing #thumbs button[aria-current=true]{background:#d9f9ee}
+ .editing #thumbs canvas{width:26px;height:34px}
+ .editing #grid article{padding:6px;gap:8px;border-radius:16px}
+ .editing #grid article>b{padding:0 6px;font-size:14px}
+ .editing #grid article>figure{padding:8px;height:max(200px,calc(100dvh - 255px - env(safe-area-inset-bottom)));grid-template:minmax(0,1fr)/minmax(0,1fr)}
+ .editing #grid article>figure section{max-height:100%;max-width:100%;height:100%;background:transparent;box-shadow:none}
+ .editing #mobileDock{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;inset:auto 0 0;z-index:20;background:#102338;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #10233824}
+ #mobileDock button{background:transparent;color:white;display:grid;place-items:center;font-size:12px;padding:5px 0;border:none;gap:3px;min-height:54px}
+ #mobileDock svg{width:22px;height:22px;color:#84e8d6}
+ #mobileDock button:last-child{background:#96efda;color:#102338}
+ #mobileDock button:last-child svg{color:inherit}
+ #mobileDock button:is(:hover,:focus-visible){background:#27516a;color:white}
+ main.editing>aside:has(#loadPanel:not([hidden])){order:-3}
+}
+@media screen and (max-width:899px){main.editing>aside:has(#msg:not(:empty):not(.success)){order:-3}}

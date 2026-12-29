@@ -19,6 +19,33 @@ export function mount(api){
  grid.before(shelf);
  shelf.innerHTML='<div id="film"><div class="filmTitle">صفحه‌ها <span id="filmCount"></span></div><div id="thumbs"></div></div>';
  shelf.append(grid);
+ const dock=document.createElement('div');
+ dock.id='mobileDock';
+ dock.setAttribute('role','group');
+ dock.setAttribute('aria-label','ابزارهای سریع سند');
+ main.append(dock);
+ function shortcut(label,path,action){
+  const button=document.createElement('button');
+  button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'+label;
+  button.onclick=()=>{
+   const card=grid.querySelector('article:not([hidden])');
+   if(card&&!api.busy())action(card)
+  };
+  dock.append(button)
+ }
+ function reveal(el){
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'start'})
+ }
+ shortcut('سند','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h4',card=>{card.focus({preventScroll:true});shelf.scrollIntoView()});
+ shortcut('برش','M6 2v16h16 M2 6h16v16',card=>card.querySelector('[data-action=crop]').click());
+ shortcut('فیلتر','M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z',card=>{
+  const panel=card.querySelector('details');
+  panel.open=true;reveal(panel.querySelector('summary'))
+ });
+ shortcut('چرخش','M20 9a8 8 0 1 0 0 6M20 4v5h-5',card=>card.querySelector('[data-action=rotate]').click());
+ shortcut('ارسال','M12 15V2m-5 5 5-5 5 5M4 13v8h16v-8',card=>card.querySelector('.shareScan').click());
+ shortcut('چاپ','M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z',()=>get('send').click());
  const thumbs=get('thumbs');
  let active=null,layout=false,dragged=null,pending=0;
  const prefs=[get('mode'),get('edges'),get('shadow')];

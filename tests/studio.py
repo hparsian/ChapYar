@@ -36,6 +36,21 @@ with sync_playwright() as pw:
       }
       show()
     }""")
+    dock=page.locator("#mobileDock button")
+    for w,h in [(320,568),(390,844),(768,1024)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        assert page.evaluate("""()=>{const r=document.querySelector("article:not([hidden]) figure").getBoundingClientRect();return r.top>=0 && r.bottom<=mobileDock.getBoundingClientRect().top && mobileDock.scrollWidth<=innerWidth}"""),w
+    page.locator("#thumbs button").nth(1).click()
+    dock.nth(3).click()
+    assert page.evaluate("pages[1].turn===1 && pages[0].turn===0")
+    page.keyboard.press("Control+z")
+    dock.nth(2).click()
+    assert page.is_visible("article:visible details[open]")
+    dock.first.click()
+    dock.last.click()
+    page.click("#cancelOutput")
+    page.set_viewport_size(dict(width=1280,height=900))
+    assert not page.is_visible("#mobileDock")
     for w in [1440,390,320,960,1280]:
         page.set_viewport_size(dict(width=w,height=900))
         page.wait_for_timeout(120)
