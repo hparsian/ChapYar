@@ -40,6 +40,13 @@ with sync_playwright() as pw:
     moved=page.evaluate('quad[0]')
     assert abs(moved[0]*rect['width']-6)<.2 and abs(moved[1]*rect['height']-4)<.2
     page.click('#all')
+    for step in [10,5]:
+        page.tap(f'[data-step="{step}"]')
+        assert page.get_attribute(f'[data-step="{step}"]','aria-pressed')=='true'
+        page.tap('[data-arrow=ArrowRight]')
+        assert page.evaluate('quad[0][0]*849')==step
+        page.tap('[data-arrow=ArrowLeft]')
+    page.tap('[data-step="1"]')
     page.focus('#pickCorner')
     page.keyboard.press('ArrowLeft')
     assert page.evaluate('quad[0][0]===0')
@@ -52,9 +59,11 @@ with sync_playwright() as pw:
     for width,height in [(320,640),(390,844),(1280,820)]:
         page.set_viewport_size(dict(width=width,height=height))
         assert page.evaluate('edit.scrollWidth<=edit.clientWidth')
+    page.tap('[data-step="10"]')
     page.click('#apply')
     page.click('#cropView')
     assert page.evaluate('Math.abs(quad[0][0]-1/849)<1e-8 && Math.abs(quad[0][1]-10/1199)<1e-8')
+    assert page.evaluate('cropStep===1')
     page.click('#taps')
     assert not page.is_visible('#precision')
     page.click('#taps')

@@ -1,4 +1,4 @@
-<!doctype html><html data-release="58" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="59" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -431,13 +431,20 @@ html:has(#toneLab[open]){overflow:hidden}
 <dialog id=edit aria-labelledby=cropTitle><h3 id=cropTitle>تنظیم کادر و اصلاح زاویه</h3><div id=guide role=status>گوشه‌ها را تا لبهٔ کاغذ بکشید. گوشهٔ زرد انتخاب شده است.</div><canvas id=board role=img aria-label="کادر برش و گوشهٔ انتخابی"></canvas>
 <div id=precision role=group aria-label="تنظیم دقیق گوشه‌ها">
 <button id=pickCorner title="انتخاب گوشهٔ بعدی" aria-describedby="precisionTip"></button>
-<div dir=ltr><button data-arrow=ArrowLeft aria-label="یک پیکسل به چپ">←</button><button data-arrow=ArrowUp aria-label="یک پیکسل به بالا">↑</button><button data-arrow=ArrowDown aria-label="یک پیکسل به پایین">↓</button><button data-arrow=ArrowRight aria-label="یک پیکسل به راست">→</button></div>
-</div><small id=precisionTip>برای تغییر گوشه روی نام آن بزنید. هر پیکان یک پیکسل است.</small><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button hidden id=undoCrop>کادر قبلی</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
+<div dir=ltr><button data-arrow=ArrowLeft data-direction="چپ" aria-label="۱ پیکسل به چپ">←</button><button data-arrow=ArrowUp data-direction="بالا" aria-label="۱ پیکسل به بالا">↑</button><button data-arrow=ArrowDown data-direction="پایین" aria-label="۱ پیکسل به پایین">↓</button><button data-arrow=ArrowRight data-direction="راست" aria-label="۱ پیکسل به راست">→</button></div>
+<div id=cropSteps role=group aria-label="مقدار حرکت گوشه">
+<button type=button data-step=1 aria-pressed=true>۱ پیکسل</button>
+<button type=button data-step=5 aria-pressed=false>۵ پیکسل</button>
+<button type=button data-step=10 aria-pressed=false>۱۰ پیکسل</button>
+</div></div><small id=precisionTip>برای تغییر گوشه روی نام آن بزنید. با پیکان‌ها آن را جابه‌جا کنید.</small><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button hidden id=undoCrop>کادر قبلی</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
 #guide{height:3.8em;overflow:auto}
 #precision:not([hidden]),#precision div{display:flex;align-items:center;justify-content:center;gap:4px}
 #precision:not([hidden]){flex-wrap:wrap}
 #edit #precision [data-arrow]{font:22px Arial;width:44px;padding:0;color:#065951;background:#ecf7f5;border-color:#cae4e0}
 #edit #pickCorner{color:#553510;background:#fff4d5;border-color:#d9b458;min-width:86px;padding:4px}
+#edit #cropSteps{flex-basis:100%;margin-top:4px}
+#edit #cropSteps button{min-height:44px;padding:5px 9px;font-size:13px;color:#16534d;background:#ecf7f5;border:1px solid #b0d7d1;border-radius:10px}
+#edit #cropSteps [aria-pressed=true]{color:white;background:#08635b;border-color:#08635b;font-weight:700}
 #precisionTip{display:block;font-size:12px;margin:4px 0 9px}
 #precision[hidden]+#precisionTip{display:none}
 #edit #board{max-height:36dvh}
@@ -1589,7 +1596,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۵۸ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۵۹ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -2383,10 +2390,21 @@ function nudge(key,step){
  editRevision++;quad=q;selectCorner(selectedCorner)
 }
 $('pickCorner').onclick=()=>selectCorner((selectedCorner+1)%4);
-for(const b of $('precision').querySelectorAll('[data-arrow]'))b.onclick=()=>nudge(b.dataset.arrow,1);
+let cropStep=1;
+const cropArrows=$('precision').querySelectorAll('[data-arrow]');
+const cropSteps=$('cropSteps').querySelectorAll('button');
+function setCropStep(step){
+ cropStep=step;
+ for(const button of cropSteps)button.setAttribute('aria-pressed',String(+button.dataset.step===step));
+ for(const button of cropArrows)button.setAttribute('aria-label',fa(step)+' پیکسل به '+button.dataset.direction)
+}
+for(const button of cropSteps)button.onclick=()=>setCropStep(+button.dataset.step);
+for(const button of cropArrows){
+ button.onclick=()=>nudge(button.dataset.arrow,cropStep)
+}
 edit.addEventListener('keydown',e=>{
  if(!arrowSteps[e.key]||e.ctrlKey||e.altKey||e.metaKey||$('apply').disabled)return;
- e.preventDefault();nudge(e.key,e.shiftKey?10:1)
+ e.preventDefault();nudge(e.key,e.shiftKey?10:cropStep)
 });
 
 let aiWorker,aiBusy=false,aiIdle,editRevision=0;
@@ -2471,6 +2489,7 @@ function turnQuad(q,turn){
  return out
 }
 function crop(p){
+ setCropStep(1);
  editRevision++;$('undoCrop').hidden=true;
  current=p;drag=-1;activePointer=null;selectedCorner=0;
  quad=turnQuad(p.q||p.proposal||full(),p.turn);
