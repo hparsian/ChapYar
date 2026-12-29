@@ -136,8 +136,16 @@ with sync_playwright() as pw:
     row.locator('input').check()
     assert page.evaluate("$('pickAll').indeterminate")
     assert '۱ سند' in page.inner_text('#commitRestore')
+    page.check('#pickAll')
+    page.fill('#restoreSearch','۹۹۹')
+    assert page.is_disabled('#commitRestore')
+    page.fill('#restoreSearch','٢ ساختگي سند')
+    page.press('#restoreSearch','Enter')
+    assert page.locator('#restoreList li:visible').count()==1
+    assert '۱ سند' in page.inner_text('#commitRestore')
     page.click('#commitRestore')
     page.locator('#actions:not([disabled])').wait_for()
+    assert page.input_value('#restoreSearch')==''
     assert page.evaluate('records.map(r=>r.title)')==['سند ۲']
     check(plain,zipfile=True)
     page.locator('#restoreReview[open]').wait_for()
