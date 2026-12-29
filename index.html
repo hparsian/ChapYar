@@ -1,4 +1,4 @@
-<!doctype html><html data-release="53" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="54" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۳</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۴</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -454,6 +454,8 @@ html:has(#toneLab[open]){overflow:hidden}
 #protect summary{font-weight:650;cursor:pointer;color:#085f57}
 #protect button{margin-top:6px}
 #vault{width:min(720px,97vw);text-align:right;padding:16px}#vault fieldset{border:none;margin:0;padding:0;min-width:0}#vault input:not([hidden]){padding:10px;border:1px solid #c3d1db;border-radius:9px;font:inherit;width:100%;margin:5px 0}#vault label{display:block;flex:1;min-width:130px}#docs>div{border-top:1px solid #d5dee4;padding:12px 0;overflow-wrap:anywhere}#docs small,#docs b{display:block}#docs button{margin:4px;padding:4px 9px}#notice{color:#765109}#vault .row{margin-bottom:10px}
+#vault #backupScope{width:100%;min-height:44px;font:inherit;background:white;color:#16364b;border:1px solid #88abaa;border-radius:10px}
+#vault #scopeNote{display:block;background:#e8f6f2;color:#075f58;padding:9px;border-radius:10px;margin:8px 0}
 #vault #searchTip{display:block;color:#405865;margin-block:4px 8px}
 #vault #resetSearch{min-height:44px;color:#075f58;background:#e8f6f2;border:1px solid #97cfc5;border-radius:12px}
 #vault .searchHead{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-weight:600}
@@ -470,8 +472,11 @@ html:has(#toneLab[open]){overflow:hidden}
 <fieldset id=actions><div class=row><label>نام اسکن<input id=titleDoc maxlength=150></label><label>پوشه<input id=folderDoc placeholder="عمومی" maxlength=90></label></div>
 <div class=row><button class=primary id=storeDoc>ذخیرهٔ PDF صفحات فعلی</button><button onclick="document.getElementById('imports').click()">ورود PDF اصلی</button><input id=imports type=file hidden multiple accept=".pdf"></div>
 <p>برای انتقال از کم‌اسکن، فایل‌های PDF بدون رمز را با «ورود PDF اصلی» انتخاب کنید. این گزینه فایل را بدون پردازش مجدد نگه می‌دارد.</p>
-<details id=protect><summary>پشتیبان رمزدار و بازیابی آن</summary><p>رمز حداقل ۱۲ نویسه باشد. بازیابی رمز فراموش‌شده ممکن نیست. برای بازیابی فقط کادر اول را پر کنید.</p><input type=password id=pass1 aria-label="رمز پشتیبان" autocomplete=new-password placeholder="رمز پشتیبان"><input type=password id=pass2 aria-label="تکرار رمز برای ساخت پشتیبان" autocomplete=new-password placeholder="تکرار رمز برای ساخت پشتیبان"><button class=primary id=locked>ساخت پشتیبان رمزدار</button> <button onclick="document.getElementById('restore').click()">بررسی و بازیابی فایل رمزدار</button></details>
-<div class=row><button id=backup>پشتیبان ZIP</button><button onclick="document.getElementById('restore').click()">بررسی و بازیابی ZIP</button><input id=restore type=file hidden accept=".zip,.cyb,application/octet-stream"></div>
+<div id=scopeBox hidden><label for=backupScope>محتوای پشتیبان</label>
+<select id=backupScope><option value="">انتخاب کنید</option><option value=results></option><option value=all></option></select></div>
+<small id=scopeNote role=status></small>
+<details id=protect><summary>پشتیبان رمزدار و بازیابی آن</summary><p>رمز حداقل ۱۲ نویسه باشد. بازیابی رمز فراموش‌شده ممکن نیست. برای بازیابی فقط کادر اول را پر کنید.</p><input type=password id=pass1 aria-label="رمز پشتیبان" autocomplete=new-password placeholder="رمز پشتیبان"><input type=password id=pass2 aria-label="تکرار رمز برای ساخت پشتیبان" autocomplete=new-password placeholder="تکرار رمز برای ساخت پشتیبان"><button class=primary id=locked aria-describedby=scopeNote>ساخت پشتیبان رمزدار</button> <button onclick="document.getElementById('restore').click()">بررسی و بازیابی فایل رمزدار</button></details>
+<div class=row><button id=backup aria-describedby=scopeNote>پشتیبان ZIP بدون رمز</button><button onclick="document.getElementById('restore').click()">بررسی و بازیابی ZIP</button><input id=restore type=file hidden accept=".zip,.cyb,application/octet-stream"></div>
 <div role=status id=notice></div><div class=searchHead><label for=searchDocs>جست‌وجو در بایگانی</label><small id=docCount role=status></small></div><input id=searchDocs type=search placeholder="نام، شماره یا پوشه" aria-describedby=searchTip autocomplete=off><small id=searchTip>واژه‌ها را با فاصله و به هر ترتیبی بنویسید.</small><button id=resetSearch type=button hidden>نمایش همهٔ اسناد</button><div id=docs></div></fieldset></dialog>
 <dialog id=restoreReview aria-labelledby=reviewTitle aria-describedby=reviewNote>
 <form method=dialog>
@@ -1571,7 +1576,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۵۳ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۵۴ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1649,11 +1654,23 @@ function archiveKey(text){
   .replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15))
   .replace(/[\u0640\u064b-\u065f\u200c\u200d\u200e\u200f]/g,'').trim()
 }
+let visibleDocs=[];
+const backupScope=$('backupScope');
+function backupSelection(){
+ return backupScope.value==='results'?visibleDocs:backupScope.value==='all'?records:[]
+}
+function updateBackupScope(){
+ const selected=backupSelection();
+ $('locked').disabled=$('backup').disabled=!selected.length;
+ $('scopeNote').textContent=!backupScope.value?'برای پشتیبان‌گیری، محدوده را انتخاب کنید.':
+  (backupScope.value==='all'?'کل بایگانی':'فقط نتایج جست‌وجو')+' • '+fa(selected.length)+' سند'
+}
+backupScope.onchange=updateBackupScope;
 function listDocs(){
  const term=archiveKey($('searchDocs').value);
  const words=term.split(/\s+/);
  $('resetSearch').hidden=!term;
- $('docs').replaceChildren();$('locked').disabled=$('backup').disabled=!records.length;
+ $('docs').replaceChildren();visibleDocs=[];
  for(const r of records){
   if(term){
    const key=archiveKey(r.folder+' '+r.title);
@@ -1672,8 +1689,13 @@ function listDocs(){
    if(!confirm('«'+r.title+'» از بایگانی این دستگاه حذف شود؟'))return;
    await archiveTx(s=>s.delete(r.id));return 'از بایگانی حذف شد.'
   }));
-  $('docs').append(item)
+  visibleDocs.push(r);$('docs').append(item)
  }
+ $('scopeBox').hidden=!term;
+ backupScope.options[1].textContent='فقط نتایج جست‌وجو ('+fa(visibleDocs.length)+')';
+ backupScope.options[2].textContent='کل بایگانی ('+fa(records.length)+')';
+ backupScope.value=term?'':'all';
+ updateBackupScope();
  $('docCount').textContent=fa($('docs').childElementCount)+' از '+fa(records.length)+' سند';
  if(!$('docs').childElementCount)$('docs').textContent=term?'نتیجه‌ای پیدا نشد.':'بایگانی خالی است.'
 }
@@ -1727,11 +1749,12 @@ $('locked').onclick=()=>{if($('pass1').value.length<12||$('pass1').value!==$('pa
 $('backup').onclick=()=>{if($('pass1').value||$('pass2').value){$('notice').textContent='برای حفاظت با رمز از ساخت پشتیبان رمزدار استفاده کنید.';return}backup(false)};
 function backup(lock){return runArchive(async()=>{
  const password=$('pass1').value;clearSecrets();
- if(lock&&password.length<12)throw Error();await refreshDocs();
- if(!records.length||records.reduce((a,r)=>a+r.blob.size,0)>128*1024*1024)throw Error('limit');
+ if(lock&&password.length<12)throw Error();
+ const chosen=backupSelection().slice();
+ if(!chosen.length||chosen.reduce((a,r)=>a+r.blob.size,0)>128*1024*1024)throw Error('limit');
 
  const items={},list=[];
- for(const r of records){
+ for(const r of chosen){
   const bytes=new Uint8Array(await r.blob.arrayBuffer());
   if(await fingerprint(bytes)!==r.id)throw Error();
   items[r.id+'.pdf']=bytes;

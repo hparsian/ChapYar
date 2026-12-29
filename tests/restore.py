@@ -29,6 +29,16 @@ with sync_playwright() as pw:
     }""")
     page.click('#library')
     page.click('#protect summary')
+    page.fill('#searchDocs','سند ۱')
+    assert page.is_disabled('#backup') and page.is_disabled('#locked')
+    page.select_option('#backupScope','results')
+    with page.expect_download() as partial:
+        page.click('#backup')
+    with zipfile.ZipFile(partial.value.path()) as z:
+        entries=json.loads(z.read('chapyar.json'))['list']
+        assert len(entries)==1 and entries[0]['title']=='سند ۱'
+        assert len(z.namelist())==2
+    page.locator('#actions:not([disabled])').wait_for()
     key='test-only-123456'
     page.fill('#pass1',key)
     page.fill('#pass2',key)
