@@ -93,6 +93,8 @@ public final class MainActivity extends Activity {
    }
   });
   web.loadUrl(ORIGIN+"/index.html");
+  if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+   android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
   checkRelease(false);
  }
  @Override public void onRequestPermissionsResult(int code,String[] names,int[] result){
@@ -112,15 +114,21 @@ public final class MainActivity extends Activity {
    chooser.onReceiveValue(uris.isEmpty()?null:uris.toArray(new Uri[0]));chooser=null;
   }
   if(code==2&&staged!=null){
-   if(status!=RESULT_OK||data==null||data.getData()==null){reset();return;}
+   if(status!=RESULT_OK||data==null||data.getData()==null){saved(false);return;}
    Uri out=data.getData();File src=staged;
    new Thread(()->{
     try(InputStream in=new FileInputStream(src);OutputStream dest=getContentResolver().openOutputStream(out,"wt")){
      byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)dest.write(buf,0,n);dest.flush();
-    }catch(Exception e){msg("ذخیره کامل نشد. فضای مقصد را بررسی کنید.");reset();return;}
-    reset();msg("فایل ذخیره شد.");
+    }catch(Exception e){msg("ذخیره کامل نشد. فضای مقصد را بررسی کنید.");saved(false);return;}
+    saved(true);msg("فایل ذخیره شد.");
    }).start();
   }
+ }
+ void saved(boolean ok){
+  reset();
+  runOnUiThread(()->{
+   if(!isDestroyed())web.evaluateJavascript("window.chapSaveResult?.("+ok+")",null);
+  });
  }
  synchronized void reset(){
   if(sink!=null)try{sink.close();}catch(IOException ignored){}
@@ -129,36 +137,39 @@ public final class MainActivity extends Activity {
  public final class Export {
   @JavascriptInterface public void check(){checkRelease(true);}
   @JavascriptInterface public void share(){
-   if(!"image/png".equals(mime)||sink==null)return;
-   try{sink.close();sink=null;}catch(IOException e){reset();return;}
-   Uri uri=Uri.parse("content://io.github.hparsian.chapyar.share/"+staged.getName());
+   if(sink==null)return;
+   final String type=mime;
+   if(!"image/png".equals(type)&&!"application/pdf".equals(type)){reset();return;}
+   try{sink.close();sink=null;}catch(IOException e){reset();msg("فایل برای ارسال آماده نشد.");return;}
+   Uri uri=Uri.parse("content://io.github.hparsian.chapyar.share/"+staged.getName()+("image/png".equals(type)?".png":".pdf"));
    staged=null;reset();
    runOnUiThread(()->{
-    Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,uri);
+    Intent send=new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri);
     send.setClipData(ClipData.newRawUri("ChapYar",uri));
     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-    try{startActivity(Intent.createChooser(send,"ارسال تصویر"));}catch(Exception e){msg("ارسال انجام نشد.");}
+    try{startActivity(Intent.createChooser(send,"ارسال فایل"));}catch(Exception e){msg("ارسال انجام نشد.");}
    });
   }
+  @JavascriptInterface public void abort(){if(sink!=null)reset();}
   @JavascriptInterface public boolean start(String name,String type){
    synchronized(MainActivity.this){
-    if(exporting||!("image/png".equals(type)||"application/pdf".equals(type)||"application/zip".equals(type)||"application/octet-stream".equals(type)))return false;
+    if(exporting||!("text/plain".equals(type)||"image/png".equals(type)||"application/pdf".equals(type)||"application/zip".equals(type)||"application/octet-stream".equals(type)))return false;
     try{exporting=true;mime=type;title=name.replaceAll("[/\\\\\r\n]","_");staged=File.createTempFile("cy-export-",".tmp",getCacheDir());sink=new FileOutputStream(staged);return true;}
     catch(Exception e){reset();return false;}
    }
   }
   @JavascriptInterface public boolean append(String s){
-   try{sink.write(Base64.decode(s,Base64.DEFAULT));return true;}catch(Exception e){reset();return false;}
+   try{sink.write(Base64.decode(s,Base64.DEFAULT));return true;}catch(Exception e){return false;}
   }
   @JavascriptInterface public void finish(boolean print,boolean landscape,String size){
-   try{sink.close();sink=null;}catch(Exception e){reset();return;}
+   try{sink.close();sink=null;}catch(Exception e){if(print)reset();else saved(false);msg("نوشتن فایل کامل نشد.");return;}
    runOnUiThread(()->{
     try{
      if(print){
       PrintAttributes.MediaSize m="A5".equals(size)?PrintAttributes.MediaSize.ISO_A5:"A3".equals(size)?PrintAttributes.MediaSize.ISO_A3:"Letter".equals(size)?PrintAttributes.MediaSize.NA_LETTER:PrintAttributes.MediaSize.ISO_A4;
       ((PrintManager)getSystemService(PRINT_SERVICE)).print("ChapYar",new Printer(),new PrintAttributes.Builder().setMediaSize(landscape?m.asLandscape():m.asPortrait()).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
      }else startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE,title),2);
-    }catch(Exception e){reset();msg("ذخیره یا چاپ در دسترس نیست.");}
+    }catch(Exception e){if(print)reset();else saved(false);msg("ذخیره یا چاپ در دسترس نیست.");}
    });
   }
  }
@@ -193,6 +204,9 @@ public final class MainActivity extends Activity {
   }
   public void onFinish(){reset();}
  }
- @Override public void onBackPressed(){web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}return false})()",r->{if(!"true".equals(r))moveTaskToBack(true);});}
+ void handleBack(){
+  web.evaluateJavascript("window.chapBack?.()===true",r->{if("false".equals(r))moveTaskToBack(true);});
+ }
+ @Override public void onBackPressed(){handleBack();}
  @Override protected void onDestroy(){cancelPick();web.destroy();super.onDestroy();}
 }

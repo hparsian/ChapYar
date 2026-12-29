@@ -6,11 +6,11 @@ import android.os.ParcelFileDescriptor;
 import java.io.*;
 public final class ShareProvider extends ContentProvider {
  public boolean onCreate(){return true;}
- public String getType(Uri uri){return "image/png";}
+ public String getType(Uri uri){return uri.getPath().endsWith(".pdf")?"application/pdf":"image/png";}
  private File file(Uri uri){
   String name=uri.getLastPathSegment();
-  if(name==null||!name.matches("cy-export-[0-9]+[.]tmp"))throw new SecurityException();
-  return new File(getContext().getCacheDir(),name);
+  if(name==null||!name.matches("cy-export-[0-9]+[.]tmp[.](pdf|png)"))throw new SecurityException();
+  return new File(getContext().getCacheDir(),name.substring(0,name.length()-4));
  }
  public ParcelFileDescriptor openFile(Uri uri,String mode)throws FileNotFoundException{
   if(!"r".equals(mode))throw new SecurityException();
@@ -21,7 +21,7 @@ public final class ShareProvider extends ContentProvider {
   if(cols==null)cols=new String[]{"_display_name","_size"};
   MatrixCursor c=new MatrixCursor(cols);
   MatrixCursor.RowBuilder row=c.newRow();
-  for(String col:cols)row.add("_display_name".equals(col)?"ChapYar.png":"_size".equals(col)?Long.valueOf(f.length()):null);
+  for(String col:cols)row.add("_display_name".equals(col)?"ChapYar"+uri.getPath().substring(uri.getPath().length()-4):"_size".equals(col)?Long.valueOf(f.length()):null);
   return c;
  }
  public int delete(Uri u,String s,String[] a){return 0;}

@@ -1,0 +1,41 @@
+"""Run from the extracted APK assets directory using Python Playwright and Chromium."""
+import threading
+import http.server
+import shutil
+from playwright.sync_api import sync_playwright
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
+    page=browser.new_page(viewport={"width":390,"height":844})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    url='http://127.0.0.1:%s/'%server.server_port
+    page.add_init_script("""window.calls=[];window.ChapYarDevice={check(){calls.push("check")},start(n,t){calls.push(t);return true},append(s){return !!s},share(){calls.push("share")},finish(p){calls.push(p)}}""")
+    page.goto(url)
+    page.evaluate("""()=>{
+      readJob={baseline:'',words:[]};readerDialog.showModal();
+      resultText.value='نمونه ۱۲۳';readerActions();
+      window.confirm=()=>false;
+      device.abort=()=>calls.push('abort');
+    }""")
+    assert page.evaluate('chapBack()&&readerDialog.open&&readJob.dirty')
+    for ok in (False,True):
+        page.click('#saveText')
+        page.wait_for_timeout(200)
+        assert page.evaluate('!!pendingSave && readJob.dirty')
+        page.evaluate('ok=>chapSaveResult(ok)',ok)
+        assert page.evaluate('readJob.dirty')!=ok
+    assert page.evaluate('chapBack()&&!readerDialog.open')
+    page.evaluate("""async()=>{
+      window.alert=()=>{};
+      const append=device.append;device.append=()=>false;
+      await downloadFile(new Blob(['x']),'failed');
+      device.append=append;
+      await shareOutputFile(new File(['sample'],'example.pdf',{type:'application/pdf'}),0);
+    }""")
+    assert page.evaluate('calls')==['text/plain',False,'text/plain',False,'','abort','application/pdf','share']
+    assert not errors,errors
+    browser.close()
+server.shutdown()

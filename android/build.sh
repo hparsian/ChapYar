@@ -29,7 +29,10 @@ apk(){
 python3 - "$tmp/assets/index.html" <<'PY'
 import sys,pathlib
 p=pathlib.Path(sys.argv[1])
-s=p.read_text().replace('async function shareOutputFile(file,index){','async function shareOutputFile(file,index){if(device)return downloadFile(file,file.name,false,true);').replace('downloadFile(blob,name,print=false)','downloadFile(blob,name,print=false,shareNative=false)').replace('if(device)device.finish','if(device&&shareNative)device.share();else if(device)device.finish')
+s=p.read_text().replace('async function shareOutputFile(file,index){','async function shareOutputFile(file,index){if(device)return downloadFile(file,file.name,false,true);')
+start=s.index('async function downloadFile(')
+end=s.index('save.onclick=()=>outputDialog',start)
+s=s[:start]+pathlib.Path('transfer.js').read_text()+s[end:]
 s=s.replace('</header>','<button onclick="ChapYarDevice.check()">به‌روزرسانی</button></header>',1)
 assert 'device.share()' in s and 'shareNative=false' in s and 'ChapYarDevice.check()' in s
 p.write_text(s)
