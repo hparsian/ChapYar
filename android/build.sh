@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${SDK36:?Set SDK36 to the Android 36 platform directory}"
+: "${BUILD36:?Set BUILD36 to Android build-tools 36.0.0}"
+out=${OUT:-/workspace}
+mkdir -p "$out"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+jar="$SDK36/android.jar"
+mkdir -p "$tmp"/{classes,assets,res/drawable-nodpi,base/{dex,manifest}}
+cp ../{index.html,192.png,512.png,app.webmanifest} "$tmp/assets/"
+cp -r ../ocr ../ai ../studio ../fonts "$tmp/assets/"
+cp ../512.png "$tmp/res/drawable-nodpi/icon.png"
+cp -r res/values "$tmp/res/"
+"$BUILD36/aapt2" compile --dir "$tmp/res" -o "$tmp/res.zip"
+if [[ -n "${ECJ:-}" ]];then
+ java -jar "$ECJ" -8 -proc:none -classpath "$jar" -d "$tmp/classes" MainActivity.java ShareProvider.java
+else
+ javac -source 8 -target 8 -encoding UTF-8 -classpath "$jar" -d "$tmp/classes" MainActivity.java ShareProvider.java
+fi
+java -cp "$BUILD36/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib "$jar" --output "$tmp/base/dex" "$tmp"/classes/io/github/hparsian/chapyar/*.class
+link(){ "$BUILD36/aapt2" link -I "$jar" -A "$tmp/assets" "$tmp/res.zip" --manifest "$1" -o "$2" "${@:3}"; }
+apk(){
+ link "$1" "$tmp/raw.apk"
+ (cd "$tmp/base/dex";zip -q "$tmp/raw.apk" classes.dex)
+ "$BUILD36/zipalign" -f -p 4 "$tmp/raw.apk" "$2"
+}
+python3 - "$tmp/assets/index.html" <<'PY'
+import sys,pathlib
+p=pathlib.Path(sys.argv[1])
+s=p.read_text().replace('async function shareOutputFile(file,index){','async function shareOutputFile(file,index){if(device)return downloadFile(file,file.name,false,true);').replace('downloadFile(blob,name,print=false)','downloadFile(blob,name,print=false,shareNative=false)').replace('if(device)device.finish','if(device&&shareNative)device.share();else if(device)device.finish')
+s=s.replace('</header>','<button onclick="ChapYarDevice.check()">به‌روزرسانی</button></header>',1)
+assert 'device.share()' in s and 'shareNative=false' in s and 'ChapYarDevice.check()' in s
+p.write_text(s)
+PY
+apk AndroidManifest.xml "$out/ChapYar-release-unsigned.apk"
+java -jar "$BUILD36/lib/apksigner.jar" sign --ks "$KEYSTORE" --ks-pass "file:$PASSFILE" --out "$out/ChapYar.apk" "$out/ChapYar-release-unsigned.apk"
+java -jar "$BUILD36/lib/apksigner.jar" verify --verbose "$out/ChapYar.apk"
