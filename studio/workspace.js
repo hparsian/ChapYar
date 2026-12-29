@@ -3,12 +3,9 @@ import {editHistory} from './history.js';
 
 export function mount(api){
  const {get,pages,render,repaint,flush,format,blocked}=api;
- const main=document.querySelector('main'),grid=get('grid'),header=document.querySelector('header');
+ const main=document.querySelector('main'),grid=get('grid');
  const nav=main.querySelector('nav');
  document.documentElement.classList.add('studioV2');
- document.title='استودیو | چاپیار';
- header.querySelector('small').textContent='استودیو ۲';
- header.insertAdjacentHTML('beforeend','<a class="classic" href="./" target="_blank" rel="noopener">نمای کلاسیک</a>');
  const bar=document.createElement('div');
  bar.id='workBar';
  bar.innerHTML='<div id="origin"></div><div class="history"><button id="backEdit" title="Ctrl + Z" disabled>↶ واگرد</button><button id="nextEdit" title="Ctrl + Y" disabled>↷ از نو</button></div><div id="outputs"></div>';

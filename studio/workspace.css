@@ -1,7 +1,6 @@
 @media screen{
 .studioV2 body{background:#e8eef4}
 .studioV2 header{padding:10px 3%;background:#111f32}
-.classic{color:#c6d9e7;font-size:13px;text-decoration:none}
 #workBar,#film{display:none}
 #workBar:has(#backEdit:enabled),#workBar:has(#nextEdit:enabled){display:flex}
 main.editing{max-width:none;padding:0 2%;margin:12px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
@@ -66,8 +65,6 @@ main.editing>aside,main.editing>nav{padding:8px 14px;margin:0;border-radius:14px
  .studioV2 header{gap:7px}
  .studioV2 header img{width:30px;height:30px}
  .studioV2 header b{font-size:18px}
- .studioV2 header #install{display:none}
- .classic{margin-inline-start:auto}
  main.editing{gap:8px}
  .editing #workBar>div{gap:4px}
  #workBar button,#workBar strong{font-size:12px}
@@ -88,10 +85,8 @@ main.editing>aside,main.editing>nav{padding:8px 14px;margin:0;border-radius:14px
  .editing #documentSettings{display:block;text-align:right;font-size:13px;padding:4px 12px;min-height:38px}
  #documentSettings:after{content:'＋';float:left}
  #documentSettings[aria-expanded=true]:after{content:'−'}
- main.editing:not(.expanded)>nav{display:none}
  main.editing:not(.expanded)>aside:not(:has(#loadPanel:not([hidden]),#msg:not(:empty))){display:none}
  main.editing:not(.expanded)>aside .prefs{display:none}
- .editing #reviewDesk #reviewRail{display:none}
  .editing #reviewDesk .row{justify-content:space-between}
  .editing #reviewDesk .row b{display:none}
  .editing #reviewDesk .row #runLab{font-size:12px;padding:4px;min-height:38px;margin:0}

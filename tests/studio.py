@@ -11,9 +11,11 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={"width":390,"height":844})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    url='http://127.0.0.1:%s/?studio=2&v=37'%server.server_port
+    url='http://127.0.0.1:%s/'%server.server_port
     page.goto(url)
     page.locator('.studioV2').wait_for(timeout=4000)
+    assert page.locator('#openStudio, a.classic, a[href*=studio]').count()==0
+    assert page.locator('#workBar').count()==1
     page.uncheck('#edges')
     page.evaluate("""async()=>{
       await document.fonts.load('24px Vazir')
