@@ -70,6 +70,43 @@ with sync_playwright() as pw:
     assert not page.is_visible('#loadPanel') and page.is_enabled('#save')
     page.evaluate("load([samplePDF])")
     assert page.evaluate("pages.length===5 && !chooser.open")
+    page.reload()
+    stats=page.evaluate(r"""async()=>{
+      const c=canvas(200,300),g=c.getContext('2d');
+      g.fillStyle='#154691';g.fillRect(0,0,200,300);
+      const pdf=makePDF([{c}]);
+      const text=new TextDecoder('latin1').decode(await pdf.arrayBuffer());
+      const x=Number(text.match(/startxref\s+(\d+)/)[1]),padding=8*1024*1024;
+      // Additional unreferenced stream with its own valid cross-reference entry.
+      const head='6 0 obj\n<< /Length '+padding+' >>\nstream\n',tail='\nendstream\nendobj\n';
+      const trailer=text.slice(x).replace('0 6','0 7').replace('/Size 6','/Size 7')
+        .replace('trailer',String(x).padStart(10,'0')+' 00000 n \ntrailer')
+        .replace(/startxref\s+\d+/,'startxref '+(x+head.length+padding+tail.length));
+      const file=new File([pdf.slice(0,x),head,new Uint8Array(padding),tail,trailer],'large.pdf');
+      window.largePDF=file;
+      let full=0,bytes=0;
+      file.arrayBuffer=()=>{full++;return Blob.prototype.arrayBuffer.call(file)};
+      file.slice=(...args)=>{
+        const part=Blob.prototype.slice.apply(file,args);bytes+=part.size;return part
+      };
+      await load([file]);
+      return [full,bytes,file.size,pages.length]
+    }""")
+    print(stats)
+    assert stats[0]==0 and 0<stats[1]<stats[2] and stats[3]==1
+    assert page.evaluate("""async()=>{
+      largePDF.slice=()=>({arrayBuffer:async()=>new ArrayBuffer(0)});
+      await load([largePDF]);
+      return pages.length===1 && !busy && $('msg').textContent.includes('وارد نشد')
+    }""")
+    assert page.evaluate("""async()=>{
+      largePDF.slice=()=>({arrayBuffer:()=>{
+        setTimeout(()=>$('stopImport').click(),0);
+        return new Promise(()=>{})
+      }});
+      await Promise.race([load([largePDF]),new Promise(resolve=>setTimeout(resolve,5000))]);
+      return pages.length===1 && !busy && $('msg').textContent.includes('متوقف')
+    }""")
     assert not errors,errors
     browser.close()
 server.shutdown()

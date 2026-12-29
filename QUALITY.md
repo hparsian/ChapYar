@@ -30,3 +30,6 @@ One synthetic two-page receipt PDF in Chromium. Full-size source canvas allocati
 
 ## 2026-12-29 — 80
 One two-page synthetic PDF cancelled before page two. Instrumented discarded canvases retained 7456600 pixels on 79 and zero on 80. Three previous pages preserved and retry passed. 21 web scripts and 5 extracted asset simulations passed. Device RAM, physical upgrade and field crash rate unmeasured.
+
+## 2026-12-29 UTC — 81
+One synthetic PDF with an unreferenced stream. Source reads in Chromium went from 8390585 bytes to 264121. Files may still require all bytes. Short read and stalled read cancellation preserved existing page. 21 web scripts and 5 extracted asset simulations passed. Device RAM, physical upgrade and field crash rate unmeasured.
