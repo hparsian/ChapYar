@@ -11,7 +11,8 @@ server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTP
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
-    page=browser.new_page(viewport={"width":390,"height":844})
+    context=browser.new_context(viewport={"width":390,"height":844})
+    page=context.new_page()
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:%s/'%server.server_port)
@@ -31,6 +32,27 @@ with sync_playwright() as pw:
     page.click('#protect summary')
     page.fill('#searchDocs','سند ۱')
     assert page.is_disabled('#backup') and page.is_disabled('#locked')
+    page.select_option('#backupScope','results')
+    other=page.context.new_page()
+    other.goto(page.url)
+    other.evaluate("""async()=>{
+      const docs=await archiveTx(s=>s.getAll(),true);
+      window.removed=docs.find(d=>d.title==='سند ۱');
+      await archiveTx(s=>s.delete(removed.id))
+    }""")
+    downloads=[]
+    page.on('download',lambda dl:downloads.append(dl))
+    page.click('#backup')
+    page.locator('#actions:not([disabled])').wait_for()
+    assert 'فایل ساخته نشد' in page.inner_text('#notice')
+    assert not downloads and page.locator('#docs>div').count()==0
+    assert page.input_value('#searchDocs')=='سند ۱' and page.is_disabled('#backup')
+    other.evaluate('async()=>{await archiveTx(s=>s.put(removed))}')
+    other.close()
+    page.select_option('#backupScope','all')
+    page.click('#backup')
+    page.locator('#actions:not([disabled])').wait_for()
+    assert not downloads and page.locator('#docs>div').count()==1
     page.select_option('#backupScope','results')
     with page.expect_download() as partial:
         page.click('#backup')
