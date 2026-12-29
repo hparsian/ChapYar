@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     page.select_option('#pageScope','custom')
     for invalid in ['','۰','۴','۳-۲','۲،','۱.۵','۱-۹۹۹۹۹۹۹۹۹۹۹۹۹']:
         page.fill('#pageRange',invalid)
-        assert page.is_disabled('#confirmOutput') and not page.is_visible('#sheetPreview')
+        assert page.is_disabled('#sharePDF') and page.is_disabled('#confirmOutput') and not page.is_visible('#sheetPreview')
     page.fill('#pageRange','۳، ١-١، 3')
     assert center()==[255,0,0]
     page.press('#pageRange','ArrowLeft')
@@ -87,6 +87,28 @@ with sync_playwright() as pw:
     data=dl.value.path().read_bytes()
     assert data.count(b'/Type /Page ')==2 and b'/Width 200 ' not in data
     assert data.index(b'/Width 1000 ')<data.index(b'/Width 950 ')
+    page.evaluate('''()=>{
+      navigator.canShare=()=>true;
+      navigator.share=async({files})=>{window.pdfFiles=files}
+    }''')
+    page.click('#save')
+    page.select_option('#size','A5')
+    page.select_option('#pageScope','odd')
+    page.click('#sharePDF')
+    assert page.evaluate("pdfFiles.length===1 && pdfFiles[0].type==='application/pdf'")
+    import base64
+    shared=page.evaluate('''async()=>new Promise(resolve=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result.split(',')[1]);
+      reader.readAsDataURL(pdfFiles[0])
+    })''')
+    assert base64.b64decode(shared)==data
+    page.evaluate('()=>{navigator.canShare=()=>false}')
+    page.click('#save')
+    page.click('#sharePDF')
+    page.locator('#downloadScan').wait_for()
+    assert not page.is_visible('#copyScan') and 'PDF' in page.inner_text('#downloadScan')
+    page.keyboard.press('Escape')
     page.click('#send')
     assert page.input_value('#pageScope')=='all'
     page.select_option('#pageScope','odd')

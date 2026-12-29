@@ -1,4 +1,4 @@
-<!doctype html><html data-release="62" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="63" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۶۲</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۶۳</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -531,7 +531,7 @@ html:has(#toneLab[open]){overflow:hidden}
 <div id=sheetInfo aria-live=polite></div><div id=sheetWarning role=status hidden></div>
 <button type=button id=inspectLow aria-controls="sheetStage" hidden></button>
 </div><div id=outputActions><small id=printTip>در پنجرهٔ چاپگر همین اندازه و مقیاس ۱۰۰٪ را بررسی کنید.</small>
-<div class=row><button class=primary id=confirmOutput></button><button id=cancelOutput>انصراف</button></div></div></dialog>
+<div class=row><button class=primary id=confirmOutput></button><button id=sharePDF hidden>ارسال PDF</button><button id=cancelOutput>انصراف</button></div></div></dialog>
 <style>
 #live [hidden]{display:none}
 #live #hint.cameraIssue{background:#fff4e0;border:1px solid #efd4a4;color:#744311;padding:12px;border-radius:12px}
@@ -559,6 +559,7 @@ html:has(#toneLab[open]){overflow:hidden}
 html:has(#zoom[open]){overflow:hidden}
 #zoom[open]{background:#10212e;color:#f0f7fb;border:1px solid #354958;border-radius:20px;padding:14px;gap:9px;overscroll-behavior:contain}
 #zoom::backdrop{background:#06121bcc;backdrop-filter:blur(7px)}
+#sharePDF{background:#e1f5ef;color:#075451;border:1px solid #83cbbd;min-height:44px}
 #shareOptions{width:min(94vw,410px);text-align:start;padding:22px}
 #shareOptions button{width:100%;margin-top:8px;min-height:44px}
 #grid article>.row .shareScan,#zoom #shareView{background:#087165;color:white;border-color:#087165}
@@ -845,7 +846,7 @@ function updateOutput(){
  zoomSheet(1);
  outputBatch=selectedPages();
  const invalid=!outputBatch.length;
- $('confirmOutput').disabled=invalid;
+ $('sharePDF').disabled=$('confirmOutput').disabled=invalid;
  $('pageRange').setAttribute('aria-invalid',String(invalid));
  $('rangeStatus').classList.toggle('invalid',invalid);
  $('rangeStatus').textContent=invalid?'شماره‌ای بین ۱ و '+fa(pages.length)+' یا بازهٔ صعودی وارد کنید.':
@@ -938,6 +939,7 @@ function outputDialog(type){
  previousSettings=fieldsForPrint.map(id=>$(id).value);
  $('outputTitle').textContent=type==='print'?'روی چه کاغذی چاپ می‌کنید؟':'اندازهٔ صفحات PDF';
  $('confirmOutput').textContent=type==='print'?'ادامه به چاپ':type==='archive'?'ذخیره در بایگانی':'دانلود PDF';
+ $('sharePDF').hidden=type!=='pdf';
  $('printTip').hidden=type!=='print';
  updateOutput();chooser.showModal()
 }
@@ -948,7 +950,9 @@ chooser.onclose=()=>{
  if(previousSettings)fieldsForPrint.forEach((id,i)=>$(id).value=previousSettings[i])
 };
 $('cancelOutput').onclick=()=>chooser.close();
-$('confirmOutput').onclick=()=>{
+$('confirmOutput').onclick=()=>finishOutput(false);
+$('sharePDF').onclick=()=>finishOutput(true);
+function finishOutput(share){
  const batch=selectedPages();
  if(!batch.length)return;
  for(const page of batch){
@@ -961,7 +965,14 @@ $('confirmOutput').onclick=()=>{
  const count=+$('perSheet').value;
  applySheet(batch,count);
  if(outputType==='archive')return storePages();
- if(outputType==='pdf')downloadFile(makePDF(batch,monoOutput(),count),'Print-'+$('size').value+'.pdf');
+ if(outputType==='pdf'){
+  const name='Print-'+$('size').value+'.pdf';
+  try{
+   const pdf=makePDF(batch,monoOutput(),count);
+   if(share)shareOutputFile(new File([pdf],name,{type:'application/pdf'}),Math.ceil(batch.length/count));
+   else downloadFile(pdf,name)
+  }catch{alert('ساخت PDF انجام نشد. تعداد صفحه‌های کمتری انتخاب کنید.')}
+ }
  else if(device||apple)downloadFile(makePDF(batch,monoOutput(),count),'ChapYar.pdf',true);
  else {
   printBatch=batch;printCount=count;
@@ -1618,7 +1629,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۶۲ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۶۳ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -2781,16 +2792,25 @@ $('whiteView').onclick=()=>{
 };
 const shareOptions=$('shareOptions');
 let sharingScan=false;
+async function shareOutputFile(file,index){
+ const data={files:[file]};
+ try{
+  if(!navigator.share||(navigator.canShare&&!navigator.canShare(data)))return offerScan(file,index,false);
+  await navigator.share(data)
+ }catch(e){if(e.name!=='AbortError')offerScan(file,index,true)}
+}
 function offerScan(file,index,retry){
+ const pdf=file.type==='application/pdf';
+ $('downloadScan').textContent=pdf?'دانلود PDF':'دانلود تصویر PNG';
  const status=$('shareStatus');
- $('shareTitle').textContent='ارسال تصویر صفحهٔ '+fa(index);
- status.textContent=retry?'منوی ارسال باز نشد. دوباره تلاش کنید یا تصویر را دانلود کنید.':'ارسال مستقیم در این مرورگر در دسترس نیست. تصویر را دانلود و به پیام پیوست کنید.';
+ $('shareTitle').textContent=pdf?'ارسال PDF • '+fa(index)+' صفحه':'ارسال تصویر صفحهٔ '+fa(index);
+ status.textContent=retry?'منوی ارسال باز نشد. دوباره تلاش کنید یا فایل را دانلود کنید.':'ارسال مستقیم در این مرورگر در دسترس نیست. فایل را دانلود و به پیام پیوست کنید.';
  $('retryShare').hidden=!retry;
  $('retryShare').onclick=async()=>{
   try{await navigator.share({files:[file]});shareOptions.close()}
-  catch(e){if(e.name!=='AbortError')status.textContent='ارسال انجام نشد. تصویر را دانلود کنید.'}
+  catch(e){if(e.name!=='AbortError')status.textContent='ارسال انجام نشد. فایل را دانلود کنید.'}
  };
- $('copyScan').hidden=!(navigator.clipboard?.write&&window.ClipboardItem);
+ $('copyScan').hidden=pdf||!(navigator.clipboard?.write&&window.ClipboardItem);
  $('copyScan').onclick=async()=>{
   try{
    await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);
@@ -2813,10 +2833,7 @@ async function shareScan(page,button){
   if(!button.isConnected||!pages.includes(page)||(button.id==='shareView'&&(!viewer.open||viewing!==page)))return;
   if(!blob)throw Error();
   const file=new File([blob],'ChapYar-'+index+'.png',{type:'image/png'});
-  const data={files:[file]};
-  if(!navigator.share||(navigator.canShare&&!navigator.canShare(data)))return offerScan(file,index,false);
-  try{await navigator.share(data)}
-  catch(e){if(e.name!=='AbortError')offerScan(file,index,true)}
+  await shareOutputFile(file,index);
  }catch{alert('آماده‌سازی تصویر انجام نشد. دوباره تلاش کنید.')}
  finally{sharingScan=false;button.disabled=button.id==='shareView'&&$('toneProof').getAttribute('aria-pressed')==='true'}
 }
