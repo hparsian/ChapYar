@@ -1,4 +1,4 @@
-<!doctype html><html data-release="81" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="82" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۸۱</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۸۲</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -1019,8 +1019,12 @@ window.addEventListener('keydown',e=>{
 
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function add(im,name,num=1,seen=null,target=pages){
-let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,r=Math.min(1,2300/Math.max(w,h)),src=canvas(Math.round(w*r),Math.round(h*r)),g=src.getContext('2d');
-checkCapacity(src.width*src.height);g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(im,0,0,src.width,src.height);
+const w=im.videoWidth||im.naturalWidth||im.width,h=im.videoHeight||im.naturalHeight||im.height;
+const scale=Math.min(1,2300/Math.max(w,h));
+const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+checkCapacity(width*height);
+const src=canvas(width,height),g=src.getContext('2d');
+g.fillStyle='white';g.fillRect(0,0,width,height);g.drawImage(im,0,0,width,height);
 let q=$("edges").checked&&!/\.pdf$/i.test(name)?(seen||detect(src)):null;if(q)q=refineEdges(src,q);
 appendSource(src,name,num,q,target)
 }
@@ -1892,7 +1896,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۸۱ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۸۲ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -3479,17 +3483,17 @@ function captureFrame(automatic=false){
  if(capturedStamp!==null||waitingPage)return;
  if(!live.open||document.hidden||cameraPaused||!video.videoWidth||!stream||video.readyState<2||stream.getVideoTracks()[0]?.readyState!=='live')return;
  if(cameraStalled())return;
- let c=canvas(video.videoWidth,video.videoHeight);c.getContext('2d').drawImage(video,0,0);
  let locked=null;
  if(stable>=3&&last){
-  const check=canvas(overlay.width,overlay.height),g=check.getContext('2d');g.drawImage(c,0,0,check.width,check.height);
+  const check=canvas(overlay.width,overlay.height),g=check.getContext('2d');g.drawImage(video,0,0,check.width,check.height);
   const now=detect(check);
   if(now&&now.every(([x,y],i)=>Math.hypot(x-last[i][0],y-last[i][1])<.025)&&!captureAdvice(g,now,check.width,check.height))locked=now;
   else if(automatic===true){stable=0;anchor=null;timer=setTimeout(scanFrame,180);return}
  }
  const batch=$('batchScan').checked;
+ try{add(video,'اسکن '+fa(pages.length+1),1,locked)}catch(e){shutdown();live.close();alert('ثبت نشد. ابتدا صفحات را ذخیره و سند جدید باز کنید.');return}
  if(!batch){shutdown();live.close()}
- try{add(c,'اسکن '+fa(pages.length+1),1,locked)}catch(e){live.close();alert('ثبت نشد. ابتدا صفحات را ذخیره و سند جدید باز کنید.');return}show();
+ show();
  workspace?.select(pages.length-1);
  if(batch){
   capturedStamp=cameraStamp();

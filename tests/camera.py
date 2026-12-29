@@ -33,12 +33,22 @@ with sync_playwright() as pw:
     page.click('#reconnect')
     page.wait_for_selector('#snap:enabled')
     assert page.evaluate("""()=>{
+      const allocate=canvas;
+      window.framesAllocated=0;
+      const edges=$("edges").checked;$("edges").checked=false;
+      canvas=(w,h)=>{
+        if(w===video.videoWidth && h===video.videoHeight)framesAllocated++;
+        return allocate(w,h)
+      };
       $('snap').click();
+      canvas=allocate;$("edges").checked=edges;
       $('snap').click();
       captureFrame();
       return $('snap').disabled && pages.length===1
     }""")
     page.wait_for_selector('#snap:enabled')
+    print(page.evaluate('framesAllocated'))
+    assert page.evaluate('framesAllocated===1 && pages[0].raw.width===480 && pages[0].raw.height===640')
     assert page.evaluate('capturedStamp===null && pages.length===1')
     page.wait_for_selector('#strip')
     assert page.evaluate('pages.length===1')

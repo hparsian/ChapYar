@@ -33,3 +33,6 @@ One two-page synthetic PDF cancelled before page two. Instrumented discarded can
 
 ## 2026-12-29 UTC — 81
 One synthetic PDF with an unreferenced stream. Source reads in Chromium went from 8390585 bytes to 264121. Files may still require all bytes. Short read and stalled read cancellation preserved existing page. 21 web scripts and 5 extracted asset simulations passed. Device RAM, physical upgrade and field crash rate unmeasured.
+
+## 2026-12-29 UTC — 82
+Synthetic Chromium camera with edge detection off. At 480x640, frame-size camera canvas allocations dropped from two to one. At 3200x1800 the largest capture canvas was 2300x1294 and single capture stopped the stream. 22 web scripts and 5 extracted asset simulations passed. Device RAM, physical upgrade and field crash rate unmeasured.
