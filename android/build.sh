@@ -33,7 +33,18 @@ s=p.read_text().replace('async function shareOutputFile(file,index){','async fun
 start=s.index('async function downloadFile(')
 end=s.index('save.onclick=()=>outputDialog',start)
 s=s[:start]+pathlib.Path('transfer.js').read_text()+s[end:]
-s=s.replace('</header>','<button onclick="ChapYarDevice.check()">به‌روزرسانی</button></header>',1)
+import re,xml.etree.ElementTree as ET
+version=ET.parse('AndroidManifest.xml').getroot().get('{http://schemas.android.com/apk/res/android}versionName')
+label=version.translate(str.maketrans('0123456789.','۰۱۲۳۴۵۶۷۸۹٫'))
+s,n=re.subn(r'(<header>.*?<small>)[^<]+(</small>)',lambda m:m[1]+label+m[2],s,count=1)
+assert n==1
+s=re.sub(r'چاپیار [۰-۹]+ • آزمون محلی','چاپیار '+label+' • آزمون محلی',s)
+s=s.replace('<header>',"""<style>
+#androidUpdate{background:#96efda;color:#102338;border:1px solid #96efda;min-height:44px;padding:6px 12px;font-size:14px;font-weight:700}
+#androidUpdate:active{background:#68d5bc}
+#androidUpdate:focus-visible{outline:2px solid white;outline-offset:3px}
+</style><header>""",1)
+s=s.replace('</header>','<button id="androidUpdate" onclick="ChapYarDevice.check()">به‌روزرسانی</button></header>',1)
 assert 'device.share()' in s and 'shareNative=false' in s and 'ChapYarDevice.check()' in s
 p.write_text(s)
 PY

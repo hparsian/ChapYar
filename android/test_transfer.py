@@ -24,6 +24,21 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.reload()
     assert not page.is_visible('#pdfBrowser')
+    from pathlib import Path
+    from xml.etree import ElementTree
+    manifest=ElementTree.parse(Path(__file__).with_name('AndroidManifest.xml'))
+    version=manifest.getroot().get('{http://schemas.android.com/apk/res/android}versionName')
+    assert page.inner_text('header small')==version.translate(str.maketrans('0123456789.','۰۱۲۳۴۵۶۷۸۹٫'))
+    for width in [320,384,420,768]:
+        page.set_viewport_size(dict(width=width,height=820))
+        assert page.evaluate("""()=>{
+          const b=document.getElementById('androidUpdate'),s=getComputedStyle(b);
+          return b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth &&
+            s.color==='rgb(16, 35, 56)' && s.backgroundColor==='rgb(150, 239, 218)' &&
+            document.documentElement.scrollWidth<=innerWidth
+        }""")
+    page.click('#androidUpdate')
+    assert page.evaluate('calls.shift()')=='check'
     page.click('#devicePDF')
     assert page.is_visible('#chooseFolder')
     page.keyboard.press('Escape')
