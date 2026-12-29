@@ -27,3 +27,6 @@ Camera interruption, one synthetic stream with immediate capture call on unmute.
 
 ## 2026-12-29 — 79
 One synthetic two-page receipt PDF in Chromium. Full-size source canvas allocations (1621 × 2300) fell from 4 to 2. Raw and processed RGBA matched version 78 on both pages. 21 web scripts and 5 extracted asset simulations passed. Device peak RAM, physical upgrade and field crash rate unmeasured.
+
+## 2026-12-29 — 80
+One two-page synthetic PDF cancelled before page two. Instrumented discarded canvases retained 7456600 pixels on 79 and zero on 80. Three previous pages preserved and retry passed. 21 web scripts and 5 extracted asset simulations passed. Device RAM, physical upgrade and field crash rate unmeasured.

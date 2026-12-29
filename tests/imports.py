@@ -43,6 +43,13 @@ with sync_playwright() as pw:
     })""")
     assert '02.pdf' in page.inner_text('#msg')
     page.evaluate("""()=>{
+      const append=appendSource;
+      window.discarded=[];
+      appendSource=(...args)=>{
+        append(...args);
+        const p=args[4].at(-1);
+        discarded.push(p.raw,p.c)
+      };
       const observer=new MutationObserver(()=>{
         if($('loadStatus').textContent.includes('صفحهٔ ۲')){
           observer.disconnect();
@@ -51,10 +58,14 @@ with sync_playwright() as pw:
         }
       });
       observer.observe($('loadStatus'),{childList:true});
-      window.jobPromise=load([samplePDF])
+      window.jobPromise=load([samplePDF]).finally(()=>{appendSource=append})
     }""")
     page.evaluate("jobPromise")
     assert page.evaluate("stagedLength===3 && pages.length===3 && !busy")
+    sizes=page.evaluate('discarded.map(c=>c.width*c.height)')
+    print(sizes)
+    assert sizes==[0,0]
+    assert page.evaluate('pages.every(p=>p.raw.width>0 && p.c.width>0)')
     assert 'متوقف' in page.inner_text('#msg')
     assert not page.is_visible('#loadPanel') and page.is_enabled('#save')
     page.evaluate("load([samplePDF])")
