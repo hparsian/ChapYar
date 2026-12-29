@@ -49,6 +49,16 @@ with sync_playwright() as pw:
       await shareOutputFile(new File(['sample'],'example.pdf',{type:'application/pdf'}),0);
     }""")
     assert page.evaluate('calls')==['text/plain',False,'text/plain',False,'','abort','application/pdf','share']
+    # Verify that native diagnostics never receive exception text or file names.
+    page.evaluate("""()=>{
+      window.eventsSent=[];
+      device.webFailure=(...args)=>eventsSent.push(args);
+      device.feedback=()=>eventsSent.push('preview');
+      window.dispatchEvent(new ErrorEvent('error',{message:'private-document.pdf'}));
+      window.dispatchEvent(new Event('unhandledrejection'));
+    }""")
+    page.get_by_text('گزارش اشکال',exact=True).click()
+    assert page.evaluate('eventsSent')==[[False],[True],'preview']
     assert not errors,errors
     browser.close()
 server.shutdown()

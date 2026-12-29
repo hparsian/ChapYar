@@ -55,3 +55,10 @@ window.addEventListener('load',()=>{
   }
  }catch{}
 });
+
+window.addEventListener('error',()=>device.webFailure?.(false));
+window.addEventListener('unhandledrejection',()=>device.webFailure?.(true));
+const feedbackButton=document.createElement('button');
+feedbackButton.textContent='گزارش اشکال';
+feedbackButton.onclick=()=>device.feedback();
+$('diagnose').after(feedbackButton);

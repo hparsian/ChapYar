@@ -21,6 +21,7 @@ import java.util.*;
 public final class MainActivity extends Activity {
  static final String ORIGIN="https://appassets.androidplatform.net";
  WebView web;
+ Feedback feedback;
  ValueCallback<Uri[]> chooser;
  PermissionRequest pending;
  File staged;
@@ -68,7 +69,7 @@ public final class MainActivity extends Activity {
     if(signal.isCanceled()||chooser!=request||isDestroyed())return;
     search=null;chooser=null;
     request.onReceiveValue(files.isEmpty()?null:files.toArray(new Uri[0]));
-    if(partial)msg("بعضی پوشه‌ها در دسترس نبودند.");
+    if(partial){feedback.record("FOLDER");msg("بعضی پوشه‌ها در دسترس نبودند.");}
     else if(files.isEmpty())msg("در این پوشه PDF پیدا نشد.");
    });
   }).start();
@@ -104,6 +105,7 @@ public final class MainActivity extends Activity {
  }
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
+  feedback=new Feedback(this);
   for(File f:getCacheDir().listFiles()==null?new File[0]:getCacheDir().listFiles())if(f.getName().startsWith("cy-export-")&&System.currentTimeMillis()-f.lastModified()>3600000)f.delete();
   FrameLayout root=new FrameLayout(this);
   root.setBackgroundColor(Color.rgb(16,46,65));
@@ -177,7 +179,7 @@ public final class MainActivity extends Activity {
    new Thread(()->{
     try(InputStream in=new FileInputStream(src);OutputStream dest=getContentResolver().openOutputStream(out,"wt")){
      byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)dest.write(buf,0,n);dest.flush();
-    }catch(Exception e){msg("ذخیره کامل نشد. فضای مقصد را بررسی کنید.");saved(false);return;}
+    }catch(Exception e){feedback.record("SAVE");msg("ذخیره کامل نشد. فضای مقصد را بررسی کنید.");saved(false);return;}
     saved(true);msg("فایل ذخیره شد.");
    }).start();
   }
@@ -193,6 +195,8 @@ public final class MainActivity extends Activity {
   if(staged!=null)staged.delete();staged=null;sink=null;exporting=false;
  }
  public final class Export {
+  @JavascriptInterface public void feedback(){runOnUiThread(()->feedback.show());}
+  @JavascriptInterface public void webFailure(boolean async){feedback.record(async?"ASYNC":"WEB");}
   @JavascriptInterface public void stopFolder(){runOnUiThread(()->stopSearch());}
   @JavascriptInterface public void check(){checkRelease(true);}
   @JavascriptInterface public void share(){
@@ -206,7 +210,7 @@ public final class MainActivity extends Activity {
     Intent send=new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri);
     send.setClipData(ClipData.newRawUri("ChapYar",uri));
     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-    try{startActivity(Intent.createChooser(send,"ارسال فایل"));}catch(Exception e){msg("ارسال انجام نشد.");}
+    try{startActivity(Intent.createChooser(send,"ارسال فایل"));}catch(Exception e){feedback.record("SHARE");msg("ارسال انجام نشد.");}
    });
   }
   @JavascriptInterface public void abort(){if(sink!=null)reset();}
@@ -300,7 +304,7 @@ public final class MainActivity extends Activity {
      result=writePages(ranges,settings,stream,cancel);
     }catch(Exception|OutOfMemoryError e){
      if(cancel.isCanceled())cb.onWriteCancelled();
-     else cb.onWriteFailed("چاپ کامل نشد. تعداد صفحه‌های کمتری انتخاب کنید.");
+     else {feedback.record("PRINT");cb.onWriteFailed("چاپ کامل نشد. تعداد صفحه‌های کمتری انتخاب کنید.");}
      return;
     }
     if(cancel.isCanceled())cb.onWriteCancelled();

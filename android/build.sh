@@ -15,9 +15,9 @@ cp ../512.png "$tmp/res/drawable-nodpi/icon.png"
 cp -r res/values "$tmp/res/"
 "$BUILD36/aapt2" compile --dir "$tmp/res" -o "$tmp/res.zip"
 if [[ -n "${ECJ:-}" ]];then
- java -jar "$ECJ" -8 -proc:none -classpath "$jar" -d "$tmp/classes" MainActivity.java ShareProvider.java PrintTransfer.java
+ java -jar "$ECJ" -8 -proc:none -classpath "$jar" -d "$tmp/classes" MainActivity.java ShareProvider.java PrintTransfer.java Feedback.java
 else
- javac -source 8 -target 8 -encoding UTF-8 -classpath "$jar" -d "$tmp/classes" MainActivity.java ShareProvider.java PrintTransfer.java
+ javac -source 8 -target 8 -encoding UTF-8 -classpath "$jar" -d "$tmp/classes" MainActivity.java ShareProvider.java PrintTransfer.java Feedback.java
 fi
 java -cp "$BUILD36/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib "$jar" --output "$tmp/base/dex" "$tmp"/classes/io/github/hparsian/chapyar/*.class
 link(){ "$BUILD36/aapt2" link -I "$jar" -A "$tmp/assets" "$tmp/res.zip" --manifest "$1" -o "$2" "${@:3}"; }
