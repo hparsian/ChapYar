@@ -23,7 +23,7 @@ with sync_playwright() as pw:
       navigator.mediaDevices.getUserMedia=async opts=>{
         if(opts.audio!==false)throw Error('audio');
         if(!attempts++)throw new DOMException('denied','NotAllowedError');
-        let media=c.captureStream(10);streams.push(media);return media
+        let media=c.captureStream(10);media.getVideoTracks()[0].getCapabilities=()=>({torch:true});streams.push(media);return media
       }
     }""")
     page.click('#cam')
@@ -48,6 +48,13 @@ with sync_playwright() as pw:
     assert page.evaluate('pages.length===1')
     page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('unmute'))")
     page.wait_for_selector('#snap:enabled')
+    # Reconnect while the previous camera still has a pending torch request.
+    page.evaluate("""()=>{
+      const t=stream.getVideoTracks()[0];
+      window.torchRequests=0;
+      t.applyConstraints=()=>{torchRequests++;return new Promise((resolve,reject)=>window.failOldTorch=reject)};
+      $('torch').click();$('torch').click()
+    }""")
     page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('ended'))")
     page.wait_for_selector('#reconnect')
     assert page.evaluate("streams[0].getTracks()[0].readyState==='ended' && !video.srcObject")
@@ -55,6 +62,9 @@ with sync_playwright() as pw:
     page.click('#reconnect')
     page.wait_for_selector('#snap:enabled')
     assert page.evaluate('waitingPage && pages.length===1')
+    page.evaluate("failOldTorch()")
+    assert page.is_visible("#torch") and page.is_enabled("#torch")
+    assert page.evaluate("torchRequests===1")
     page.evaluate("""()=>{
       Object.defineProperty(document,'hidden',{value:true,configurable:true});
       document.dispatchEvent(new Event('visibilitychange'))
