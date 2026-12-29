@@ -97,6 +97,8 @@ with sync_playwright() as pw:
     check(encrypted,key)
     page.locator('#restoreReview[open]').wait_for()
     assert page.inner_text('#backupNew')=='۲' and page.inner_text('#backupPages')=='۲'
+    assert page.locator('#restoreList li').count()==2
+    assert 'سند ۱' in page.inner_text('#restoreList') and 'ساختگی' in page.inner_text('#restoreList')
     for width in [320,390,1280]:
         page.set_viewport_size(dict(width=width,height=720))
         assert page.evaluate('review.scrollWidth<=review.clientWidth')
@@ -112,5 +114,20 @@ with sync_playwright() as pw:
     page.click('#cancelRestore')
     page.locator('#actions:not([disabled])').wait_for()
     assert page.locator('#docs>div').count()==2 and not errors,errors
+    assert page.locator('#restoreList li').count()==0
+    other=context.new_page()
+    other.goto(page.url)
+    other.evaluate('''async()=>{
+      const docs=await archiveTx(s=>s.getAll(),true);
+      await archiveTx(s=>s.delete(docs[0].id))
+    }''')
+    check(plain,zipfile=True)
+    page.locator('#restoreReview[open]').wait_for()
+    assert page.inner_text('#backupNew')=='۱'
+    other.evaluate('async()=>{await archiveTx(s=>s.clear())}')
+    page.click('#commitRestore')
+    page.locator('#notice',has_text='سندی بازیابی نشد').wait_for()
+    assert page.evaluate('archiveTx(s=>s.count(),true)')==0
+    assert not errors,errors
     browser.close()
 server.shutdown()
