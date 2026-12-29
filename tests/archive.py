@@ -54,6 +54,21 @@ with sync_playwright() as pw:
       return writes===1 && db!==old && concurrent[0]!==db &&
         new Set(concurrent).size===1 && await archiveTx(s=>s.count(),true)===1;
     }""")
+    # Overlapping imports of one PDF must keep the two distinct PDFs as well.
+    assert page.evaluate("""async()=>{
+      const base=records[0];
+      const ids=['shared','left','right'];
+      const docs=ids.map((id,i)=>({...base,id,title:id}));
+      const outcomes=await Promise.allSettled([
+        insertDocs([docs[0],docs[1],docs[0]]),
+        insertDocs([{...docs[0],title:'other'},docs[2]])
+      ]);
+      const saved=await archiveTx(s=>s.getAll(),true);
+      await archiveTx(s=>ids.forEach(id=>s.delete(id)));
+      await refreshDocs();
+      return outcomes.every(r=>r.status==='fulfilled') && saved.length===4 &&
+        saved.find(d=>d.id==='shared').title==='shared' && records.length===1;
+    }""")
     def download():
         with page.expect_download() as dl:
             page.click('#docs button:first-of-type')
