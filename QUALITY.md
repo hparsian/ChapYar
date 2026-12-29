@@ -36,3 +36,6 @@ One synthetic PDF with an unreferenced stream. Source reads in Chromium went fro
 
 ## 2026-12-29 UTC — 82
 Synthetic Chromium camera with edge detection off. At 480x640, frame-size camera canvas allocations dropped from two to one. At 3200x1800 the largest capture canvas was 2300x1294 and single capture stopped the stream. 22 web scripts and 5 extracted asset simulations passed. Device RAM, physical upgrade and field crash rate unmeasured.
+
+## 2026-12-29 UTC — 83
+12 synthetic low-light 640x800 images with the same geometry, differing contrast. Frames within 12 px of all four corners including proposals: 9/12 on 82, 12/12 on 83. Three additional frames require review. Uniform control rejected. 23 web scripts and 6 extracted asset simulations passed. Real-world accuracy, physical upgrade and crash rate unmeasured.
