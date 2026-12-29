@@ -21,3 +21,6 @@
 
 ## 2026-12-29 — 77
 Concurrent draft deletion during bitmap decoding (one synthetic two-page case) exposed stale pages on 76, zero on 77. Passed 21 web scripts and 4 extracted asset simulations. Physical upgrade and field crash rate unmeasured.
+
+## 2026-12-29 — 78
+Camera interruption, one synthetic stream with immediate capture call on unmute. Failed on 77, retained one page on 78 and resumed after fresh frame. 21 web scripts and 4 extracted asset simulations passed. Hardware recovery, physical upgrade and field crash rate unmeasured.

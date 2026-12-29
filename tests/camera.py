@@ -46,7 +46,11 @@ with sync_playwright() as pw:
     assert page.is_disabled('#snap')
     page.evaluate('captureFrame()')
     assert page.evaluate('pages.length===1')
-    page.evaluate("stream.getVideoTracks()[0].dispatchEvent(new Event('unmute'))")
+    assert page.evaluate("""()=>{
+      stream.getVideoTracks()[0].dispatchEvent(new Event('unmute'));
+      captureFrame();
+      return pages.length===1 && document.getElementById("snap").disabled
+    }""")
     page.wait_for_selector('#snap:enabled')
     # Reconnect while the previous camera still has a pending torch request.
     page.evaluate("""()=>{
