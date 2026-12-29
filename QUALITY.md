@@ -15,3 +15,6 @@
 آزمون دائمی tests/archive.py یک دور ورود هم‌زمان شامل تکرار داخل گروه را نیز می‌سنجد. این نتایج دربارهٔ فایل‌های ذخیره‌نشده هنگام ورود هستند. حذف سند قبلی مشاهده نشد.
 
 نرخ خرابی واقعی، سازگاری دستگاه‌ها، زمان شروع دوربین واقعی، دقت روی مجموعهٔ مستقل، پوشش کامل آفلاین، انطباق کامل دسترسی‌پذیری و نرخ بازیابی پس از قطع برق هنوز اندازه‌گیری نشده‌اند.
+
+## 2026-12-29 — 76
+21 web scripts passed. One synthetic two-page offline draft restored after reload, stale tab blocked, aborted write preserved previous revision, explicit deletion verified. Optional local storage only, not a backup. Extracted APK assets simulated in Chromium. Physical upgrade and crash rate unmeasured.

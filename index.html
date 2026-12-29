@@ -1,4 +1,4 @@
-<!doctype html><html data-release="75" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="76" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۷۵</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۷۶</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -414,7 +414,7 @@ html:has(#toneLab[open]){overflow:hidden}
 </div><div id=msg role=status></div></aside>
 <nav><button id=devicePDF>PDFهای دستگاه</button><button id=library>بایگانی و پشتیبان</button><b id=count></b><button id=clear>سند جدید</button><button id=sort>ترتیب نام فایل</button><button id=save>دانلود PDF</button><button class=primary id=send>چاپ مستقیم</button></nav>
 <p>برای اعداد محو، پردازش «متن کم‌رنگ» را انتخاب کنید. حالت «اصلی» رنگ و نور را تغییر نمی‌دهد.</p>
-<div id=reviewDesk hidden><div class=row><b>مرور هوشمند سند</b><span role=status id=reviewCount></span><button class=toolIcon id=runLab>اصلاح هوشمند سند</button></div><div id=reviewRail aria-label="رفتن به صفحه" role=group></div></div><div id=grid></div><footer><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>ذخیرهٔ صفحات دستی است • پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
+<div id=reviewDesk hidden><div class=row><b>مرور هوشمند سند</b><span role=status id=reviewCount></span><button class=toolIcon id=runLab>اصلاح هوشمند سند</button></div><div id=reviewRail aria-label="رفتن به صفحه" role=group></div></div><div id=grid></div><footer><div style="width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="padding:9px 0"><input type=checkbox id=draftOn disabled> ذخیرهٔ خودکار پیش‌نویس روی دستگاه</label><button id=draftRestore hidden class=primary>بازیابی پیش‌نویس</button><button id=draftDelete hidden>حذف پیش‌نویس</button><small role=status id=draftStatus></small></div><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
 <dialog id=toneLab aria-labelledby=labTitle>
 <h2 id=labTitle>اصلاح هوشمند سند</h2>
 <div id=labStatus role=status></div>
@@ -454,7 +454,7 @@ main:not(:has(article)) nav,main.editing nav{flex-wrap:wrap}
 <div id=pdfList></div>
 <div class=row><button hidden id=markPDF>انتخاب همهٔ نتایج</button><button disabled class=primary id=scanPDF>ورود و اسکن</button></div>
 </dialog>
-<dialog id=privacy><h3>حریم خصوصی و نگهداری اسناد</h3><p>کادر و جهت هوشمند در اولین استفاده فایل‌های پردازش را از همین سایت دریافت می‌کنند. حجم هر دو ابزار روی هم حدود ۲۳ مگابایت است. تصویر در مرورگر پردازش می‌شود.</p><p>اسکن، اصلاح تصویر و خواندن متن روی دستگاه انجام می‌شوند. برنامه فایل‌ها را برای پردازش به سرور نمی‌فرستد. در نسخهٔ وب میزبان درخواست‌های عادی وب را دریافت می‌کند. در صورت انتخاب اشتراک یا چاپ، فایل به مقصد انتخابی شما می‌رود.</p><p>دسترسی به دوربین اختیاری است. می‌توانید از انتخاب فایل استفاده کنید. نسخهٔ بایگانی محلی رمزگذاری جداگانه ندارد. از قفل دستگاه استفاده کنید. بایگانی وب و اپ جدا هستند.</p><p>قبل از پاک کردن داده‌ها یا حذف برنامه پشتیبان بگیرید. برای حذف سند به بایگانی بروید. فایل‌های دانلودشده را جداگانه حذف کنید. متن استخراج‌شده و ارقام را با اصل سند بررسی کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog><div id=paper></div>
+<dialog id=privacy><h3>حریم خصوصی و نگهداری اسناد</h3><p>کادر و جهت هوشمند در اولین استفاده فایل‌های پردازش را از همین سایت دریافت می‌کنند. حجم هر دو ابزار روی هم حدود ۲۳ مگابایت است. تصویر در مرورگر پردازش می‌شود.</p><p>اسکن، اصلاح تصویر و خواندن متن روی دستگاه انجام می‌شوند. برنامه فایل‌ها را برای پردازش به سرور نمی‌فرستد. در نسخهٔ وب میزبان درخواست‌های عادی وب را دریافت می‌کند. در صورت انتخاب اشتراک یا چاپ، فایل به مقصد انتخابی شما می‌رود.</p><p>ذخیرهٔ خودکار اختیاری است. تصویر ورودی در وضوح میز کار و ویرایش‌های اعمال‌شدهٔ یک سند بدون رمزگذاری جداگانه روی دستگاه می‌مانند. متن استخراج‌شده ذخیره نمی‌شود. برای پاک کردن، ذخیرهٔ خودکار را خاموش و «حذف پیش‌نویس» را انتخاب کنید. خالی کردن میز کار در حالت فعال، پیش‌نویس را هم پاک می‌کند.</p><p>دسترسی به دوربین اختیاری است. می‌توانید از انتخاب فایل استفاده کنید. نسخهٔ بایگانی محلی رمزگذاری جداگانه ندارد. از قفل دستگاه استفاده کنید. بایگانی وب و اپ جدا هستند.</p><p>قبل از پاک کردن داده‌ها یا حذف برنامه پشتیبان بگیرید. برای حذف سند به بایگانی بروید. فایل‌های دانلودشده را جداگانه حذف کنید. متن استخراج‌شده و ارقام را با اصل سند بررسی کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog><div id=paper></div>
 <dialog id=how><h3>نصب چاپیار</h3><p>لینک امن برنامه را در مرورگر اصلی دستگاه باز کنید.</p><p>اندروید و ویندوز • در منوی Chrome یا Edge گزینهٔ Install app یا Add to Home screen را بزنید.</p><p>آیفون • در Safari از منوی اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.</p><button onclick="this.parentNode.close()">بستن</button></dialog>
 <dialog id=edit aria-labelledby=cropTitle><h3 id=cropTitle>تنظیم کادر و اصلاح زاویه</h3><div id=guide role=status>گوشه‌ها را تا لبهٔ کاغذ بکشید. گوشهٔ زرد انتخاب شده است.</div><canvas id=board role=img aria-label="کادر برش و گوشهٔ انتخابی"></canvas>
 <div id=precision role=group aria-label="تنظیم دقیق گوشه‌ها">
@@ -658,7 +658,7 @@ let W,H,M,busy=false,workspace;
 const device=window.ChapYarDevice,apple=window.webkit?.messageHandlers?.chapyar;
 $('policy').onclick=()=>$('privacy').showModal();
 if(device||apple){$('install').hidden=true;$('native').textContent='انتخاب عکس';$('capture').removeAttribute('capture')}
-$('clear').onclick=()=>{if(!confirm('صفحات فعلی از میز کار پاک شوند؟ موارد ذخیره‌نشده از دست می‌روند. بایگانی تغییر نمی‌کند.'))return;
+$('clear').onclick=()=>{if(!confirm('صفحات فعلی و پیش‌نویس فعال پاک شوند؟ موارد ذخیره‌نشده از دست می‌روند. بایگانی تغییر نمی‌کند.'))return;
  workspace?.reset();pages.splice(0);$('msg').textContent='';$('result').value='';$('comparison').querySelectorAll('img').forEach(im=>im.removeAttribute('src'));show()};
 function checkCapacity(extra){
  const budget=matchMedia('(pointer:coarse)').matches||device||apple?20000000:64000000;
@@ -1155,6 +1155,7 @@ g.translate(c.width/2,c.height/2);g.rotate(turn*Math.PI/2+angle);g.drawImage(src
 return g
 }
 function paint(p){
+ if(pages.includes(p))draft.queue();
  if(p.resolution?.isConnected)workspace?.queue();
 reviews.delete(p);
 if(p.resolution?.isConnected){cancelAnimationFrame(reviewFrame);reviewFrame=requestAnimationFrame(reviewScans)}
@@ -1554,7 +1555,139 @@ function applySheet(batch,count=1){
 [W,H,M]=sheetLayout(batch,count);
 $('rule').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}@media print{#paper div{width:'+W+'mm;height:'+(H-.3)+'mm;padding:'+M+'mm}}';
 }
+// One opt-in local draft. A revision check prevents stale tabs from replacing it.
+const draft=(()=>{
+ const toggle=$('draftOn'),restore=$('draftRestore'),remove=$('draftDelete'),status=$('draftStatus');
+ const images=new WeakMap();
+ let db,revision=null,active=false,timer,epoch=0,writing=false,dirty=false,loading=false;
+ const note=text=>status.textContent=text;
+ function transaction(write,read){
+  return new Promise((ok,no)=>{
+   const tx=db.transaction('work',write?'readwrite':'readonly'),store=tx.objectStore('work');
+   const request=store.get(1);
+   let result;
+   request.onsuccess=()=>{result=read(request.result,store)};
+   tx.oncomplete=()=>ok(result);
+   tx.onabort=()=>no(tx.error||new Error())
+  })
+ }
+ function controls(){
+  toggle.disabled=loading||!db||(!active&&revision!==null);
+  toggle.checked=active;
+  restore.hidden=remove.hidden=active||revision===null;
+  restore.disabled=loading||busy||pages.length>0;
+  remove.disabled=loading
+ }
+ function stop(){
+  clearTimeout(timer);epoch++;active=dirty=false;controls()
+ }
+ async function inspect(){
+  const info=await transaction(false,v=>v&&[v.id,v.rows.length]);
+  revision=info?.[0]??null;
+  note(info?'پیش‌نویس محلی • '+fa(info[1])+' صفحه'+(pages.length?'؛ برای بازیابی میز کار باید خالی باشد.':''):'');
+ }
+ function encode(c){
+  if(images.has(c))return images.get(c);
+  return new Promise((ok,no)=>c.toBlob(blob=>{
+   if(!blob)return no(new Error());
+   images.set(c,blob);ok(blob)
+  },'image/png'))
+ }
+ async function save(){
+  if(!active||writing||busy||!dirty)return;
+  const token=epoch;
+  writing=true;dirty=false;
+  try{
+   const prefs=[$('mode').selectedIndex,$('edges').checked,$('shadow').checked];
+   const rows=pages.map(({raw,src,name,num,q,proposal,manualFrame,turn,fine,filter,light,contrast})=>
+    ({raw,src,name,num,q,proposal,manualFrame,turn,fine,filter,light,contrast}));
+   for(const r of rows){
+    if(token!==epoch||dirty)return;
+    r.src=r.src===r.raw?null:await encode(r.src);
+    r.raw=await encode(r.raw)
+   }
+   if(token!==epoch||dirty)return;
+   const id=rows.length?crypto.getRandomValues(new Uint32Array(4)).join('-'):null;
+   const done=await transaction(true,(old,store)=>{
+    if(token!==epoch||(old?.id??null)!==revision)return false;
+    if(id)store.put({id,rows,prefs},1);else store.delete(1);
+    return true
+   });
+   if(token!==epoch)return;
+   if(!done){stop();await inspect();note('پیش‌نویس در صفحهٔ دیگری تغییر کرد. ذخیرهٔ خودکار متوقف شد.');return}
+   revision=id;
+   if(!dirty)note(id?'پیش‌نویس روی دستگاه ذخیره شد.':'ذخیرهٔ خودکار فعال است.')
+  }catch{
+   if(token===epoch){stop();note('ذخیره نشد. پیش از خروج PDF بگیرید و فضای دستگاه را بررسی کنید.')}
+  }finally{writing=false;if(dirty)queue()}
+ }
+ function queue(){
+  controls();
+  if(!active||loading)return;
+  dirty=true;clearTimeout(timer);note('در انتظار ذخیرهٔ پیش‌نویس…');
+  timer=setTimeout(save,500)
+ }
+ async function decode(blob){
+  const image=await createImageBitmap(blob);
+  try{
+   const c=canvas(image.width,image.height);
+   c.getContext('2d').drawImage(image,0,0);images.set(c,blob);return c
+  }finally{image.close()}
+ }
+ restore.onclick=async()=>{
+  if(loading||busy||pages.length)return;
+  loading=true;controls();
+  let previous;
+  try{
+   const data=await transaction(false,v=>v);
+   if(!data||data.id!==revision)throw Error();
+   const loaded=[];
+   let pixels=0;
+   for(const r of data.rows){
+    r.raw=await decode(r.raw);pixels+=r.raw.width*r.raw.height;checkCapacity(pixels);
+    r.src=r.src?await decode(r.src):r.raw;
+    r.c=canvas(1,1);loaded.push(r)
+   }
+   if(busy||pages.length||document.querySelector('dialog[open]'))throw Error();
+   previous=[$('mode').selectedIndex,$('shadow').checked];
+   $('shadow').checked=data.prefs[2];$('mode').selectedIndex=data.prefs[0];
+   for(const p of loaded)paint(p);
+   $('edges').checked=data.prefs[1];$('shadow').checked=data.prefs[2];
+   workspace?.reset();pages.push(...loaded);active=true;show();note('پیش‌نویس بازیابی شد. ذخیرهٔ خودکار فعال است.')
+  }catch{ if(previous)[$('mode').selectedIndex,$('shadow').checked]=previous;note('بازیابی انجام نشد. صفحه را دوباره باز کنید. پیش‌نویس حذف نشد.') }
+  finally{loading=false;controls()}
+ };
+ remove.onclick=async()=>{
+  if(loading||!confirm('پیش‌نویس محلی پاک شود؟ بایگانی تغییر نمی‌کند.'))return;
+  loading=true;controls();
+  try{
+   await transaction(true,(old,store)=>{if(old?.id===revision)store.delete(1)});
+   await inspect()
+  }catch{note('حذف تأیید نشد. دوباره بررسی کنید.')}
+  finally{loading=false;controls()}
+ };
+ toggle.onchange=async()=>{
+  if(toggle.checked){active=true;queue();return}
+  stop();loading=true;controls();
+  try{await inspect();note('ذخیره متوقف شد. آخرین پیش‌نویس را می‌توانید جداگانه پاک کنید.')}
+  catch{note('بررسی پیش‌نویس انجام نشد.')}finally{loading=false;controls()}
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+ const unavailable=()=>{stop();db=null;controls();note('ذخیرهٔ پیش‌نویس در دسترس نیست.')};
+ try{
+  const req=indexedDB.open('chapyar-draft',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('work');
+  req.onerror=unavailable;
+  req.onsuccess=async()=>{
+   loading=true;db=req.result;db.onversionchange=()=>{db.close();unavailable()};db.onclose=unavailable;
+   try{await inspect();loading=false;controls()}catch{unavailable()}
+  }
+ }catch{unavailable()}
+ return {queue}
+})();
+
 function show(){
+ draft.queue();
  const help=$('toneHelp'),mode=$('mode').selectedIndex;
  const tip=mode===7?'در حالت «کاغذ سفید» کاهش سایه همیشه فعال است. برای مقایسه با اصل، تصویر را باز کنید.':
   mode===2?'در حالت «اصلی» کاهش سایه روی تصویر اعمال نمی‌شود.':
@@ -1719,7 +1852,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۷۵ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۷۶ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
