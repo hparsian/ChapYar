@@ -14,6 +14,19 @@ with sync_playwright() as pw:
     url='http://127.0.0.1:%s/'%server.server_port
     page.add_init_script("""window.calls=[];window.ChapYarDevice={check(){calls.push("check")},start(n,t){calls.push(t);return true},append(s){return !!s},share(){calls.push("share")},finish(p){calls.push(p)}}""")
     page.goto(url)
+    assert page.is_visible('#pdfBrowser')
+    with page.expect_file_chooser() as picker:
+        page.click('#chooseFolder')
+    assert picker.value.is_multiple()
+    assert picker.value.element.get_attribute('accept')=='application/x-chapyar-tree'
+    picker.value.set_files([dict(name='سند.PDF',mimeType='application/pdf',buffer=b'%PDF'),dict(name='note.txt',mimeType='text/plain',buffer=b'abc')])
+    assert page.locator('#pdfList label').count()==1
+    page.keyboard.press('Escape')
+    page.reload()
+    assert not page.is_visible('#pdfBrowser')
+    page.click('#devicePDF')
+    assert page.is_visible('#chooseFolder')
+    page.keyboard.press('Escape')
     page.evaluate("""()=>{
       readJob={baseline:'',words:[]};readerDialog.showModal();
       resultText.value='نمونه ۱۲۳';readerActions();

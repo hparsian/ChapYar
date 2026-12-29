@@ -1,7 +1,7 @@
 // Keep geometry by reference. Edits replace source canvases, never mutate them.
 // Don't duplicate rendered pixels. Discard history across imports and new documents.
 export function editHistory({pages, settings, apply, changed, maxSteps=25, maxPixels=14000000}){
- const fields=['src','q','proposal','turn','fine','filter','light','contrast','lastAssist'];
+ const fields=['src','q','proposal','turn','fine','filter','light','contrast','lastAssist','manualFrame'];
  let states=[],cursor=-1;
  const snapshot=()=>({prefs:settings(),rows:pages.map(page=>({page,values:fields.map(k=>page[k])}))});
  const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);

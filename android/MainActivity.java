@@ -1,6 +1,8 @@
 package io.github.hparsian.chapyar;
 
 import android.app.*;
+import android.provider.DocumentsContract;
+import android.provider.DocumentsContract.Document;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.graphics.*;
@@ -27,6 +29,50 @@ public final class MainActivity extends Activity {
  String mime,title;
  void msg(String s){runOnUiThread(()->Toast.makeText(this,s,Toast.LENGTH_LONG).show());}
  void cancelPick(){if(chooser!=null)chooser.onReceiveValue(null);chooser=null;}
+ volatile CancellationSignal search;
+ void stopSearch(){
+  CancellationSignal old=search;search=null;
+  if(old!=null){old.cancel();cancelPick();}
+ }
+ void listTree(Uri tree){
+  final CancellationSignal signal=new CancellationSignal();
+  search=signal;
+  final ValueCallback<Uri[]> request=chooser;
+  msg("در حال جست‌وجوی PDF در پوشه و زیرپوشه‌ها…");
+  new Thread(()->{
+   ArrayList<Uri> files=new ArrayList<>();
+   ArrayDeque<String> folders=new ArrayDeque<>();
+   HashSet<String> seen=new HashSet<>();
+   boolean incomplete=false;
+   try{
+    folders.add(DocumentsContract.getTreeDocumentId(tree));
+    String[] cols={Document.COLUMN_DOCUMENT_ID,Document.COLUMN_MIME_TYPE,Document.COLUMN_DISPLAY_NAME};
+    while(!folders.isEmpty()){
+     signal.throwIfCanceled();
+     Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,folders.remove());
+     try(android.database.Cursor c=getContentResolver().query(children,cols,null,null,null,signal)){
+      if(c==null){incomplete=true;continue;}
+      while(c.moveToNext()){
+       signal.throwIfCanceled();
+       String id=c.getString(0),type=c.getString(1),name=c.getString(2);
+       if(id==null||!seen.add(id))continue;
+       if(Document.MIME_TYPE_DIR.equals(type))folders.add(id);
+       else if("application/pdf".equals(type)||(name!=null&&name.toLowerCase(Locale.ROOT).endsWith(".pdf")))
+        files.add(DocumentsContract.buildDocumentUriUsingTree(tree,id));
+      }
+     }catch(RuntimeException denied){incomplete=true;}
+    }
+   }catch(RuntimeException stopped){incomplete=true;}
+   final boolean partial=incomplete;
+   runOnUiThread(()->{
+    if(signal.isCanceled()||chooser!=request||isDestroyed())return;
+    search=null;chooser=null;
+    request.onReceiveValue(files.isEmpty()?null:files.toArray(new Uri[0]));
+    if(partial)msg("بعضی پوشه‌ها در دسترس نبودند.");
+    else if(files.isEmpty())msg("در این پوشه PDF پیدا نشد.");
+   });
+  }).start();
+ }
  void checkRelease(boolean manual){
   SharedPreferences prefs=getPreferences(MODE_PRIVATE);
   if(!manual&&System.currentTimeMillis()-prefs.getLong("checked",0)<86400000L)return;
@@ -86,7 +132,13 @@ public final class MainActivity extends Activity {
    }
    public void onPermissionRequestCanceled(PermissionRequest r){if(pending==r)pending=null;}
    public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> cb,FileChooserParams p){
-    cancelPick();chooser=cb;
+    stopSearch();cancelPick();chooser=cb;
+    if(Arrays.asList(p.getAcceptTypes()).contains("application/x-chapyar-tree")){
+     try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+       .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),3);}
+     catch(Exception e){cancelPick();msg("انتخاب پوشه ممکن نیست. از انتخاب فایل استفاده کنید.");}
+     return true;
+    }
     Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
     i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,p.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE);
     try{startActivityForResult(i,1);}catch(Exception e){cancelPick();msg("انتخاب فایل ممکن نشد.");}return true;
@@ -103,6 +155,12 @@ public final class MainActivity extends Activity {
  }
  @Override public void onActivityResult(int code,int status,Intent data){
   super.onActivityResult(code,status,data);
+  if(code==3&&chooser!=null){
+   Uri tree=status==RESULT_OK&&data!=null?data.getData():null;
+   if(tree!=null&&"content".equals(tree.getScheme())&&DocumentsContract.isTreeUri(tree))listTree(tree);
+   else cancelPick();
+   return;
+  }
   if(code==1&&chooser!=null){
    ArrayList<Uri> uris=new ArrayList<>();
    if(status==RESULT_OK&&data!=null){
@@ -135,6 +193,7 @@ public final class MainActivity extends Activity {
   if(staged!=null)staged.delete();staged=null;sink=null;exporting=false;
  }
  public final class Export {
+  @JavascriptInterface public void stopFolder(){runOnUiThread(()->stopSearch());}
   @JavascriptInterface public void check(){checkRelease(true);}
   @JavascriptInterface public void share(){
    if(sink==null)return;
@@ -255,5 +314,5 @@ public final class MainActivity extends Activity {
   web.evaluateJavascript("window.chapBack?.()===true",r->{if("false".equals(r))moveTaskToBack(true);});
  }
  @Override public void onBackPressed(){handleBack();}
- @Override protected void onDestroy(){cancelPick();web.destroy();super.onDestroy();}
+ @Override protected void onDestroy(){stopSearch();cancelPick();web.destroy();super.onDestroy();}
 }

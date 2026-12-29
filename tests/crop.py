@@ -49,6 +49,17 @@ with sync_playwright() as pw:
     page.click('#cropView')
     assert page.evaluate('quad[0][0]<.08 && quad[2][1]>.85 && quad[2][1]<.9')
     page.locator('#edit').get_by_text('انصراف',exact=True).click()
+    page.evaluate("viewer.close()")
+    assert page.evaluate("""()=>{
+      const first=pages[0],src=first.src,q=first.q;
+      add(canvas(180,240),'second.jpg');show();
+      let calls=0;const original=detect;
+      try{
+        detect=()=>{calls++;return null};
+        $('edges').click();$('edges').click();
+        return calls===1 && first.src===src && first.q===q && first.turn!==0
+      }finally{detect=original}
+    }""")
     assert not errors,errors
     browser.close()
 server.shutdown()

@@ -37,3 +37,21 @@ window.chapBack=()=>{
  if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
  return true
 };
+
+window.addEventListener('load',()=>{
+ const browser=$('pdfBrowser'),folder=$('pdfFolder');
+ // Use a multiple file input so WebView can return SAF content URIs.
+ folder.removeAttribute('webkitdirectory');
+ folder.accept='application/x-chapyar-tree';
+ browser.querySelector('p').textContent='برای یافتن PDFها، یک پوشه را انتخاب و دسترسی را تأیید کنید. زیرپوشه‌ها هم بررسی می‌شوند. فایل‌ها روی دستگاه می‌مانند. برای پوشه‌های محدود، فایل‌ها را جداگانه انتخاب کنید.';
+ browser.addEventListener('close',()=>device.stopFolder?.());
+ const open=$('devicePDF').onclick;
+ $('devicePDF').onclick=()=>{open();$('chooseFolder').hidden=false};
+ try{
+  const key='chapyar.pdfPrompt.1';
+  if(!localStorage.getItem(key)&&!document.querySelector('dialog[open]')&&!pages.length){
+   $('devicePDF').click();
+   if(browser.open)localStorage.setItem(key,'1')
+  }
+ }catch{}
+});
