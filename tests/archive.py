@@ -31,6 +31,18 @@ with sync_playwright() as pw:
     page.select_option('#size','A4')
     page.click('#confirmOutput')
     page.locator('#docs>div').wait_for()
+    # A closed connection must not strand an offline session or replay a write.
+    assert page.evaluate("""async()=>{
+      const old=await database();
+      old.close();
+      let writes=0;
+      await archiveTx(s=>{writes++;return s.count()});
+      const db=await database();
+      db.dispatchEvent(new Event('versionchange'));
+      const concurrent=await Promise.all([database(),database(),database()]);
+      return writes===1 && db!==old && concurrent[0]!==db &&
+        new Set(concurrent).size===1 && await archiveTx(s=>s.count(),true)===1;
+    }""")
     def download():
         with page.expect_download() as dl:
             page.click('#docs button:first-of-type')
