@@ -31,8 +31,19 @@ with sync_playwright() as pw:
     page.select_option('#size','A4')
     page.click('#confirmOutput')
     page.locator('#docs>div').wait_for()
-    # A closed connection must not strand an offline session or replay a write.
+    # Another tab replaces the same PDF under a different title before deletion.
+    page.evaluate("""async()=>{
+      window.originalDoc=records[0];
+      await archiveTx(s=>s.put({...originalDoc,title:'نسخه تازه',date:originalDoc.date+1}))
+    }""")
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.locator('#docs button').filter(has_text='حذف').first.click()
+    page.wait_for_function("!document.querySelector('#actions').disabled")
+    assert page.evaluate("async()=> (await archiveTx(s=>s.get(originalDoc.id),true))?.title")== 'نسخه تازه'
+    assert 'نسخه تازه' in page.inner_text('#docs')
+    page.evaluate("async()=>{await archiveTx(s=>s.put(originalDoc));await refreshDocs();delete window.originalDoc}")
     assert page.evaluate("""async()=>{
+      // A closed connection must not strand an offline session or replay a write.
       const old=await database();
       old.close();
       let writes=0;
