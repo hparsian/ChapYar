@@ -195,6 +195,10 @@ public final class MainActivity extends Activity {
   if(staged!=null)staged.delete();staged=null;sink=null;exporting=false;
  }
  public final class Export {
+  @JavascriptInterface public void cameraSettings(){runOnUiThread(()->{
+   try{startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}
+   catch(ActivityNotFoundException e){msg("از تنظیمات گوشی، برنامه‌ها و سپس چاپیار را انتخاب کنید.");}
+  });}
   @JavascriptInterface public void feedback(){runOnUiThread(()->feedback.show());}
   @JavascriptInterface public void webFailure(boolean async){feedback.record(async?"ASYNC":"WEB");}
   @JavascriptInterface public void stopFolder(){runOnUiThread(()->stopSearch());}

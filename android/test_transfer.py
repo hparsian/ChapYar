@@ -39,6 +39,15 @@ with sync_playwright() as pw:
         }""")
     page.click('#androidUpdate')
     assert page.evaluate('calls.shift()')=='check'
+    page.evaluate("""()=>{
+      device.cameraSettings=()=>calls.push('settings');
+      navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('denied','NotAllowedError')};
+    }""")
+    page.click('#cam')
+    page.click('#cameraSettings',timeout=4000)
+    assert page.evaluate('calls.shift()')=='settings'
+    assert not page.is_visible('#stage')
+    page.keyboard.press('Escape')
     page.click('#devicePDF')
     assert page.is_visible('#chooseFolder')
     page.keyboard.press('Escape')

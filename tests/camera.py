@@ -74,6 +74,20 @@ with sync_playwright() as pw:
       await new Promise(resolve=>setTimeout(resolve,100));
       return !late.active && !video.srcObject && !stream && pages.length===1
     }""")
+    page.evaluate("""()=>{
+      const schedule=window.setTimeout;
+      window.setTimeout=(fn,ms,...a)=>schedule(fn,ms===20000?100:ms,...a);
+    }""")
+    page.click('#cam')
+    page.wait_for_selector('#reconnect')
+    assert not page.is_visible('#stage') and 'پاسخی نداد' in page.inner_text('#hint')
+    assert page.evaluate("""async()=>{
+      const late=canvas(320,320).captureStream(1);
+      grantLate(late);
+      await new Promise(resolve=>setTimeout(resolve,100));
+      return !late.active && !stream && pages.length===1
+    }""")
+    page.keyboard.press('Escape')
     page.evaluate('''()=>{
       navigator.mediaDevices.getUserMedia=async()=>{
         const c=canvas(320,320);
