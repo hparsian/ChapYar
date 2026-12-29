@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     page.click('article section canvas')
     page.click('#cropView')
     page.click('#smartCrop')
-    page.locator('#undoCrop').wait_for()
+    page.locator('#undoCrop:enabled').wait_for()
     assert page.evaluate('quad.every(([x,y],i)=>Math.hypot(x*900-[225,675,675,225][i],y*900-[130,130,770,770][i])<12)')
     page.click('#undoCrop')
     assert page.evaluate('quad[0][0]===0')

@@ -35,11 +35,19 @@ with sync_playwright() as pw:
     x,y=rect['x']+10,rect['y']+10
     page.mouse.move(x,y)
     page.mouse.down()
-    page.mouse.move(x+6,y+4)
+    page.mouse.move(x+6,y+4,steps=5)
     page.mouse.up()
     moved=page.evaluate('quad[0]')
     assert abs(moved[0]*rect['width']-6)<.2 and abs(moved[1]*rect['height']-4)<.2
     page.click('#all')
+    page.click('#undoCrop')
+    assert page.evaluate('quad[0]')==moved
+    page.keyboard.press('Control+z')
+    assert page.evaluate('quad[0]')==[0,0]
+    page.keyboard.press('Control+Shift+z')
+    assert page.evaluate('quad[0]')==moved
+    page.click('#redoCrop')
+    assert page.evaluate('quad[0]')==[0,0]
     for step in [10,5]:
         page.tap(f'[data-step="{step}"]')
         assert page.get_attribute(f'[data-step="{step}"]','aria-pressed')=='true'
@@ -53,6 +61,10 @@ with sync_playwright() as pw:
     page.keyboard.press('ArrowRight')
     page.keyboard.press('Shift+ArrowDown')
     assert page.evaluate('quad[0][0]===1/849 && quad[0][1]===10/1199')
+    page.tap('#undoCrop')
+    assert page.evaluate('quad[0][0]===1/849 && quad[0][1]===0')
+    page.keyboard.press('Shift+ArrowDown')
+    assert page.is_disabled('#redoCrop')
     page.tap('#pickCorner')
     page.tap('[data-arrow=ArrowLeft]')
     assert page.evaluate('quad[1][0]===1-1/849')
@@ -64,6 +76,13 @@ with sync_playwright() as pw:
     page.click('#cropView')
     assert page.evaluate('Math.abs(quad[0][0]-1/849)<1e-8 && Math.abs(quad[0][1]-10/1199)<1e-8')
     assert page.evaluate('cropStep===1')
+    assert page.is_disabled('#undoCrop') and page.is_disabled('#redoCrop')
+    assert page.evaluate('''()=>{
+        const start=quad[0][0];
+        for(let i=0;i<61;i++)nudge('ArrowRight',1);
+        for(let i=0;i<60;i++)$('undoCrop').click();
+        return $('undoCrop').disabled && Math.abs(quad[0][0]-start-1/849)<1e-8
+    }''')
     page.click('#taps')
     assert not page.is_visible('#precision')
     page.click('#taps')

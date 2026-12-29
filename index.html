@@ -1,4 +1,4 @@
-<!doctype html><html data-release="59" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="60" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۶۰</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -436,7 +436,7 @@ html:has(#toneLab[open]){overflow:hidden}
 <button type=button data-step=1 aria-pressed=true>۱ پیکسل</button>
 <button type=button data-step=5 aria-pressed=false>۵ پیکسل</button>
 <button type=button data-step=10 aria-pressed=false>۱۰ پیکسل</button>
-</div></div><small id=precisionTip>برای تغییر گوشه روی نام آن بزنید. با پیکان‌ها آن را جابه‌جا کنید.</small><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button hidden id=undoCrop>کادر قبلی</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
+</div></div><small id=precisionTip>برای تغییر گوشه روی نام آن بزنید. با پیکان‌ها آن را جابه‌جا کنید.</small><div class=row><button class=primary id=apply>اعمال کادر</button><button id=taps>انتخاب با ۴ لمس</button><button id=auto>تشخیص سریع</button><button id=smartCrop>کادر هوشمند</button><button disabled id=undoCrop aria-keyshortcuts="Control+Z Meta+Z">واگرد کادر</button><button disabled id=redoCrop aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">انجام دوباره</button><button id=all>عکس کامل</button><button onclick="this.closest('dialog').close()">انصراف</button></div></dialog><style>
 #guide{height:3.8em;overflow:auto}
 #precision:not([hidden]),#precision div{display:flex;align-items:center;justify-content:center;gap:4px}
 #precision:not([hidden]){flex-wrap:wrap}
@@ -1596,7 +1596,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۵۹ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۶۰ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -2382,12 +2382,46 @@ function announceCorner(){
 function selectCorner(i){
  selectedCorner=i;draw();announceCorner();magnify(i)
 }
+// Keep only normalized corner coordinates, never copies of the source image.
+const cropPast=[],cropFuture=[];
+let dragOrigin=null;
+function syncCropHistory(){
+ $('undoCrop').disabled=!cropPast.length||$('apply').disabled;
+ $('redoCrop').disabled=!cropFuture.length||$('apply').disabled
+}
+function recordCrop(before,after){
+ if(!before||before.every(([x,y],i)=>x===after[i][0]&&y===after[i][1]))return;
+ cropPast.push({points:before,corner:selectedCorner});
+ if(cropPast.length>60)cropPast.shift();
+ cropFuture.length=0;
+ syncCropHistory()
+}
+function changeCrop(next){
+ recordCrop(quad,next);
+ quad=next
+}
+function restoreCrop(from,to){
+ if(!from.length||drag>=0||$('apply').disabled)return;
+ to.push({points:quad,corner:selectedCorner});
+ const previous=from.pop();
+ quad=previous.points;
+ editRevision++;
+ selectCorner(previous.corner);
+ syncCropHistory()
+}
+$('undoCrop').onclick=()=>restoreCrop(cropPast,cropFuture);
+$('redoCrop').onclick=()=>restoreCrop(cropFuture,cropPast);
+function clearCropHistory(){
+ dragOrigin=null;
+ cropPast.length=cropFuture.length=0;
+ syncCropHistory()
+}
 function nudge(key,step){
  if(drag>=0||$('apply').disabled)return;
  const [dx,dy]=arrowSteps[key],q=quad.slice(),[x,y]=q[selectedCorner];
  q[selectedCorner]=[clamp(x+dx*step/Math.max(1,cropSource.width-1)),clamp(y+dy*step/Math.max(1,cropSource.height-1))];
  if(!valid(q)){$('guide').textContent='گوشه‌ها نباید از هم عبور کنند.';return}
- editRevision++;quad=q;selectCorner(selectedCorner)
+ editRevision++;changeCrop(q);selectCorner(selectedCorner)
 }
 $('pickCorner').onclick=()=>selectCorner((selectedCorner+1)%4);
 let cropStep=1;
@@ -2403,6 +2437,11 @@ for(const button of cropArrows){
  button.onclick=()=>nudge(button.dataset.arrow,cropStep)
 }
 edit.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&['KeyZ','KeyY'].includes(e.code)){
+  e.preventDefault();
+  $(e.shiftKey||e.code==='KeyY'?'redoCrop':'undoCrop').click();
+  return
+ }
  if(!arrowSteps[e.key]||e.ctrlKey||e.altKey||e.metaKey||$('apply').disabled)return;
  e.preventDefault();nudge(e.key,e.shiftKey?10:cropStep)
 });
@@ -2444,10 +2483,7 @@ $('smartCrop').onclick=async()=>{
   if(!q||!valid(q)||Math.min(...result.confidences)<.4||q.flat().some(v=>!Number.isFinite(v)||v<0||v>1)){
    $('guide').textContent='چهار گوشه مطمئن نیست. کادر قبلی حفظ شد.';return
   }
-  const old=structuredClone(quad);
-  quad=refineEdges(src,q);tapMode(false);
-  $('undoCrop').hidden=false;
-  $('undoCrop').onclick=()=>{quad=old;tapMode(false);$('undoCrop').hidden=true};
+  changeCrop(refineEdges(src,q));tapMode(false);
   $('guide').textContent='پیشنهاد هوشمند • پیش از اعمال، حاشیه و مهر را بررسی کنید.'
  }catch{if(edit.open&&src===cropSource&&rev===editRevision)$('guide').textContent=aiFailure}
 };
@@ -2490,7 +2526,7 @@ function turnQuad(q,turn){
 }
 function crop(p){
  setCropStep(1);
- editRevision++;$('undoCrop').hidden=true;
+ editRevision++;clearCropHistory();
  current=p;drag=-1;activePointer=null;selectedCorner=0;
  quad=turnQuad(p.q||p.proposal||full(),p.turn);
  const w=p.raw.width,h=p.raw.height;
@@ -2537,7 +2573,7 @@ function suggestCrop(){
  if(!candidate){
   tapMode(true);$('guide').textContent='مرز مشخص نیست. چهار گوشه را به هر ترتیبی لمس کنید.';return
  }
- quad=found?refineEdges(cropSource,found):candidate;tapMode(false);
+ changeCrop(found?refineEdges(cropSource,found):candidate);tapMode(false);
  $('guide').textContent=found?'لبه‌ها را بررسی کنید و در صورت نیاز جابه‌جا کنید.':'کادر پیشنهادی است. مهر و نوشته‌های کنار صفحه را بررسی کنید.'
 }
 function magnify(index=drag){
@@ -2548,7 +2584,7 @@ function pos(e){let r=board.getBoundingClientRect();return [clamp((e.clientX-r.l
 let corners=[];
 function tapMode(on){
  editRevision++;
- $('precision').hidden=on;corners=[];$('apply').disabled=on;$('taps').textContent=on?'لغو انتخاب':'انتخاب با ۴ لمس';
+ $('precision').hidden=on;corners=[];$('apply').disabled=on;syncCropHistory();$('taps').textContent=on?'لغو انتخاب':'انتخاب با ۴ لمس';
  $('guide').textContent=on?'چهار گوشه را به هر ترتیبی لمس کنید.':'گوشه‌ها را تا لبهٔ کاغذ بکشید. گوشهٔ زرد انتخاب شده است.';
  draw()
 }
@@ -2566,7 +2602,7 @@ board.onpointerdown=e=>{
    const scores=corners.map(([x,y])=>x+y);
    corners.push(...corners.splice(0,scores.indexOf(Math.min(...scores))));
    if(!valid(corners)){tapMode(true);$('guide').textContent='چهار نقطهٔ جدا در گوشه‌های سند انتخاب کنید.';return}
-   quad=corners;tapMode(false)
+   changeCrop(corners);tapMode(false)
   }else $('guide').textContent='گوشهٔ بعدی • '+fa(4-corners.length)+' لمس باقی مانده';
   return
  }
@@ -2575,6 +2611,7 @@ board.onpointerdown=e=>{
  drag=distances.indexOf(Math.min(...distances));activePointer=e.pointerId;
  // Preserve the grab point when a fingertip lands slightly inside a handle.
  grabOffset=distances[drag]<=24?[quad[drag][0]-x,quad[drag][1]-y]:[0,0];
+ dragOrigin=quad;
  board.setPointerCapture(activePointer);selectCorner(drag)
 };
 board.onpointermove=e=>{
@@ -2586,13 +2623,14 @@ board.onpointermove=e=>{
 };
 board.onlostpointercapture=e=>{
  if(e.pointerId!==activePointer)return;
+ recordCrop(dragOrigin,quad);dragOrigin=null;
  activePointer=null;drag=-1;
  if(current&&!$('apply').disabled){draw();announceCorner()}
 };
 $('auto').onclick=suggestCrop;
-$('all').onclick=()=>{quad=full();tapMode(false)};
+$('all').onclick=()=>{changeCrop(full());tapMode(false)};
 $('apply').onclick=()=>{if(!valid(quad))return alert('گوشه‌ها را به ترتیب دور سند قرار دهید.');current.proposal=null;current.q=JSON.stringify(quad)==JSON.stringify(full())?null:turnQuad(quad,(4-current.turn)%4);current.fine=0;current.src=warp(current.raw,current.q);paint(current);edit.close();show();if(viewer.open)refreshView()};
-edit.onclose=()=>{editRevision++;$('undoCrop').onclick=null;cropSource=null;current=null;drag=-1};
+edit.onclose=()=>{editRevision++;clearCropHistory();cropSource=null;current=null;drag=-1};
 // Profile classifier trained on synthetic steps, texture, strokes and gradients.
 function verified(q,rgb,w,h){
  if(!q||!valid(q))return null;
