@@ -24,9 +24,23 @@ with sync_playwright() as pw:
       const bad=new File(['invalid'],'02.pdf',{type:'application/pdf'});
       const pdf=new File([makePDF([{c},{c}])],'03.pdf',{type:'application/pdf'});
       window.samplePDF=pdf;
-      await load([pdf,bad,good]);
+      const allocate=canvas;
+      window.allocations=[];
+      canvas=(w,h)=>{allocations.push([w,h]);return allocate(w,h)};
+      try{await load([pdf,bad,good])}finally{canvas=allocate}
     }""")
     assert page.evaluate("pages.map(p=>p.name+':'+p.num)")==['01.png:1','03.pdf:1','03.pdf:2']
+    # One full-size source allocation per PDF page, separate from edited output.
+    counts=page.evaluate("""()=>{
+      const {width:w,height:h}=pages[1].raw;
+      return [w,h,allocations.filter(([a,b])=>a===w&&b===h).length]
+    }""")
+    print(counts)
+    assert counts[2]==2
+    assert page.evaluate("""pages.slice(1).every(p=>{
+      const g=p.raw.getContext('2d'),d=g.getImageData(0,0,p.raw.width,p.raw.height).data;
+      return p.raw!==p.c && d[3]===255 && d.some((v,i)=>i%4===0 && v<150)
+    })""")
     assert '02.pdf' in page.inner_text('#msg')
     page.evaluate("""()=>{
       const observer=new MutationObserver(()=>{

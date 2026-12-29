@@ -1,4 +1,4 @@
-<!doctype html><html data-release="78" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="79" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۷۸</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۷۹</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -1022,6 +1022,9 @@ function add(im,name,num=1,seen=null,target=pages){
 let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,r=Math.min(1,2300/Math.max(w,h)),src=canvas(Math.round(w*r),Math.round(h*r)),g=src.getContext('2d');
 checkCapacity(src.width*src.height);g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(im,0,0,src.width,src.height);
 let q=$("edges").checked&&!/\.pdf$/i.test(name)?(seen||detect(src)):null;if(q)q=refineEdges(src,q);
+appendSource(src,name,num,q,target)
+}
+function appendSource(src,name,num,q,target){
 let p={raw:src,q,proposal:src.proposal,src:!src.proposal&&$('edges').checked&&!name.toLowerCase().endsWith('.pdf')?alignText(warp(src,q)):src,name,num,c:canvas(1,1),turn:0,light:0};paint(p);target.push(p)}
 // Estimate paper illumination without erasing colored stamps and filled cells.
 function balance(img,w,h,light,mode,contrast){
@@ -1199,15 +1202,17 @@ async function importPDF(file,job){
    try{
     const v=page.getViewport({scale:1});
     const vp=page.getViewport({scale:Math.min(4,2300/Math.max(v.width,v.height))});
-    const w=Math.ceil(vp.width),h=Math.ceil(vp.height);
+    const w=Math.min(2300,Math.ceil(vp.width)),h=Math.min(2300,Math.ceil(vp.height));
     pixels+=w*h;
     checkCapacity(pixels);
     if(job.cancelled)throw Error('cancelled');
     c=canvas(w,h);
-    job.render=page.render({canvasContext:c.getContext('2d'),viewport:vp});
+    job.render=page.render({canvasContext:c.getContext('2d'),viewport:vp,background:'#fff'});
     await job.render.promise;
     if(job.cancelled)throw Error('cancelled');
-    add(c,file.name,i,null,staged)
+    // Transfer the rendered page to the document without a second full-size copy.
+    appendSource(c,file.name,i,null,staged);
+    c=null
    }finally{
     job.render=null;page.cleanup();
     if(c)c.width=1
@@ -1855,7 +1860,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۷۸ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۷۹ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

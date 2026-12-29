@@ -24,3 +24,6 @@ Concurrent draft deletion during bitmap decoding (one synthetic two-page case) e
 
 ## 2026-12-29 — 78
 Camera interruption, one synthetic stream with immediate capture call on unmute. Failed on 77, retained one page on 78 and resumed after fresh frame. 21 web scripts and 4 extracted asset simulations passed. Hardware recovery, physical upgrade and field crash rate unmeasured.
+
+## 2026-12-29 — 79
+One synthetic two-page receipt PDF in Chromium. Full-size source canvas allocations (1621 × 2300) fell from 4 to 2. Raw and processed RGBA matched version 78 on both pages. 21 web scripts and 5 extracted asset simulations passed. Device peak RAM, physical upgrade and field crash rate unmeasured.
