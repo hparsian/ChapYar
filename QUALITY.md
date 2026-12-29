@@ -18,3 +18,6 @@
 
 ## 2026-12-29 — 76
 21 web scripts passed. One synthetic two-page offline draft restored after reload, stale tab blocked, aborted write preserved previous revision, explicit deletion verified. Optional local storage only, not a backup. Extracted APK assets simulated in Chromium. Physical upgrade and crash rate unmeasured.
+
+## 2026-12-29 — 77
+Concurrent draft deletion during bitmap decoding (one synthetic two-page case) exposed stale pages on 76, zero on 77. Passed 21 web scripts and 4 extracted asset simulations. Physical upgrade and field crash rate unmeasured.

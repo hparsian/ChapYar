@@ -58,9 +58,26 @@ with sync_playwright() as pw:
     page.locator('#thumbs button').nth(1).wait_for()
     assert page.evaluate('pages[0].light===13')
     page.uncheck('#draftOn')
+    # Another window deletes the draft while the first bitmap is decoding.
+    stale=page.context.new_page()
+    stale.goto(page.url)
+    stale.evaluate("""()=>{
+      const decode=window.createImageBitmap
+      window.createImageBitmap=async (...args)=>{
+        window.createImageBitmap=decode
+        await new Promise(resolve=>{window.resumeDecode=resolve;document.body.dataset.paused='1'})
+        return decode(...args)
+      }
+    }""")
+    stale.click('#draftRestore')
+    stale.wait_for_selector('body[data-paused]')
     page.once('dialog',lambda d:d.accept())
     page.click('#draftDelete')
     page.wait_for_selector('#draftDelete',state='hidden')
+    stale.evaluate('resumeDecode()')
+    stale.wait_for_selector('#draftOn:enabled')
+    assert stale.evaluate('pages.length===0 && !draftOn.checked && draftRestore.hidden')
+    stale.close()
     page.reload()
     page.wait_for_selector('#draftOn:enabled')
     assert not page.is_visible('#draftRestore') and not errors,errors
