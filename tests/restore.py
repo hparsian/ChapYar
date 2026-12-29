@@ -128,6 +128,22 @@ with sync_playwright() as pw:
     page.click('#commitRestore')
     page.locator('#notice',has_text='سندی بازیابی نشد').wait_for()
     assert page.evaluate('archiveTx(s=>s.count(),true)')==0
+    check(encrypted,key)
+    page.locator('#restoreReview[open]').wait_for()
+    page.uncheck('#pickAll')
+    assert page.is_disabled('#commitRestore')
+    row=page.locator('#restoreList li').filter(has_text='سند ۲')
+    row.locator('input').check()
+    assert page.evaluate("$('pickAll').indeterminate")
+    assert '۱ سند' in page.inner_text('#commitRestore')
+    page.click('#commitRestore')
+    page.locator('#actions:not([disabled])').wait_for()
+    assert page.evaluate('records.map(r=>r.title)')==['سند ۲']
+    check(plain,zipfile=True)
+    page.locator('#restoreReview[open]').wait_for()
+    assert page.locator('#restoreList input').count()==1
+    assert 'سند ۱' in page.inner_text('#restoreList label')
+    page.click('#cancelRestore')
     assert not errors,errors
     browser.close()
 server.shutdown()

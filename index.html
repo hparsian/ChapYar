@@ -1,4 +1,4 @@
-<!doctype html><html data-release="56" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="57" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۶</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۵۷</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -445,6 +445,10 @@ html:has(#toneLab[open]){overflow:hidden}
 @media(max-width:360px){#edit #precision [data-arrow]{width:40px}#edit #pickCorner{min-width:78px}}
 #restoreReview{padding:20px}
 #restoreList{list-style:none;padding:0;max-height:26dvh;overflow:auto;overscroll-behavior:contain;text-align:start;border-radius:12px;background:#f3f7fa}
+#restoreReview .pickDoc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;text-align:start}
+#restoreReview .pickDoc input{width:21px;height:21px;flex:none;accent-color:#08685e}
+#restoreReview .pickDoc span{min-width:0}
+#restoreList li:has(input:checked){background:#e1f5ef;border-inline-start:4px solid #118174}
 #restoreList li{padding:9px 12px;overflow-wrap:anywhere;border-bottom:1px solid #d5e2e9}
 #restoreList small{display:block;color:#39576a}
 #restoreList strong{color:#075f58}
@@ -491,8 +495,9 @@ html:has(#toneLab[open]){overflow:hidden}
 <div><dt>سند جدید</dt><dd id=backupNew></dd></div>
 <div><dt>تکراری</dt><dd id=backupKnown></dd></div>
 </dl>
+<div id=restoreTools><label class=pickDoc><input type=checkbox id=pickAll>انتخاب همهٔ سندهای جدید</label></div>
 <ul id=restoreList tabindex=0 aria-label="اسناد پشتیبان"></ul>
-<p id=reviewNote></p>
+<p role=status id=reviewNote></p>
 <button value=cancel autofocus id=cancelRestore>بستن بدون تغییر</button>
 <button value=add id=commitRestore class=primary></button>
 </form></dialog>
@@ -1581,7 +1586,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۵۶ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۵۷ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
@@ -1798,7 +1803,20 @@ function reviewBackup(entries,encrypted){
  const existing=new Set(records.map(r=>r.id));
  const additions=entries.filter(r=>!existing.has(r.id));
  const fresh=additions.length;
- const list=$('restoreList');
+ const list=$('restoreList'),all=$('pickAll'),choices=new Map();
+ function updateSelection(){
+  const count=additions.filter(r=>choices.get(r).checked).length;
+  all.checked=count>0&&count===fresh;
+  all.indeterminate=count>0&&count<fresh;
+  $('commitRestore').disabled=!count;
+  $('commitRestore').textContent='افزودن '+fa(count)+' سند جدید';
+  $('reviewNote').textContent=fresh?fa(count)+' از '+fa(fresh)+' سند جدید انتخاب شده است.':'همهٔ این اسناد در بایگانی موجودند.'
+ }
+ $('restoreTools').hidden=fresh<2;
+ all.onchange=()=>{
+  for(const input of choices.values())input.checked=all.checked;
+  updateSelection()
+ };
  list.replaceChildren();
  list.scrollTop=0;
  for(const entry of entries){
@@ -1808,7 +1826,13 @@ function reviewBackup(entries,encrypted){
   folderName.textContent=entry.folder;
   status.textContent=existing.has(entry.id)?'تکراری':'جدید';
   meta.append(status,' · ',folderName,' · '+fa(entry.pages)+' صفحه');
-  row.append(title,meta);list.append(row)
+  if(existing.has(entry.id))row.append(title,meta);
+  else{
+   const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+   label.className='pickDoc';input.type='checkbox';input.checked=true;input.onchange=updateSelection;
+   choices.set(entry,input);text.append(title,meta);label.append(input,text);row.append(label)
+  }
+  list.append(row)
  }
  $('backupKind').textContent=encrypted?'پشتیبان رمزدار':'پشتیبان ZIP بدون رمز';
  $('backupDocs').textContent=fa(entries.length);
@@ -1816,13 +1840,14 @@ function reviewBackup(entries,encrypted){
  $('backupNew').textContent=fa(fresh);
  $('backupKnown').textContent=fa(entries.length-fresh);
  $('commitRestore').hidden=!fresh;
- $('commitRestore').textContent='افزودن '+fa(fresh)+' سند جدید';
- $('reviewNote').textContent=fresh?'فقط اسناد جدید اضافه می‌شوند. اسناد موجود بدون تغییر می‌مانند.':'همهٔ این اسناد در بایگانی موجودند.';
+ updateSelection();
  return new Promise(resolve=>{
   review.returnValue='';
   review.addEventListener('close',()=>{
+   const selected=additions.filter(r=>choices.get(r).checked);
+   all.onchange=null;
    list.replaceChildren();
-   resolve(review.returnValue==='add'?additions:null)
+   resolve(review.returnValue==='add'&&selected.length?selected:null)
   },{once:true});
   review.showModal()
  })
@@ -1866,22 +1891,22 @@ $('restore').onchange=e=>{
   }
   await refreshDocs();
   if(cancelled())return '';
+  const existingAtReview=new Set(records.map(r=>r.id));
   const approved=await reviewBackup(entries,encrypted);
   if(!approved||cancelled())return 'بررسی '+fa(entries.length)+' سند کامل شد. بایگانی تغییر نکرد.';
   // Check membership and write in one transaction, so a second tab cannot
   // change which entries are new between the check and the insert.
   let changed=false;
-  const expected=new Set(approved.map(r=>r.id));
   await archiveTx(store=>{
    const keys=store.getAllKeys();
    keys.onsuccess=()=>{
     const current=new Set(keys.result);
-    changed=entries.some(r=>current.has(r.id)===expected.has(r.id));
+    changed=entries.some(r=>current.has(r.id)!==existingAtReview.has(r.id));
     if(!changed)for(const entry of approved)store.add(entry)
    }
   });
   if(changed)return 'بایگانی در زمان بررسی تغییر کرد. سندی بازیابی نشد. فایل را دوباره بررسی کنید.';
-  return fa(approved.length)+' سند ذخیره شد. '+fa(entries.length-approved.length)+' فایل تکراری بود.'
+  return fa(approved.length)+' سند ذخیره شد. '+fa(entries.length-approved.length)+' سند اضافه نشد.'
  })
 };
 
