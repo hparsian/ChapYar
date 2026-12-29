@@ -49,7 +49,7 @@ public final class MainActivity extends Activity {
      new AlertDialog.Builder(this).setTitle("نسخهٔ جدید چاپیار • "+next)
       .setMessage("پیش از نصب، سند باز را ذخیره کنید. فایل نصب از گیت‌هاب دریافت می‌شود.")
       .setNegativeButton("بعداً",null).setPositiveButton("دریافت",(d,w)->{
-       try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(base+"download/android-"+next+"/ChapYar.apk")));}
+       try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse( "https://raw.githubusercontent.com/hparsian/ChapYar/android-downloads/"+next+"/ChapYar.apk")));}
        catch(Exception e){msg("مرورگر در دسترس نیست.");}
       }).show();
     });
