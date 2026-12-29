@@ -49,15 +49,18 @@ with sync_playwright() as pw:
     assert not page.is_visible('#size')
     page.click('#library')
     page.locator('#docs>div').wait_for()
-    for term in ['فاكتور 123','۱۲۳','١٢٣','بايگاني','فاکتور ۱۲۳']:
+    for term in ['فاكتور 123','۱۲۳','١٢٣','بايگاني','فاکتور ۱۲۳','١٢٣   بايگاني فاكتور','فاکتور بایگانی']:
         page.fill('#searchDocs',term)
         assert page.locator('#docs>div').count()==1
     assert download()==original
     for w in (320,390,1280):
         page.set_viewport_size({'width':w,'height':820})
         assert page.evaluate("document.getElementById('vault').scrollWidth<=document.getElementById('vault').clientWidth")
-    page.fill('#searchDocs','۴۵۶')
+    page.fill('#searchDocs','فاکتور ۴۵۶')
     assert page.locator('#docs>div').count()==0
+    page.click('#resetSearch')
+    assert page.evaluate("document.activeElement===$('searchDocs') && !$('searchDocs').value")
+    assert not page.is_visible('#resetSearch') and download()==original
     page.fill('#searchDocs','123')
     page.locator('#docs button').nth(1).click()
     page.locator('article').wait_for()
