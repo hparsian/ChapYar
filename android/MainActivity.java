@@ -167,7 +167,7 @@ public final class MainActivity extends Activity {
     try{
      if(print){
       PrintAttributes.MediaSize m="A5".equals(size)?PrintAttributes.MediaSize.ISO_A5:"A3".equals(size)?PrintAttributes.MediaSize.ISO_A3:"Letter".equals(size)?PrintAttributes.MediaSize.NA_LETTER:PrintAttributes.MediaSize.ISO_A4;
-      ((PrintManager)getSystemService(PRINT_SERVICE)).print("ChapYar",new Printer(),new PrintAttributes.Builder().setMediaSize(landscape?m.asLandscape():m.asPortrait()).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
+      if(((PrintManager)getSystemService(PRINT_SERVICE)).print("ChapYar",new Printer(),new PrintAttributes.Builder().setMediaSize(landscape?m.asLandscape():m.asPortrait()).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build())==null)throw new IllegalStateException();
      }else startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE,title),2);
     }catch(Exception e){if(print)reset();else saved(false);msg("ذخیره یا چاپ در دسترس نیست.");}
    });
@@ -177,32 +177,79 @@ public final class MainActivity extends Activity {
   PrintAttributes attrs;
   public void onLayout(PrintAttributes old,PrintAttributes now,CancellationSignal cancel,LayoutResultCallback cb,Bundle extras){
    attrs=now;
-   try(PdfRenderer pdf=new PdfRenderer(ParcelFileDescriptor.open(staged,ParcelFileDescriptor.MODE_READ_ONLY))){
+   try(PdfRenderer pdf=new PdfRenderer(ParcelFileDescriptor.open(source,ParcelFileDescriptor.MODE_READ_ONLY))){
     if(cancel.isCanceled()){cb.onLayoutCancelled();return;}
     cb.onLayoutFinished(new PrintDocumentInfo.Builder("ChapYar.pdf").setPageCount(pdf.getPageCount()).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(),!now.equals(old));
    }catch(Exception e){cb.onLayoutFailed("خطا در خواندن سند");}
   }
-  public void onWrite(PageRange[] ranges,ParcelFileDescriptor dest,CancellationSignal cancel,WriteResultCallback cb){
-   new Thread(()->{
-    try(PdfRenderer pdf=new PdfRenderer(ParcelFileDescriptor.open(staged,ParcelFileDescriptor.MODE_READ_ONLY));OutputStream stream=new ParcelFileDescriptor.AutoCloseOutputStream(dest)){
-     PrintedPdfDocument out=new PrintedPdfDocument(MainActivity.this,attrs);try{ArrayList<PageRange> done=new ArrayList<>();
-     for(int i=0;i<pdf.getPageCount();i++){
-      if(cancel.isCanceled()){cb.onWriteCancelled();return;}
-      boolean keep=false;for(PageRange r:ranges)if(r.getStart()<=i&&i<=r.getEnd())keep=true;if(!keep)continue;
-      try(PdfRenderer.Page page=pdf.openPage(i)){
-       PdfDocument.Page target=out.startPage(i);Rect box=out.getPageContentRect();
-       float k=2400f/Math.max(page.getWidth(),page.getHeight());
-       Bitmap bmp=Bitmap.createBitmap(Math.max(1,Math.round(k*page.getWidth())),Math.max(1,Math.round(k*page.getHeight())),Bitmap.Config.ARGB_8888);
-       bmp.eraseColor(Color.WHITE);page.render(bmp,null,null,PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
-       Matrix transform=new Matrix();transform.setRectToRect(new RectF(0,0,bmp.getWidth(),bmp.getHeight()),new RectF(box),Matrix.ScaleToFit.CENTER);
-       target.getCanvas().drawBitmap(bmp,transform,new Paint(Paint.FILTER_BITMAP_FLAG));out.finishPage(target);bmp.recycle();done.add(new PageRange(i,i));
+  // Only print the immutable file belonging to this adapter.
+  final File source=staged;
+  PageRange[] writePages(PageRange[] ranges,PrintAttributes settings,OutputStream stream,CancellationSignal cancel)throws IOException{
+   try(PdfRenderer pdf=new PdfRenderer(ParcelFileDescriptor.open(source,ParcelFileDescriptor.MODE_READ_ONLY))){
+    PrintedPdfDocument out=new PrintedPdfDocument(MainActivity.this,settings);
+    try{
+     int count=pdf.getPageCount();
+     Rect box=out.getPageContentRect();
+     boolean full=box.equals(new Rect(0,0,out.getPageWidth(),out.getPageHeight()));
+     boolean all=ranges.length==1 && ranges[0].getStart()==0 && ranges[0].getEnd()>=count-1;
+     // makePDF uses one MediaBox for every page. Avoid re-rendering a matching job.
+     if(full && all){
+      boolean direct;
+      try(PdfRenderer.Page first=pdf.openPage(0)){
+       direct=PrintTransfer.compatible(first.getWidth(),first.getHeight(),box.width(),box.height(),full,all);
+      }
+      if(direct){
+       try(InputStream in=new FileInputStream(source)){PrintTransfer.copy(in,stream,cancel::isCanceled);}
+       return new PageRange[]{PageRange.ALL_PAGES};
       }
      }
-     out.writeTo(stream);cb.onWriteFinished(done.toArray(new PageRange[0]));}finally{out.close();}
-    }catch(Exception e){cb.onWriteFailed("چاپ کامل نشد");}
+     ArrayList<PageRange> done=new ArrayList<>();
+     for(int i=0;i<count;i++){
+      cancel.throwIfCanceled();
+      boolean keep=false;
+      for(PageRange r:ranges)if(r.getStart()<=i&&i<=r.getEnd())keep=true;
+      if(!keep)continue;
+      try(PdfRenderer.Page page=pdf.openPage(i)){
+       float k=2400f/Math.max(page.getWidth(),page.getHeight());
+       Bitmap bmp=Bitmap.createBitmap(Math.max(1,Math.round(k*page.getWidth())),Math.max(1,Math.round(k*page.getHeight())),Bitmap.Config.ARGB_8888);
+       try{
+        bmp.eraseColor(Color.WHITE);
+        page.render(bmp,null,null,PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
+        cancel.throwIfCanceled();
+        Matrix transform=new Matrix();
+        transform.setRectToRect(new RectF(0,0,bmp.getWidth(),bmp.getHeight()),new RectF(box),Matrix.ScaleToFit.CENTER);
+        PdfDocument.Page target=out.startPage(i);
+        try{target.getCanvas().drawBitmap(bmp,transform,new Paint(Paint.FILTER_BITMAP_FLAG));}
+        finally{out.finishPage(target);}
+       }finally{bmp.recycle();}
+       done.add(new PageRange(i,i));
+      }
+     }
+     cancel.throwIfCanceled();
+     if(done.isEmpty())throw new IOException();
+     out.writeTo(stream);
+     return done.toArray(new PageRange[0]);
+    }finally{out.close();}
+   }
+  }
+  public void onWrite(PageRange[] ranges,ParcelFileDescriptor dest,CancellationSignal cancel,WriteResultCallback cb){
+   final PrintAttributes settings=attrs;
+   new Thread(()->{
+    PageRange[] result;
+    try(OutputStream stream=new ParcelFileDescriptor.AutoCloseOutputStream(dest)){
+     cancel.throwIfCanceled();
+     result=writePages(ranges,settings,stream,cancel);
+    }catch(Exception|OutOfMemoryError e){
+     if(cancel.isCanceled())cb.onWriteCancelled();
+     else cb.onWriteFailed("چاپ کامل نشد. تعداد صفحه‌های کمتری انتخاب کنید.");
+     return;
+    }
+    if(cancel.isCanceled())cb.onWriteCancelled();
+    else cb.onWriteFinished(result);
    }).start();
   }
-  public void onFinish(){reset();}
+  public void onFinish(){synchronized(MainActivity.this){if(staged==source)reset();}}
+
  }
  void handleBack(){
   web.evaluateJavascript("window.chapBack?.()===true",r->{if("false".equals(r))moveTaskToBack(true);});
