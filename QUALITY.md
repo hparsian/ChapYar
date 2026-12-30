@@ -63,3 +63,6 @@ One synthetic three-page draft with an unreadable middle PNG. Healthy pages reco
 
 ## 2026-12-30 UTC — 91
 One simulated 8001x8000 bitmap in a two-page draft. Oversized canvas allocation attempts dropped from 1 to 0, bitmap closed, both pages restored on retry without simulation. 29 web scripts and 12 extracted asset simulations passed. Actual peak RAM, device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 92
+One simulated 8001x8000 PNG header in a two-page draft. Bitmap decode attempts dropped from 1 to 0. Both pages restored on retry without simulation. 29 web scripts and 12 extracted asset simulations passed. Actual peak RAM, device upgrade and field crash rate unmeasured.

@@ -24,6 +24,25 @@ with sync_playwright() as pw:
     }""")
     page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
     page.reload()
+    # Simulate a PNG header beyond the budget without allocating a large image.
+    page.evaluate("""()=>{
+      const slice=Blob.prototype.slice
+      window.decodes=0
+      Blob.prototype.slice=function(start,end,...rest){
+        if(this.type==='image/png' && start===0 && end===24){
+          const header=new DataView(new ArrayBuffer(24))
+          ;[0x89504e47,0x0d0a1a0a,13,0x49484452,8001,8000].forEach((v,i)=>header.setUint32(i*4,v))
+          return new Blob([header])
+        }
+        return slice.call(this,start,end,...rest)
+      }
+      window.createImageBitmap=async()=>{decodes++;throw Error('unexpected decode')}
+    }""")
+    page.click('#draftRestore')
+    page.wait_for_selector('#draftRestore:enabled')
+    assert page.evaluate('decodes')==0, page.evaluate('decodes')
+    assert 'حافظه' in page.inner_text('#draftStatus')
+    page.reload()
     page.wait_for_selector('#draftRestore')
     # Simulate oversized decoded dimensions without actually allocating 256 MB.
     page.evaluate("""()=>{
