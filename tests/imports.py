@@ -46,7 +46,11 @@ with sync_playwright() as pw:
       const append=appendSource;
       const wait=waitForImport;
       waitForImport=(job,read)=>{
-        if(job.cancelled)window.atTeardown=discarded.map(c=>c.width*c.height);
+        if(job.cancelled){
+          window.atTeardown=discarded.map(c=>c.width*c.height);
+          window.shutdownStart=performance.now();
+          read=read.then(()=>new Promise(()=>{}))
+        }
         return wait(job,read)
       };
       window.discarded=[];
@@ -65,7 +69,12 @@ with sync_playwright() as pw:
       observer.observe($('loadStatus'),{childList:true});
       window.jobPromise=load([samplePDF]).finally(()=>{appendSource=append;waitForImport=wait})
     }""")
-    page.evaluate("jobPromise")
+    elapsed=page.evaluate("""async()=>{
+      await Promise.race([jobPromise,new Promise(resolve=>setTimeout(resolve,5000))])
+      return performance.now()-shutdownStart
+    }""")
+    print(elapsed)
+    assert elapsed<1500,elapsed
     assert page.evaluate("stagedLength===3 && pages.length===3 && !busy")
     sizes=page.evaluate('discarded.map(c=>c.width*c.height)')
     print(sizes)

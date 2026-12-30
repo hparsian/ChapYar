@@ -78,3 +78,6 @@ One stalled synthetic PDF range read stayed busy before. Afterward Chromium retu
 
 ## 2026-12-30 UTC — 96
 One synthetic PDF cancelled at page two. Staged canvas area at teardown dropped from 2 x 3728300 pixels to zero. Three prior pages retained. 29 web scripts and 12 extracted asset simulations passed. Device RAM and upgrade unmeasured.
+
+## 2026-12-30 UTC — 97
+One simulated stalled PDF shutdown after stop on page two. Wait still pending at 4547 ms before, 69 ms web and 79 ms extracted assets after. Three prior pages retained. 29 web scripts and 12 extracted asset simulations passed. Physical device upgrade and field crash rate unmeasured.
