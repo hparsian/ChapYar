@@ -29,8 +29,8 @@ with sync_playwright() as pw:
         const tx=req.result.transaction('work','readwrite')
         const store=tx.objectStore('work'), read=store.get(1)
         read.onsuccess=()=>{
-          read.result.rows[1].raw=new Blob(['bad'],{type:'image/png'})
-          read.result.rows.push(null,{}, {raw:read.result.rows[0].raw,src:'bad'})
+          read.result.rows[1].src=new Blob(['bad'],{type:'image/png'})
+          read.result.rows.push({raw:read.result.rows[1].src},null,{}, {raw:read.result.rows[0].raw,src:'bad'})
           store.put(read.result,1)
         }
         tx.oncomplete=()=>{req.result.close();resolve()}
@@ -39,17 +39,34 @@ with sync_playwright() as pw:
     })""")
     for accept in (False,True):
         page.reload()
+        page.evaluate("""()=>{
+          const make=canvas;
+          window.previousPixels=-1;
+          let count=0, discarded;
+          canvas=(w,h)=>{
+            if(w===220 && h===320){
+              count++;
+              if(count===3)window.previousPixels=discarded.width*discarded.height;
+            }
+            const c=make(w,h);
+            if(count===2 && w===220 && h===320)discarded=c;
+            return c
+          }
+        }""")
         page.once('dialog',lambda d: d.accept() if accept else d.dismiss())
         page.click('#draftRestore')
         page.wait_for_selector("#draftDelete:enabled")
         names=page.evaluate('pages.map(p=>p.name)')
         print(names,page.inner_text('#draftStatus'))
+        pixels=page.evaluate('window.previousPixels')
+        print('skipped pixels still allocated',pixels)
+        assert pixels==0
         assert names==(['sample','third'] if accept else [])
         assert page.evaluate('!draftOn.checked && !draftDelete.hidden')
     page.wait_for_timeout(800)
     page.reload()
     page.wait_for_selector('#draftRestore')
-    assert '۶ صفحه' in page.inner_text('#draftStatus')
+    assert '۷ صفحه' in page.inner_text('#draftStatus')
     assert not errors,errors
     browser.close()
 server.shutdown()
