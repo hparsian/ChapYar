@@ -64,16 +64,12 @@ with sync_playwright() as pw:
     assert len(results)==54
     for stress,gap,mode,error,ms in results:
         print(stress,gap,mode,error,ms)
-        if stress=="shadow" and gap==2:
-            assert mode!="auto"
-        elif stress=="clutter" or gap==2:
+        if stress=="clutter" or gap==2:
             assert mode=="suggest", (stress,gap,mode)
         elif gap>=4:
             assert mode=="auto", (gap,mode)
         if mode!="none":
             assert gap>0 and error<=12, (gap,mode,error)
-    assert sum(s=="shadow" and gap==2 and mode=="suggest"
-               for s,gap,mode,_,_ in results)>=2
     assert not errors,errors
     browser.close()
 server.shutdown()
