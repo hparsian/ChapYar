@@ -32,6 +32,19 @@ with sync_playwright() as pw:
     page.check('#batchScan')
     page.click('#reconnect')
     page.wait_for_selector('#snap:enabled')
+    # Stable preview dimensions must not reset the canvas on every frame.
+    page.wait_for_function("()=>overlay.height===520")
+    page.evaluate("""()=>{
+      window.resizes=0;window.draws=0;
+      const ctx=overlay.getContext("2d"), draw=ctx.drawImage;
+      ctx.drawImage=function(...args){draws++;return draw.apply(this,args)};
+      window.sizesObserver=new MutationObserver(records=>resizes+=records.length);
+      sizesObserver.observe(overlay,{attributeFilter:["width","height"]})
+    }""")
+    page.wait_for_function("()=>draws>=3")
+    resets=page.evaluate("()=>{sizesObserver.disconnect();delete overlay.getContext('2d').drawImage;return resizes}")
+    print("preview dimension writes",resets)
+    assert resets==0
     assert page.evaluate("""()=>{
       const allocate=canvas;
       window.framesAllocated=0;
