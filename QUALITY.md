@@ -57,3 +57,6 @@ Chromium synthetic synchronous quota exception during draft put produced 1 uncau
 
 ## 2026-12-30 UTC — 89
 One synthetic empty draft falsely reported success and enabled autosave before. After validation it stayed stored across reload with autosave off and a failure notice. 27 web scripts and 10 extracted asset simulations passed. Device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 90
+One synthetic three-page draft with an unreadable middle PNG. Healthy pages recovered in order after consent increased from 0 to 2. Cancel opened none. Autosave stayed off and reload showed three stored pages. 28 web scripts and 11 extracted asset simulations passed. Device upgrade and field crash rate unmeasured.
