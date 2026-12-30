@@ -79,6 +79,17 @@ with sync_playwright() as pw:
     page.evaluate("failOldTorch()")
     assert page.is_visible("#torch") and page.is_enabled("#torch")
     assert page.evaluate("torchRequests===1")
+    # Fail one preview read after the first page and resume the same batch.
+    page.evaluate("""()=>{
+      const ctx=overlay.getContext("2d");
+      ctx.drawImage=()=>{delete ctx.drawImage;throw new DOMException("frame unavailable","InvalidStateError")};
+      $("snap").click()
+    }""")
+    page.wait_for_selector("#reconnect",timeout=2000)
+    assert page.evaluate("!stream && streams.every(s=>!s.active) && !video.srcObject && pages.length===1")
+    page.click("#reconnect")
+    page.wait_for_selector("#snap:enabled")
+    assert page.evaluate("waitingPage && pages.length===1")
     page.evaluate("""()=>{
       Object.defineProperty(document,'hidden',{value:true,configurable:true});
       document.dispatchEvent(new Event('visibilitychange'))
