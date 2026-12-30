@@ -60,3 +60,6 @@ One synthetic empty draft falsely reported success and enabled autosave before. 
 
 ## 2026-12-30 UTC — 90
 One synthetic three-page draft with an unreadable middle PNG. Healthy pages recovered in order after consent increased from 0 to 2. Cancel opened none. Autosave stayed off and reload showed three stored pages. 28 web scripts and 11 extracted asset simulations passed. Device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 91
+One simulated 8001x8000 bitmap in a two-page draft. Oversized canvas allocation attempts dropped from 1 to 0, bitmap closed, both pages restored on retry without simulation. 29 web scripts and 12 extracted asset simulations passed. Actual peak RAM, device upgrade and field crash rate unmeasured.
