@@ -149,6 +149,17 @@ with sync_playwright() as pw:
     page.evaluate('captureFrame()')
     assert page.evaluate('pages.length===1')
     page.keyboard.press('Escape')
+    page.evaluate("""()=>{
+      navigator.mediaDevices.getUserMedia=async()=>{
+        const ended=canvas(320,320).captureStream(1);
+        ended.getVideoTracks()[0].stop();
+        return ended
+      }
+    }""")
+    page.click("#cam")
+    page.wait_for_selector("#reconnect",timeout=1500)
+    assert page.evaluate("!video.srcObject && !stream && pages.length===1")
+    assert "قطع شد" in page.inner_text("#hint")
     assert not errors,errors
     browser.close()
 server.shutdown()
