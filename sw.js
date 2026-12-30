@@ -1,6 +1,6 @@
 // AI and OCR assets unchanged since v16. Bump this key only when those assets change.
 const modelCache='chapyar-16';
-const release=86,key='chapyar-'+release, assets=['./','./app.webmanifest','./192.png','./512.png','./fonts/Vazirmatn.ttf','./studio/workspace.css','./studio/workspace.js','./studio/history.js','./studio/differences.js'];
+const release=87,key='chapyar-'+release, assets=['./','./app.webmanifest','./192.png','./512.png','./fonts/Vazirmatn.ttf','./studio/workspace.css','./studio/workspace.js','./studio/history.js','./studio/differences.js'];
 self.oninstall=e=>e.waitUntil((async()=>{
  const base=self.registration.scope,cache=await caches.open(key);
  const html=await fetch(base+'?v='+release,{cache:'no-store'});
@@ -10,7 +10,23 @@ self.oninstall=e=>e.waitUntil((async()=>{
  await cache.put(base,html);
  await self.skipWaiting()
 })());
-self.onactivate=e=>e.waitUntil(self.clients.claim());
+// Keep the previous shell for rollback and never remove model or foreign data.
+async function pruneShells(){
+ const base=self.registration.scope;
+ const urls=new Set(assets.map(path=>new URL(path,base).href));
+ for(const name of await caches.keys()){
+  const match=/^chapyar-(\d+)$/.exec(name);
+  if(!match||name===modelCache||Number(match[1])>=release-1)continue;
+  const cache=await caches.open(name);
+  const entries=await cache.keys();
+  if(entries.some(req=>req.url===base)&&entries.every(req=>urls.has(req.url)))
+   await caches.delete(name)
+ }
+}
+self.onactivate=e=>e.waitUntil((async()=>{
+ await pruneShells().catch(()=>{});
+ await self.clients.claim()
+})());
 self.onmessage=e=>{
  if(e.data==='check-release')e.source?.postMessage({chapyarRelease:release})
 };

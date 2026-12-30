@@ -48,3 +48,6 @@ Three synthetic shadow levels across automatic and white-paper modes in Chromium
 
 ## 2026-12-30 UTC — 86
 White-paper filter, three synthetic neutral sheets with uneven illumination. Red/blue channel difference on six pale 2px strokes increased from 5–7 to 15–19 (input 13), gray and blank controls stayed neutral. 26 web scripts and 9 extracted asset simulations passed. Physical print, device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 87
+Chromium synthetic activation retained 3 obsolete shell caches before and 0 after. Previous, current, future, model and unrelated cache controls survived. Offline navigation passed. 26 web scripts and 9 extracted asset simulations passed. Device upgrade and field crash rate unmeasured.

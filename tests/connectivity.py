@@ -32,10 +32,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Pages) as server, sync_pl
     server.stale = True
     page.goto(base)
     assert page.get_attribute('html','data-release')=='29'
+    page.evaluate("""async n => {
+      for(const id of [16,n-4,n-3,n-2,n-1,n+1]){
+        const cache=await caches.open('chapyar-'+id)
+        await cache.put('./',new Response('shell'))
+      }
+      await (await caches.open('chapyar-20')).put('/other/',new Response('other'))
+    }""",int(release))
     page.goto(base+'?v='+release)
     page.evaluate('() => navigator.serviceWorker.controller ? true : new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", () => resolve(true), {once:true}))')
     page.goto(base)
     assert page.get_attribute('html','data-release')==release
+    names = page.evaluate("caches.keys()")
+    print(names)
+    n = int(release)
+    assert all(f'chapyar-{i}' in names for i in [16,20,n-1,n,n+1])
+    assert all(f'chapyar-{i}' not in names for i in [n-4,n-3,n-2])
     server.down = True
     assert page.goto(base+'index.html?v=test').status == 200
     assert page.evaluate("document.querySelector('header img').naturalWidth > 0")
