@@ -54,3 +54,6 @@ Chromium synthetic activation retained 3 obsolete shell caches before and 0 afte
 
 ## 2026-12-30 UTC — 88
 Chromium synthetic synchronous quota exception during draft put produced 1 uncaught error before and 0 after. Both abort and quota tests retained live edits and restored the previous two-page snapshot. 26 web scripts and 9 extracted asset simulations passed. Offline worker tested on web only. Physical storage exhaustion, device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 89
+One synthetic empty draft falsely reported success and enabled autosave before. After validation it stayed stored across reload with autosave off and a failure notice. 27 web scripts and 10 extracted asset simulations passed. Device upgrade and field crash rate unmeasured.
