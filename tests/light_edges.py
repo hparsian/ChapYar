@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     assert not page.is_visible('#choose')
     results=page.evaluate("""()=>{
       const rows=[];
-      for(const gap of [24,16,12,8,6,4,2,0]){
+      for(const stress of [false,true])for(const gap of (stress?[2,0]:[24,16,12,8,6,4,2,0])){
         for(const corners of [
           [[80,60],[560,60],[560,420],[80,420]],
           [[105,45],[544,80],[575,410],[65,430]],
@@ -28,19 +28,33 @@ with sync_playwright() as pw:
           corners.forEach(p=>g.lineTo(...p));g.closePath();g.fill();
           g.fillStyle='#353535';g.font='18px sans-serif';
           for(let y=120;y<=360;y+=40)g.fillText('رسید آزمایشی ۱۲۳۴۵۶',200,y);
+          if(stress){
+            const img=g.getImageData(0,0,640,480);
+            let seed=19;
+            for(let i=0;i<img.data.length;i+=4){
+              seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+              const delta=(seed%5)-2-Math.round(16*(i/4%640)/639);
+              for(let k=0;k<3;k++)img.data[i+k]+=delta
+            }
+            g.putImageData(img,0,0)
+          }
           const start=performance.now(),auto=detect(c),ms=performance.now()-start;
           const q=auto||c.proposal;
           const error=q?Math.max(...corners.map(([x,y],i)=>
             Math.hypot(q[i][0]*640-x,q[i][1]*480-y))):null;
-          rows.push([gap,auto?'auto':q?'suggest':'none',error,ms])
+          rows.push([stress,gap,auto?'auto':q?'suggest':'none',error,ms])
         }
       }
       return rows
     }""")
     # 12 px is 1.5% of the diagonal. Do not require a crop on ambiguous inputs.
-    assert len(results)==24
-    for gap,mode,error,ms in results:
-        print(gap,mode,error,ms)
+    assert len(results)==30
+    for stress,gap,mode,error,ms in results:
+        print(stress,gap,mode,error,ms)
+        if gap==2:
+            assert mode!="auto"
+            if not stress:
+                assert mode=="suggest"
         if gap>=4:
             assert mode=="auto", (gap,mode)
         if mode!="none":
