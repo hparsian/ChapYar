@@ -107,6 +107,24 @@ with sync_playwright() as pw:
       await Promise.race([load([largePDF]),new Promise(resolve=>setTimeout(resolve,5000))]);
       return pages.length===1 && !busy && $('msg').textContent.includes('متوقف')
     }""")
+    for kind in ('image','pdf'):
+        page.reload()
+        result=page.evaluate("""async kind=>{
+          const file=new File(['test'],kind==='pdf'?'a.pdf':'a.png')
+          const revoke=URL.revokeObjectURL.bind(URL)
+          let calls=0,released=0
+          URL.revokeObjectURL=url=>{released++;revoke(url)}
+          const stall=()=>{
+            calls++
+            setTimeout(()=>$('stopImport').click(),0)
+            return new Promise(()=>{})
+          }
+          if(kind==='pdf')file.arrayBuffer=stall
+          else HTMLImageElement.prototype.decode=stall
+          await Promise.race([load([file,file]),new Promise(resolve=>setTimeout(resolve,1500))])
+          return [calls,released,busy,pages.length,$('msg').textContent.includes('متوقف')]
+        }""",kind)
+        assert result==[1,int(kind=='image'),False,0,True],(kind,result)
     assert not errors,errors
     browser.close()
 server.shutdown()
