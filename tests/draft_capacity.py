@@ -24,6 +24,24 @@ with sync_playwright() as pw:
     }""")
     page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
     page.reload()
+    # Simulate a budget that fits exactly one of the two original pages.
+    page.evaluate("""()=>{
+      const make=canvas
+      window.buffers=[]
+      canvas=(w,h)=>{
+        const c=make(w,h)
+        if(w===220&&h===320)buffers.push(c)
+        return c
+      }
+      checkCapacity=n=>{if(n>220*320)throw Error('capacity')}
+    }""")
+    page.click('#draftRestore')
+    page.wait_for_selector('#draftRestore:enabled')
+    assert 'حافظه' in page.inner_text('#draftStatus')
+    sizes=page.evaluate('buffers.map(c=>c.width*c.height)')
+    assert sizes==[0],sizes
+    assert page.evaluate('pages.length===0 && !draftOn.checked')
+    page.reload()
     # Simulate a PNG header beyond the budget without allocating a large image.
     page.evaluate("""()=>{
       const slice=Blob.prototype.slice

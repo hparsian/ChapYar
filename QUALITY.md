@@ -66,3 +66,6 @@ One simulated 8001x8000 bitmap in a two-page draft. Oversized canvas allocation 
 
 ## 2026-12-30 UTC — 92
 One simulated 8001x8000 PNG header in a two-page draft. Bitmap decode attempts dropped from 1 to 0. Both pages restored on retry without simulation. 29 web scripts and 12 extracted asset simulations passed. Actual peak RAM, device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 93
+Two-page synthetic draft with capacity for one page. After failure the tracked temporary canvas area dropped from 70400 pixels to 0. Both pages restored on retry. 29 web scripts and 12 extracted asset simulations passed. Actual peak RAM, device upgrade and field crash rate unmeasured.
