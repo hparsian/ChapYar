@@ -75,3 +75,6 @@ Two simulated stalled imports (image decode and small PDF read). Busy after canc
 
 ## 2026-12-30 UTC — 95
 One stalled synthetic PDF range read stayed busy before. Afterward Chromium returned in 30046 ms with prior page intact (one real timer run). 29 web scripts and 12 extracted asset simulations passed. Physical device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 96
+One synthetic PDF cancelled at page two. Staged canvas area at teardown dropped from 2 x 3728300 pixels to zero. Three prior pages retained. 29 web scripts and 12 extracted asset simulations passed. Device RAM and upgrade unmeasured.

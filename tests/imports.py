@@ -44,6 +44,11 @@ with sync_playwright() as pw:
     assert '02.pdf' in page.inner_text('#msg')
     page.evaluate("""()=>{
       const append=appendSource;
+      const wait=waitForImport;
+      waitForImport=(job,read)=>{
+        if(job.cancelled)window.atTeardown=discarded.map(c=>c.width*c.height);
+        return wait(job,read)
+      };
       window.discarded=[];
       appendSource=(...args)=>{
         append(...args);
@@ -58,13 +63,14 @@ with sync_playwright() as pw:
         }
       });
       observer.observe($('loadStatus'),{childList:true});
-      window.jobPromise=load([samplePDF]).finally(()=>{appendSource=append})
+      window.jobPromise=load([samplePDF]).finally(()=>{appendSource=append;waitForImport=wait})
     }""")
     page.evaluate("jobPromise")
     assert page.evaluate("stagedLength===3 && pages.length===3 && !busy")
     sizes=page.evaluate('discarded.map(c=>c.width*c.height)')
     print(sizes)
     assert sizes==[0,0]
+    assert page.evaluate("window.atTeardown")==[0,0],page.evaluate("window.atTeardown")
     assert page.evaluate('pages.every(p=>p.raw.width>0 && p.c.width>0)')
     assert 'متوقف' in page.inner_text('#msg')
     assert not page.is_visible('#loadPanel') and page.is_enabled('#save')
