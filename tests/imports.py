@@ -107,6 +107,18 @@ with sync_playwright() as pw:
       await Promise.race([load([largePDF]),new Promise(resolve=>setTimeout(resolve,5000))]);
       return pages.length===1 && !busy && $('msg').textContent.includes('متوقف')
     }""")
+    # Accelerate only the import deadline, with an independent test watchdog.
+    result=page.evaluate("""async()=>{
+      const schedule=window.setTimeout, original=pages[0]
+      let reads=0
+      largePDF.slice=()=>({arrayBuffer:()=>{reads++;return new Promise(()=>{})}})
+      window.setTimeout=(fn,ms,...args)=>schedule(fn,ms===30000?150:ms,...args)
+      try{
+        await Promise.race([load([largePDF]),new Promise(resolve=>schedule(resolve,2500))])
+        return [reads>0,busy,pages.length,original===pages[0],$('msg').textContent.includes('زمان')]
+      }finally{window.setTimeout=schedule}
+    }""")
+    assert result==[True,False,1,True,True],result
     for kind in ('image','pdf'):
         page.reload()
         result=page.evaluate("""async kind=>{
