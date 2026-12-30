@@ -42,3 +42,6 @@ Synthetic Chromium camera with edge detection off. At 480x640, frame-size camera
 
 ## 2026-12-29 UTC — 84
 Automatic mode with shadow correction, three synthetic receipts with paper levels 150, 190 and 230. Sampled faint rule contrast rose from 47 to 55 on each, background held at 251 and blue/red outline channel differences exceeded 130. 24 web scripts and 7 extracted asset simulations passed. Physical print, device upgrade and field crash rate unmeasured.
+
+## 2026-12-30 UTC — 85
+Three synthetic shadow levels across automatic and white-paper modes in Chromium. Sampled contrast on an 8px rule increased from 1–6 to 29–41 with unchanged sampled background. Persian digit pixel contrast checked separately, not OCR. 25 web scripts and 8 extracted asset simulations passed. Physical print, device upgrade and field crash rate unmeasured.
