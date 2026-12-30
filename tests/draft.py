@@ -43,20 +43,24 @@ with sync_playwright() as pw:
     page.locator('#thumbs button').nth(1).wait_for()
     assert page.evaluate('pages[0].light===13')
     # Aborting a write must preserve both the previous snapshot and live edits.
-    page.evaluate("""()=>{
-      const put=IDBObjectStore.prototype.put;
-      IDBObjectStore.prototype.put=function(...args){
-        if(this.name==='work'){this.transaction.abort();return}
-        return put.apply(this,args)
-      };
-      pages[0].light=27;paint(pages[0]);show()
-    }""")
-    page.get_by_text('ذخیره نشد. پیش از خروج',exact=False).wait_for()
-    assert not page.is_checked('#draftOn') and page.evaluate('pages[0].light===27')
-    page.reload()
-    page.click('#draftRestore')
-    page.locator('#thumbs button').nth(1).wait_for()
-    assert page.evaluate('pages[0].light===13')
+    for sync_failure in (False, True):
+        page.evaluate("""syncFailure=>{
+          const put=IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put=function(...args){
+            if(this.name==='work'){
+              if(syncFailure)throw new DOMException('full','QuotaExceededError')
+              this.transaction.abort();return
+            }
+            return put.apply(this,args)
+          };
+          pages[0].light=27;paint(pages[0]);show()
+        }""",sync_failure)
+        page.get_by_text('ذخیره نشد. پیش از خروج',exact=False).wait_for()
+        assert not page.is_checked('#draftOn') and page.evaluate('pages[0].light===27')
+        page.reload()
+        page.click('#draftRestore')
+        page.locator('#thumbs button').nth(1).wait_for()
+        assert page.evaluate('pages[0].light===13')
     page.uncheck('#draftOn')
     # Another window deletes the draft while the first bitmap is decoding.
     stale=page.context.new_page()
