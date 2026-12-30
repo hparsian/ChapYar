@@ -30,6 +30,7 @@ with sync_playwright() as pw:
         const store=tx.objectStore('work'), read=store.get(1)
         read.onsuccess=()=>{
           read.result.rows[1].raw=new Blob(['bad'],{type:'image/png'})
+          read.result.rows.push(null,{}, {raw:read.result.rows[0].raw,src:'bad'})
           store.put(read.result,1)
         }
         tx.oncomplete=()=>{req.result.close();resolve()}
@@ -48,7 +49,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(800)
     page.reload()
     page.wait_for_selector('#draftRestore')
-    assert '۳ صفحه' in page.inner_text('#draftStatus')
+    assert '۶ صفحه' in page.inner_text('#draftStatus')
     assert not errors,errors
     browser.close()
 server.shutdown()

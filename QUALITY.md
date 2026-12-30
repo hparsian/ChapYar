@@ -81,3 +81,14 @@ One synthetic PDF cancelled at page two. Staged canvas area at teardown dropped 
 
 ## 2026-12-30 UTC — 97
 One simulated stalled PDF shutdown after stop on page two. Wait still pending at 4547 ms before, 69 ms web and 79 ms extracted assets after. Three prior pages retained. 29 web scripts and 12 extracted asset simulations passed. Physical device upgrade and field crash rate unmeasured.
+
+## ۱٫۹۸ | ۲۰۲۶-۱۲-۳۰ | Chromium روی لینوکس
+
+شدت بالا. دسترسی به تصویر رکورد خالی بازیابی کل سند را متوقف می‌کرد. اکنون پیش از رمزگشایی نوع داده بررسی می‌شود. بازیابی ناقص نیازمند تأیید است و ذخیره خودکار خاموش می‌ماند.
+
+| روش و نمونه | ۱٫۹۷ | ۱٫۹۸ |
+|---|---|---|
+| یک پیش‌نویس سه‌صفحه‌ای با رکورد دوم خالی | صفر صفحه باز شد | هر دو صفحه سالم باز شدند |
+| آزمون partial.py با یک سند شش‌صفحه‌ای و چهار خرابی | هنوز اندازه‌گیری نشده | دو صفحه سالم با تأیید، صفر با انصراف، شمارش اولیه پس از بازخوانی ۶ |
+| آزمون‌های وب و شبیه‌سازی منابع اندروید | ۲۹ و ۱۲ موفق | ۲۹ و ۱۲ موفق |
+| نصب ارتقایی روی گوشی و نرخ خرابی واقعی | هنوز اندازه‌گیری نشده | هنوز اندازه‌گیری نشده |
