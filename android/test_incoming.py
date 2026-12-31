@@ -21,6 +21,23 @@ with sync_playwright() as pw:
     page.evaluate('chapIncoming();chapIncoming()')
     page.click('#incomingShare button:last-of-type')
     assert not page.evaluate('window.pending')
+    # A queued share must wait for the current operation and survive duplicate notifications.
+    page.evaluate('busy=true;window.pending=true;chapIncoming();chapIncoming()')
+    assert page.locator('#incomingShare').count()==1
+    assert not page.is_visible('#incomingShare')
+    page.evaluate('busy=false')
+    page.wait_for_selector('#incomingShare[open]')
+    assert page.evaluate('chapBack() && !window.pending')
+    assert "فایل اشتراکی دریافت نشد" not in page.inner_text("#msg")
+    # Android consumed the URI batch but WebView could not return any files.
+    page.evaluate('window.pending=true;chapIncoming()')
+    with page.expect_file_chooser() as empty:
+        page.click('#incomingShare button:first-of-type')
+    page.evaluate('window.pending=false')
+    empty.value.set_files([])
+    assert not page.is_visible('#incomingShare')
+    assert page.evaluate('pages.length===0')
+    assert 'دوباره' in page.inner_text('#msg')
     page.evaluate("""()=>{
       const c=canvas(240,320),g=c.getContext('2d')
       g.fillStyle='white';g.fillRect(0,0,240,320)
@@ -41,6 +58,14 @@ with sync_playwright() as pw:
         page.locator('#thumbs button').nth(count-1).wait_for()
         page.wait_for_selector('#loadPanel',state='hidden')
         assert page.evaluate('pages[0]===firstPage && pages.length')==count
+    # Some WebViews report cancellation instead of an empty change event.
+    page.evaluate("""()=>{
+      window.pending=true;chapIncoming();window.pending=false
+      document.querySelector("#incomingShare input").dispatchEvent(new Event("cancel",{bubbles:true}))
+    }""")
+    assert not page.is_visible("#incomingShare")
+    assert "فایل اشتراکی دریافت نشد" in page.inner_text("#msg")
+    assert page.evaluate("pages.length===4 && pages[0]===firstPage")
     assert not errors,errors
     browser.close()
 server.shutdown()

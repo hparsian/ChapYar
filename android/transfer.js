@@ -85,10 +85,16 @@ window.chapIncoming=()=>{
   if(busy||live.open)return
   pick.click()
  };
+ const failed=()=>{
+  panel.remove();
+  $('msg').textContent='فایل اشتراکی دریافت نشد. دوباره اشتراک‌گذاری کنید یا فایل را از داخل چاپیار انتخاب کنید.'
+ };
+ pick.oncancel=e=>{e.stopPropagation();failed()};
  pick.onchange=()=>{
   const files=Array.from(pick.files);
+  if(!files.length){failed();return}
   panel.remove();
-  if(files.length)load(files)
+  load(files)
  };
  const present=()=>{
   if(!panel.isConnected)return;
