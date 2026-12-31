@@ -46,8 +46,7 @@ with sync_playwright() as pw:
     }""")
     pdf=bytes(page.evaluate('async()=>Array.from(new Uint8Array(await sample.arrayBuffer()))'))
     png=page.screenshot()
-    for files,count in [([dict(name=f'{i}.png',mimeType='image/png',buffer=png) for i in range(2)],3),
-                        ([dict(name='test.pdf',mimeType='application/pdf',buffer=pdf)],4)]:
+    def receive(files,count):
         page.evaluate('window.pending=true;chapIncoming()')
         with page.expect_file_chooser() as picker:
             page.click('#incomingShare button:first-of-type')
@@ -58,6 +57,10 @@ with sync_playwright() as pw:
         page.locator('#thumbs button').nth(count-1).wait_for()
         page.wait_for_selector('#loadPanel',state='hidden')
         assert page.evaluate('pages[0]===firstPage && pages.length')==count
+        assert not page.evaluate('busy')
+
+    receive([dict(name=f'{i}.png',mimeType='image/png',buffer=png) for i in range(2)],3)
+    receive([dict(name='test.pdf',mimeType='application/pdf',buffer=pdf)],4)
     # Some WebViews report cancellation instead of an empty change event.
     page.evaluate("""()=>{
       window.pending=true;chapIncoming();window.pending=false
@@ -66,6 +69,20 @@ with sync_playwright() as pw:
     assert not page.is_visible("#incomingShare")
     assert "فایل اشتراکی دریافت نشد" in page.inner_text("#msg")
     assert page.evaluate("pages.length===4 && pages[0]===firstPage")
+    # A failed middle item must not discard earlier pages or block the next share.
+    page.evaluate('window.originals=pages.slice()')
+    for ext,mime,data in [('png','image/png',png),('pdf','application/pdf',pdf)]:
+        before=page.evaluate('pages.length')
+        names=[f'{i}.{ext}' for i in (1,2,3)]
+        receive([dict(name=name,mimeType=mime,buffer=payload)
+                 for name,payload in zip(names,[data,b'broken',data])],before+2)
+        assert page.evaluate('pages.slice(-2).map(p=>p.name)')==[names[0],names[2]]
+        message=page.inner_text('#msg')
+        assert names[1] in message and 'وارد نشد' in message,message
+        assert page.evaluate('originals.every((p,i)=>pages[i]===p)')
+    receive([dict(name='retry.png',mimeType='image/png',buffer=png)],9)
+    assert 'وارد نشد' not in page.inner_text('#msg')
+    assert page.evaluate('originals.every((p,i)=>pages[i]===p)')
     assert not errors,errors
     browser.close()
 server.shutdown()
