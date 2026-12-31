@@ -25,6 +25,23 @@ with sync_playwright() as pw:
     page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.context.set_offline(True)
+    # Close a second tab while the new page is still being encoded.
+    # The last committed snapshot must remain intact, including its pixels.
+    interrupted=page.context.new_page()
+    interrupted.on('pageerror',lambda e: errors.append(str(e)))
+    interrupted.goto(url)
+    interrupted.click('#draftRestore')
+    interrupted.locator('#thumbs button').nth(1).wait_for()
+    interrupted.evaluate("""()=>{
+      const next=canvas(240,320)
+      pages[0].light=31
+      add(next,'unfinished')
+      pages[2].raw.toBlob=()=>{document.body.dataset.encoding='paused'}
+      show()
+    }""")
+    interrupted.wait_for_selector('body[data-encoding=paused]',timeout=12000)
+    assert interrupted.evaluate('pages.length===3')
+    interrupted.close()
     page.reload()
     page.click('#draftRestore')
     page.locator('#thumbs button').nth(1).wait_for()
