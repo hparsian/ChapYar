@@ -1,4 +1,4 @@
-<!doctype html><html data-release="112" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="113" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۱۲</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۱۳</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -1018,6 +1018,28 @@ window.addEventListener('keydown',e=>{
 });
 
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+// Inspect only complete segments in the bounded JPEG prefix.
+function jpegDimensions(buffer){
+ const view=new DataView(buffer), end=view.byteLength;
+ if(end<2||view.getUint16(0)!==0xffd8)return null;
+ let pos=2;
+ while(pos<end){
+  if(view.getUint8(pos)!==0xff)return null;
+  while(pos<end&&view.getUint8(pos)===0xff)pos++;
+  if(pos+3>end)return null;
+  const marker=view.getUint8(pos++);
+  if(marker===0xda||marker===0xd9)return null;
+  const length=view.getUint16(pos);
+  if(length<2||pos+length>end)return null;
+  if(marker===0xc0||marker===0xc1||marker===0xc2){
+   if(length<11||length!==8+3*view.getUint8(pos+7))return null;
+   const w=view.getUint16(pos+5),h=view.getUint16(pos+3);
+   return w&&h?[w,h]:null
+  }
+  pos+=length
+ }
+ return null
+}
 function pngDimensions(buffer){
  const header=new DataView(buffer);
  if(header.byteLength<24||header.getUint32(0)!==0x89504e47||header.getUint32(4)!==0x0d0a1a0a||
@@ -1312,9 +1334,11 @@ async function load(files){
     if(pdf){
      await importPDF(namedPDF?f:new File([f],f.name+'.pdf',{type:'application/pdf'}),job)
     }else{
-     // Reject oversized PNGs before decoding. add() rechecks actual dimensions.
-     if(f.size>=24&&(f.type==='image/png'||/\.png$/i.test(f.name))){
-      const size=pngDimensions(await waitForImport(job,f.slice(0,24).arrayBuffer()));
+     // add() still checks decoded dimensions if the header is inconclusive.
+     const jpeg=f.type==='image/jpeg'||/\.jpe?g$/i.test(f.name);
+     if(f.size>=24&&(jpeg||f.type==='image/png'||/\.png$/i.test(f.name))){
+      const header=await waitForImport(job,f.slice(0,jpeg?65536:24).arrayBuffer());
+      const size=jpeg?jpegDimensions(header):pngDimensions(header);
       if(job.cancelled)break;
       if(size){
        const [width,height]=importSize(...size);
@@ -1983,7 +2007,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۱۲ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۱۳ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

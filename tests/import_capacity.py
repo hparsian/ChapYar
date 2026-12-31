@@ -16,26 +16,27 @@ with sync_playwright() as pw:
     assert not page.is_visible('#choose')
     page.set_default_timeout(9000)
     # Simulate a pixel budget that fits two images, with a larger one in between.
-    result=page.evaluate("""async()=>{
-      const image=async(name,size)=>new File([
-        await new Promise(resolve=>canvas(size,size).toBlob(resolve))
-      ],name,{type:'image/png'})
-      const small=await image('01.png',200),large=await image('02.png',3000)
-      const last=await image('03.png',200)
-      checkCapacity=extra=>{
-        if(pages.reduce((sum,p)=>sum+p.raw.width*p.raw.height,extra)>80000)
-          throw Error('capacity')
-      }
-      const decode=HTMLImageElement.prototype.decode
-      let calls=0
-      HTMLImageElement.prototype.decode=function(){calls++;return decode.call(this)}
-      await load([small,large,last,...Array(12).fill(last)])
-      return [calls,pages.map(p=>p.name),busy,$('msg').textContent]
-    }""")
-    print(result[:3])
-    assert result[:3]==[2,['01.png','03.png'],False],result
-    assert '02.png' in result[3] and '۱۲ فایل' in result[3],result
-    page.reload()
+    for ext in ("png","jpeg"):
+        result=page.evaluate("""async ext=>{
+          const image=async(name,size)=>new File([
+            await new Promise(resolve=>canvas(size,size).toBlob(resolve,"image/"+ext))
+          ],name,{type:'image/'+ext})
+          const small=await image('01.'+ext,200),large=await image('02.'+ext,3000)
+          const last=await image('03.'+ext,200)
+          checkCapacity=extra=>{
+            if(pages.reduce((sum,p)=>sum+p.raw.width*p.raw.height,extra)>80000)
+              throw Error('capacity')
+          }
+          const decode=HTMLImageElement.prototype.decode
+          let calls=0
+          HTMLImageElement.prototype.decode=function(){calls++;return decode.call(this)}
+          await load([small,large,last,...Array(12).fill(last)])
+          return [calls,pages.map(p=>p.name),busy,$('msg').textContent]
+        }""",ext)
+        print(result[:3])
+        assert result[:3]==[2,['01.'+ext,'03.'+ext],False],result
+        assert '02.'+ext in result[3] and '۱۲ فایل' in result[3],result
+        page.reload()
     page.uncheck('#edges')
     # The original exceeds this budget, but the scaled page fits exactly.
     scaled=page.evaluate("""async()=>{
@@ -48,6 +49,13 @@ with sync_playwright() as pw:
       return [reads,pages.map(p=>[p.raw.width,p.raw.height])]
     }""")
     assert scaled==[[[0,24]],[[2300,200]]],scaled
+    headers=page.evaluate("""()=>{
+      const read=bytes=>jpegDimensions(Uint8Array.from(bytes).buffer)
+      const progressive=[255,216,255,225,0,4,255,192,255,194,0,11,8,1,44,2,0,1,1,17,0]
+      return [read(progressive),read(progressive.slice(0,-1)),read([255,216,255,225,0,0]),
+              read([255,216,255,218,...progressive.slice(8)])]
+    }""")
+    assert headers==[[512,300],None,None,None],headers
     assert not errors,errors
     browser.close()
 server.shutdown()
