@@ -1,0 +1,85 @@
+"""Restart a disposable Chromium profile after a browser process crash."""
+import http.server
+from contextlib import ExitStack
+import shutil
+import tempfile
+import threading
+
+import subprocess
+import time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+def stop(proc):
+    if proc.poll() is None:
+        proc.kill()
+        proc.wait(timeout=10)
+
+
+def launch():
+    port = Path(profile, "DevToolsActivePort")
+    port.unlink(missing_ok=True)
+    proc = subprocess.Popen([
+        shutil.which("chromium"), "--headless", "--no-sandbox",
+        "--remote-debugging-port=0", "--user-data-dir=" + profile,
+        "--no-first-run", "about:blank"], stderr=subprocess.DEVNULL)
+    cleanup.callback(stop, proc)
+    try:
+        for _ in range(200):
+            if port.exists() and port.stat().st_size:
+                break
+            time.sleep(0.05)
+        endpoint = "http://127.0.0.1:" + port.read_text().splitlines()[0]
+        browser = pw.chromium.connect_over_cdp(endpoint, timeout=10000)
+        context = browser.contexts[0]
+    except BaseException:
+        proc.kill()
+        proc.wait()
+        raise
+    page = context.pages[0]
+    page.set_default_timeout(12000)
+    page.on("pageerror", lambda error: errors.append(error))
+    page.add_init_script("localStorage.setItem('chapyar.pdfPrompt.1','1')")
+    page.goto(url)
+    return proc, page
+
+
+errors = []
+with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler) as server:
+    url = f"http://127.0.0.1:{server.server_port}/"
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw, ExitStack() as cleanup:
+        proc, page = launch()
+        page.check("#draftOn")
+        page.evaluate("""()=>{
+          for(const color of ['blue','red']){
+            const c=canvas(220,320),g=c.getContext('2d')
+            g.fillStyle=color;g.fillRect(0,0,220,320)
+            add(c,color)
+          }
+          pages[0].light=12;paint(pages[0]);show()
+        }""")
+        page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.', exact=True).wait_for()
+        page.evaluate("""()=>{
+          pages[0].light=25
+          add(canvas(240,320),'unfinished')
+          pages[2].raw.toBlob=()=>{document.body.dataset.encoding='pending'}
+          show()
+        }""")
+        page.wait_for_selector('body[data-encoding=pending]')
+        proc.kill()
+        result = proc.wait(timeout=10)
+        assert result < 0
+
+        proc, page = launch()
+        page.click("#draftRestore")
+        page.locator("#thumbs button").nth(1).wait_for()
+        assert page.evaluate("pages[0].light") == 12
+        assert page.evaluate("""pages.map(p=>Array.from(
+          p.raw.getContext('2d').getImageData(30,40,1,1).data))""") == [
+            [0, 0, 255, 255], [255, 0, 0, 255]]
+        assert not errors, errors
+        proc.terminate()
+        proc.wait(timeout=10)
+    server.shutdown()
