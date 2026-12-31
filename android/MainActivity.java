@@ -34,7 +34,7 @@ public final class MainActivity extends Activity {
   if(incoming!=null||chooser!=null){msg("ابتدا انتخاب فایل قبلی را تمام کنید و دوباره اشتراک‌گذاری کنید.");return;}
   try{
    String type=intent.getType();
-   if(type==null||!(type.startsWith("image/")||type.equals("application/pdf")))throw new IllegalArgumentException();
+   if(!ShareType.accepts(type))throw new IllegalArgumentException();
    LinkedHashSet<Uri> items=new LinkedHashSet<>();
    if(Intent.ACTION_SEND.equals(action)){
     Uri one=intent.getParcelableExtra(Intent.EXTRA_STREAM);

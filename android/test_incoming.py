@@ -96,6 +96,12 @@ with sync_playwright() as pw:
         assert page.evaluate('pages.at(-1).name')==name+('.pdf' if data==pdf else '')
         if count==1:page.evaluate("window.firstPage=pages[0];window.originals=pages.slice()")
         assert page.evaluate('originals.every((p,i)=>pages[i]===p)')
+    # A generic binary share is not necessarily a supported document.
+    page.evaluate('window.originals=pages.slice()')
+    receive([dict(name='01.bin',mimeType='application/octet-stream',buffer=b'not an image or PDF'),
+             dict(name='02',mimeType='application/octet-stream',buffer=png)],5)
+    assert '01.bin' in page.inner_text('#msg') and 'وارد نشد' in page.inner_text('#msg')
+    assert page.evaluate('originals.every((p,i)=>pages[i]===p) && pages[4].name==="02"')
     assert not errors,errors
     browser.close()
 server.shutdown()
