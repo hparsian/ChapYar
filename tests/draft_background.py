@@ -2,7 +2,7 @@
 import threading
 import http.server
 import shutil
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
 
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTPRequestHandler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -45,6 +45,33 @@ with sync_playwright() as pw:
     page.click('#draftRestore')
     page.locator('#thumbs button').nth(1).wait_for()
     assert page.evaluate('pages.length===2 && pages[0].turn===1 && pages[0].light===19')
+    # Crash only this disposable Chromium renderer during the next encode.
+    # A fresh renderer must recover the committed background edit.
+    context=page.context
+    page.evaluate("""()=>{
+      pages[0].light=33
+      add(canvas(240,320),'pending')
+      pages[2].raw.toBlob=()=>{document.body.dataset.encoding='pending'}
+      show()
+    }""")
+    page.wait_for_selector('body[data-encoding=pending]')
+    with page.expect_event('crash',timeout=10000):
+        try:
+            page.goto("chrome://crash",timeout=5000)
+        except Error as exc:
+            if "ERR_ABORTED" not in str(exc) and "crash" not in str(exc).lower():
+                raise
+    page.close()
+    recovered=context.new_page()
+    recovered.on('pageerror',lambda e: errors.append(str(e)))
+    recovered.goto(url)
+    recovered.click('#draftRestore')
+    recovered.locator('#thumbs button').nth(1).wait_for()
+    assert recovered.evaluate("""()=>{
+      const pixel=pages[0].raw.getContext('2d').getImageData(30,40,1,1).data
+      return pages.length===2 && pages[0].turn===1 && pages[0].light===19 &&
+             pixel.join(',')==='0,0,255,255'
+    }""")
     assert not errors,errors
     browser.close()
 server.shutdown()
