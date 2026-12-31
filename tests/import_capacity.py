@@ -20,7 +20,7 @@ with sync_playwright() as pw:
       const image=async(name,size)=>new File([
         await new Promise(resolve=>canvas(size,size).toBlob(resolve))
       ],name,{type:'image/png'})
-      const small=await image('01.png',200),large=await image('02.png',300)
+      const small=await image('01.png',200),large=await image('02.png',3000)
       const last=await image('03.png',200)
       checkCapacity=extra=>{
         if(pages.reduce((sum,p)=>sum+p.raw.width*p.raw.height,extra)>80000)
@@ -33,8 +33,21 @@ with sync_playwright() as pw:
       return [calls,pages.map(p=>p.name),busy,$('msg').textContent]
     }""")
     print(result[:3])
-    assert result[:3]==[3,['01.png','03.png'],False],result
+    assert result[:3]==[2,['01.png','03.png'],False],result
     assert '02.png' in result[3] and '۱۲ فایل' in result[3],result
+    page.reload()
+    page.uncheck('#edges')
+    # The original exceeds this budget, but the scaled page fits exactly.
+    scaled=page.evaluate("""async()=>{
+      const blob=await new Promise(resolve=>canvas(4600,400).toBlob(resolve))
+      const file=new File([blob],'wide.png',{type:'image/png'})
+      const slice=file.slice.bind(file),reads=[]
+      file.slice=(start,end)=>{reads.push([start,end]);return slice(start,end)}
+      checkCapacity=n=>{if(n>2300*200)throw Error('capacity')}
+      await load([file])
+      return [reads,pages.map(p=>[p.raw.width,p.raw.height])]
+    }""")
+    assert scaled==[[[0,24]],[[2300,200]]],scaled
     assert not errors,errors
     browser.close()
 server.shutdown()
