@@ -152,6 +152,16 @@ with sync_playwright() as pw:
           return [calls,released,busy,pages.length,$('msg').textContent.includes('متوقف')]
         }""",kind)
         assert result==[1,int(kind=='image'),False,0,True],(kind,result)
+    page.reload()
+    result=page.evaluate("""async()=>{
+      const c=canvas(240,320)
+      const pdf=new File([makePDF([{c}])],'رسید ۱۲')
+      const slice=pdf.slice.bind(pdf), reads=[]
+      pdf.slice=(a,b)=>{reads.push([a,b]);return slice(a,b)}
+      await load([pdf])
+      return [reads,pages.length,pages[0]?.name,busy]
+    }""")
+    assert result==[[[0,5]],1,'رسید ۱۲.pdf',False],result
     assert not errors,errors
     browser.close()
 server.shutdown()

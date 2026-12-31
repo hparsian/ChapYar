@@ -56,7 +56,7 @@ with sync_playwright() as pw:
         picker.value.set_files(files)
         page.locator('#thumbs button').nth(count-1).wait_for()
         page.wait_for_selector('#loadPanel',state='hidden')
-        assert page.evaluate('pages[0]===firstPage && pages.length')==count
+        assert page.evaluate('(firstPage===null || pages[0]===firstPage) && pages.length')==count
         assert not page.evaluate('busy')
 
     receive([dict(name=f'{i}.png',mimeType='image/png',buffer=png) for i in range(2)],3)
@@ -83,6 +83,19 @@ with sync_playwright() as pw:
     receive([dict(name='retry.png',mimeType='image/png',buffer=png)],9)
     assert 'وارد نشد' not in page.inner_text('#msg')
     assert page.evaluate('originals.every((p,i)=>pages[i]===p)')
+    # File metadata from the picker may lack both extension and specific MIME.
+    page.reload()
+    page.evaluate("window.firstPage=null;window.originals=[]")
+    for name,mime,data,count in [
+        ('رسید ۱۲','application/pdf',pdf,1),
+        ('تصویر ۳','application/octet-stream',png,2),
+        ('فاکتور ۹','application/octet-stream',pdf,3),
+        ('قرارداد ۵','',pdf,4),
+    ]:
+        receive([dict(name=name,mimeType=mime,buffer=data)],count)
+        assert page.evaluate('pages.at(-1).name')==name+('.pdf' if data==pdf else '')
+        if count==1:page.evaluate("window.firstPage=pages[0];window.originals=pages.slice()")
+        assert page.evaluate('originals.every((p,i)=>pages[i]===p)')
     assert not errors,errors
     browser.close()
 server.shutdown()
