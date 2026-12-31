@@ -102,6 +102,34 @@ with sync_playwright() as pw:
              dict(name='02',mimeType='application/octet-stream',buffer=png)],5)
     assert '01.bin' in page.inner_text('#msg') and 'وارد نشد' in page.inner_text('#msg')
     assert page.evaluate('originals.every((p,i)=>pages[i]===p) && pages[4].name==="02"')
+    # Distinct attachments may share the same Persian display name.
+    page.reload()
+    page.evaluate('window.firstPage=null')
+    page.check('#draftOn')
+    colors=['red','blue','green']
+    attachments=[]
+    for color in colors:
+        data=page.evaluate("""async color=>{
+          const c=canvas(240,320),g=c.getContext('2d')
+          g.fillStyle=color;g.fillRect(0,0,240,320)
+          const blob=await new Promise(resolve=>c.toBlob(resolve))
+          return Array.from(new Uint8Array(await blob.arrayBuffer()))
+        }""",color)
+        attachments.append(dict(name='رسید ۱۲.png',mimeType='image/png',buffer=bytes(data)))
+    receive(attachments,3)
+    page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
+
+    def check_attachments():
+        assert page.evaluate('pages.map(p=>p.name)')==['رسید ۱۲.png']*3
+        assert page.evaluate("""pages.map(p=>Array.from(
+          p.raw.getContext('2d').getImageData(30,40,1,1).data))""")==[
+            [255,0,0,255],[0,0,255,255],[0,128,0,255]]
+
+    check_attachments()
+    page.reload()
+    page.click('#draftRestore')
+    page.locator('#thumbs button').nth(2).wait_for()
+    check_attachments()
     assert not errors,errors
     browser.close()
 server.shutdown()
