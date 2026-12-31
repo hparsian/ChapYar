@@ -49,7 +49,7 @@ window.addEventListener('load',()=>{
  $('devicePDF').onclick=()=>{open();$('chooseFolder').hidden=false};
  try{
   const key='chapyar.pdfPrompt.1';
-  if(!localStorage.getItem(key)&&!document.querySelector('dialog[open]')&&!pages.length){
+  if(!device.hasIncoming?.()&&!localStorage.getItem(key)&&!document.querySelector('dialog[open]')&&!pages.length){
    $('devicePDF').click();
    if(browser.open)localStorage.setItem(key,'1')
   }
@@ -68,3 +68,32 @@ cameraSettingsButton.hidden=true;
 cameraSettingsButton.textContent='تنظیمات مجوز چاپیار';
 cameraSettingsButton.onclick=()=>device.cameraSettings();
 $('reconnect').after(cameraSettingsButton);
+
+window.chapIncoming=()=>{
+ if(!device.hasIncoming?.()||$('incomingShare'))return;
+ const panel=document.createElement('dialog'),pick=document.createElement('input');
+ panel.id='incomingShare';
+ pick.type='file';pick.multiple=true;pick.hidden=true;
+ pick.accept='application/x-chapyar-incoming';
+ const accept=document.createElement('button'),cancel=document.createElement('button');
+ accept.textContent='افزودن فایل اشتراکی';
+ cancel.textContent='انصراف';
+ panel.append(accept,cancel,pick);document.body.append(panel);
+ const dismiss=()=>{device.dismissIncoming();panel.remove()};
+ cancel.onclick=dismiss;panel.oncancel=dismiss;
+ accept.onclick=()=>{
+  if(busy||live.open)return
+  pick.click()
+ };
+ pick.onchange=()=>{
+  const files=Array.from(pick.files);
+  panel.remove();
+  if(files.length)load(files)
+ };
+ const present=()=>{
+  if(!panel.isConnected)return;
+  if(busy||live.open||document.querySelector("dialog[open]")){setTimeout(present,400);return}
+  panel.showModal()
+ };
+ present()
+};

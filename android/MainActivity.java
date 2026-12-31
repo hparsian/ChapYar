@@ -21,6 +21,45 @@ import java.util.*;
 public final class MainActivity extends Activity {
  static final String ORIGIN="https://appassets.androidplatform.net";
  WebView web;
+ volatile Uri[] incoming;
+ boolean ready;
+ @Override protected void onNewIntent(Intent intent){
+  super.onNewIntent(intent);
+  receive(intent);
+ }
+ void receive(Intent intent){
+  if(intent==null)return;
+  String action=intent.getAction();
+  if(!Intent.ACTION_SEND.equals(action)&&!Intent.ACTION_SEND_MULTIPLE.equals(action))return;
+  if(incoming!=null||chooser!=null){msg("ابتدا انتخاب فایل قبلی را تمام کنید و دوباره اشتراک‌گذاری کنید.");return;}
+  try{
+   String type=intent.getType();
+   if(type==null||!(type.startsWith("image/")||type.equals("application/pdf")))throw new IllegalArgumentException();
+   LinkedHashSet<Uri> items=new LinkedHashSet<>();
+   if(Intent.ACTION_SEND.equals(action)){
+    Uri one=intent.getParcelableExtra(Intent.EXTRA_STREAM);
+    if(one!=null)items.add(one);
+   }else{
+    ArrayList<Uri> many=intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+    if(many!=null){
+     if(many.size()>100)throw new IllegalArgumentException();
+     items.addAll(many);
+    }
+   }
+   ClipData clip=intent.getClipData();
+   if(items.isEmpty()&&clip!=null)
+    for(int i=0;i<clip.getItemCount()&&i<=100;i++)items.add(clip.getItemAt(i).getUri());
+   if(items.isEmpty()||items.size()>100)throw new IllegalArgumentException();
+   for(Uri u:items){
+    if(u==null||!"content".equals(u.getScheme())||u.getAuthority()==null||
+       u.getAuthority().endsWith(getPackageName()+".share")||
+       checkUriPermission(u,android.os.Process.myPid(),android.os.Process.myUid(),Intent.FLAG_GRANT_READ_URI_PERMISSION)!=PackageManager.PERMISSION_GRANTED)
+     throw new SecurityException();
+   }
+   incoming=items.toArray(new Uri[0]);
+   if(ready)web.evaluateJavascript("window.chapIncoming?.()",null);
+  }catch(RuntimeException e){msg("دسترسی به فایل ممکن نشد. تا ۱۰۰ عکس یا PDF را از داخل چاپیار انتخاب کنید.");}
+ }
  Feedback feedback;
  ValueCallback<Uri[]> chooser;
  PermissionRequest pending;
@@ -106,6 +145,7 @@ public final class MainActivity extends Activity {
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   feedback=new Feedback(this);
+  if(state==null)receive(getIntent());
   for(File f:getCacheDir().listFiles()==null?new File[0]:getCacheDir().listFiles())if(f.getName().startsWith("cy-export-")&&System.currentTimeMillis()-f.lastModified()>3600000)f.delete();
   FrameLayout root=new FrameLayout(this);
   root.setBackgroundColor(Color.rgb(16,46,65));
@@ -116,6 +156,9 @@ public final class MainActivity extends Activity {
   s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(false);
   web.addJavascriptInterface(new Export(),"ChapYarDevice");
   web.setWebViewClient(new WebViewClient(){
+   public void onPageFinished(WebView w,String url){
+    if((ORIGIN+"/index.html").equals(url)){ready=true;if(incoming!=null)w.evaluateJavascript("window.chapIncoming?.()",null);}
+   }
    public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
    public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
     Uri u=r.getUrl();String path=u.getPath();
@@ -134,6 +177,9 @@ public final class MainActivity extends Activity {
    }
    public void onPermissionRequestCanceled(PermissionRequest r){if(pending==r)pending=null;}
    public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> cb,FileChooserParams p){
+    if(Arrays.asList(p.getAcceptTypes()).contains("application/x-chapyar-incoming")){
+     Uri[] batch=incoming;incoming=null;cb.onReceiveValue(batch);return true;
+    }
     stopSearch();cancelPick();chooser=cb;
     if(Arrays.asList(p.getAcceptTypes()).contains("application/x-chapyar-tree")){
      try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
@@ -195,6 +241,8 @@ public final class MainActivity extends Activity {
   if(staged!=null)staged.delete();staged=null;sink=null;exporting=false;
  }
  public final class Export {
+  @JavascriptInterface public boolean hasIncoming(){return incoming!=null;}
+  @JavascriptInterface public void dismissIncoming(){incoming=null;}
   @JavascriptInterface public void cameraSettings(){runOnUiThread(()->{
    try{startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}
    catch(ActivityNotFoundException e){msg("از تنظیمات گوشی، برنامه‌ها و سپس چاپیار را انتخاب کنید.");}
