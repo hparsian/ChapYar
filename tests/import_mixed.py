@@ -1,5 +1,6 @@
 """Touch viewport, real pixel budget and Chromium JS heap snapshots."""
 import http.server
+import os
 import shutil
 import threading
 from playwright.sync_api import sync_playwright
@@ -35,12 +36,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
               pages[0].raw.toDataURL()===pages.at(-1).raw.toDataURL()]
     }"""
     print('Initial JS heap bytes after GC',before)
-    for cycle in range(3):
+    for cycle in range(int(os.environ.get('CHAPYAR_CYCLES','3'))):
         result=page.evaluate(batch)
         assert result[0]==[f'{i}.png' for i in range(10,34)]+['50.png'],result
         assert not result[1] and '40.pdf' in result[2] and result[3],result
         loaded=heap()
-        page.evaluate("window.sources=pages.map(p=>new WeakRef(p.raw)); void 0")
+        page.evaluate("""()=>{
+          window.sources=pages.map(p=>new WeakRef(p.raw))
+          window.related=pages.flatMap(p=>[p,p.src,p.c].map(v=>new WeakRef(v)))
+        }""")
         if cycle==0:
             page.once('dialog',lambda d:d.dismiss())
             page.evaluate("$('clear').click()")
@@ -52,6 +56,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
         retained=page.evaluate("sources.filter(ref=>ref.deref()).length")
         print('Loaded, cleared JS bytes and retained sources',loaded,cleared,retained)
         assert retained==0
+        assert page.evaluate("related.every(ref=>!ref.deref())")
+        print('After clear',session.send('Memory.getDOMCounters'),
+              session.send('Runtime.getHeapUsage')['backingStorageSize'])
     assert not errors,errors
     browser.close()
     server.shutdown()
