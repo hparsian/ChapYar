@@ -134,6 +134,21 @@ with sync_playwright() as pw:
       }finally{window.setTimeout=schedule}
     }""")
     assert result==[True,False,1,True,True],result
+    # A provider may revoke access after returning the first range.
+    result=page.evaluate("""async()=>{
+      const original=pages[0].raw.toDataURL()
+      const denied=new File([largePDF],'01.pdf')
+      const valid=new File([largePDF],'02.pdf')
+      let reads=0
+      denied.slice=(...args)=>{
+        if(++reads===2)throw new DOMException('revoked','NotReadableError')
+        return Blob.prototype.slice.apply(denied,args)
+      }
+      await load([denied,valid])
+      return [reads>=2,!busy,pages.length,pages[0].raw.toDataURL()===original,
+              pages[1]?.name,$('msg').textContent.includes('01.pdf')]
+    }""")
+    assert result==[True,True,2,True,'02.pdf',True],result
     for kind in ('image','pdf'):
         page.reload()
         result=page.evaluate("""async kind=>{
