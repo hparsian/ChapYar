@@ -121,6 +121,29 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
         page.locator("#thumbs button").nth(1).wait_for()
         assert page.evaluate("pages[0].light") == 12
         assert page.evaluate(snapshot) == expected
+        # A failed update should be retryable without deleting the saved draft.
+        session = page.context.new_cdp_session(page)
+        origin = url.rstrip("/")
+        session.send("Storage.overrideQuotaForOrigin", {"origin": origin, "quotaSize": 1024})
+        page.evaluate("""()=>{
+          pages[0].light=35
+          add(canvas(320,480),'retry');show()
+        }""")
+        page.get_by_text('ذخیره نشد. پیش از خروج',exact=False).wait_for()
+        assert page.is_visible('#draftRetry')
+        session.send("Storage.overrideQuotaForOrigin", {"origin": origin})
+        updated = page.evaluate(snapshot)
+        assert len(updated) == 3
+        page.click('#draftRetry')
+        page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
+        assert page.is_checked('#draftOn') and page.is_hidden('#draftRetry')
+        proc.kill()
+        assert proc.wait(timeout=10) < 0
+        proc, page = launch()
+        page.click("#draftRestore")
+        page.locator("#thumbs button").nth(2).wait_for()
+        assert page.evaluate("pages[0].light") == 35
+        assert page.evaluate(snapshot) == updated
         assert not errors, errors
         proc.terminate()
         proc.wait(timeout=10)

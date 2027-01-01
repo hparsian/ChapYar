@@ -1,4 +1,4 @@
-<!doctype html><html data-release="114" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="115" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۱۴</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۱۵</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -414,7 +414,7 @@ html:has(#toneLab[open]){overflow:hidden}
 </div><div id=msg role=status></div></aside>
 <nav><button id=devicePDF>PDFهای دستگاه</button><button id=library>بایگانی و پشتیبان</button><b id=count></b><button id=clear>سند جدید</button><button id=sort>ترتیب نام فایل</button><button id=save>دانلود PDF</button><button class=primary id=send>چاپ مستقیم</button></nav>
 <p>برای اعداد محو، پردازش «متن کم‌رنگ» را انتخاب کنید. حالت «اصلی» رنگ و نور را تغییر نمی‌دهد.</p>
-<div id=reviewDesk hidden><div class=row><b>مرور هوشمند سند</b><span role=status id=reviewCount></span><button class=toolIcon id=runLab>اصلاح هوشمند سند</button></div><div id=reviewRail aria-label="رفتن به صفحه" role=group></div></div><div id=grid></div><footer><div style="width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="padding:9px 0"><input type=checkbox id=draftOn disabled> ذخیرهٔ خودکار پیش‌نویس روی دستگاه</label><button id=draftRestore hidden class=primary>بازیابی پیش‌نویس</button><button id=draftDelete hidden>حذف پیش‌نویس</button><small role=status id=draftStatus></small></div><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
+<div id=reviewDesk hidden><div class=row><b>مرور هوشمند سند</b><span role=status id=reviewCount></span><button class=toolIcon id=runLab>اصلاح هوشمند سند</button></div><div id=reviewRail aria-label="رفتن به صفحه" role=group></div></div><div id=grid></div><footer><div style="width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="padding:9px 0"><input type=checkbox id=draftOn disabled> ذخیرهٔ خودکار پیش‌نویس روی دستگاه</label><button id=draftRetry hidden class=primary>ذخیرهٔ دوباره و فعال‌سازی ذخیرهٔ خودکار</button><button id=draftRestore hidden class=primary>بازیابی پیش‌نویس</button><button id=draftDelete hidden>حذف پیش‌نویس</button><small role=status id=draftStatus></small></div><button id=diagnose>آزمون دستگاه</button> <button id=policy>حریم خصوصی و راهنما</button> <small>پردازش روی دستگاه</small><pre id=diagnosis role=status style="white-space:pre-wrap;font:inherit"></pre></footer></main>
 <dialog id=toneLab aria-labelledby=labTitle>
 <h2 id=labTitle>اصلاح هوشمند سند</h2>
 <div id=labStatus role=status></div>
@@ -1671,6 +1671,8 @@ $('rule').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}@media print{#paper d
 }
 // One opt-in local draft. A revision check prevents stale tabs from replacing it.
 const draft=(()=>{
+ const retry=$('draftRetry');
+ let retryable=false;
  const toggle=$('draftOn'),restore=$('draftRestore'),remove=$('draftDelete'),status=$('draftStatus');
  const images=new WeakMap();
  let db,revision=null,active=false,timer,epoch=0,writing=false,dirty=false,loading=false;
@@ -1693,6 +1695,9 @@ const draft=(()=>{
   })
  }
  function controls(){
+  if(!pages.length)retryable=false;
+  retry.hidden=!retryable||active||!db;
+  retry.disabled=loading||busy;
   toggle.disabled=loading||!db||(!active&&revision!==null);
   toggle.checked=active;
   restore.hidden=remove.hidden=active||revision===null;
@@ -1700,7 +1705,7 @@ const draft=(()=>{
   remove.disabled=loading
  }
  function stop(){
-  clearTimeout(timer);epoch++;active=dirty=false;controls()
+  clearTimeout(timer);epoch++;active=dirty=retryable=false;controls()
  }
  async function inspect(){
   const info=await transaction(false,v=>v&&[v.id,v.rows.length]);
@@ -1739,7 +1744,8 @@ const draft=(()=>{
    revision=id;
    if(!dirty)note(id?'پیش‌نویس روی دستگاه ذخیره شد.':'ذخیرهٔ خودکار فعال است.')
   }catch{
-   if(token===epoch){stop();note('ذخیره نشد. پیش از خروج PDF بگیرید و فضای دستگاه را بررسی کنید.')}
+   if(token===epoch){stop();retryable=!!db&&pages.length>0;controls();
+    note('ذخیره نشد. پیش از خروج PDF بگیرید یا پس از آزاد کردن فضا دوباره ذخیره کنید.')}
   }finally{writing=false;if(dirty)queue()}
  }
  function queue(){
@@ -1762,6 +1768,10 @@ const draft=(()=>{
    c.getContext('2d').drawImage(image,0,0);images.set(c,blob);return c
   }finally{image.close()}
  }
+ retry.onclick=()=>{
+  if(!retryable||loading||busy||active||!db||!pages.length)return;
+  retryable=false;active=true;queue();save()
+ };
  restore.onclick=async()=>{
   if(loading||busy||pages.length)return;
   loading=true;controls();
@@ -1814,7 +1824,7 @@ const draft=(()=>{
  };
  remove.onclick=async()=>{
   if(loading||!confirm('پیش‌نویس محلی پاک شود؟ بایگانی تغییر نمی‌کند.'))return;
-  loading=true;controls();
+  retryable=false;loading=true;controls();
   try{
    await transaction(true,(old,store)=>{if(old?.id===revision)store.delete(1)});
    await inspect()
@@ -1822,7 +1832,7 @@ const draft=(()=>{
   finally{loading=false;controls()}
  };
  toggle.onchange=async()=>{
-  if(toggle.checked){active=true;queue();return}
+  if(toggle.checked){retryable=false;active=true;queue();return}
   stop();loading=true;controls();
   try{await inspect();note('ذخیره متوقف شد. آخرین پیش‌نویس را می‌توانید جداگانه پاک کنید.')}
   catch{note('بررسی پیش‌نویس انجام نشد.')}finally{loading=false;controls()}
@@ -2007,7 +2017,7 @@ offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۱۴ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۱۵ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{
