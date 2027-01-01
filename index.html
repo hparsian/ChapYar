@@ -1,4 +1,4 @@
-<!doctype html><html data-release="115" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
+<!doctype html><html data-release="116" dir=rtl lang=fa><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="./app.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="./192.png"><title>چاپیار | آماده‌سازی سند</title>
 <meta name="theme-color" content="#102e41"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 .tones{background:#f2f7f8;padding:12px;border-radius:12px;margin:10px 0}
@@ -374,7 +374,7 @@ html:has(#toneLab[open]){overflow:hidden}
  #choose:has(#pageRange[aria-invalid=true]) #outputProof:before{content:'برای دیدن پیش‌نمایش، شمارهٔ صفحه‌ها را وارد کنید.'}
 }
 </style><style id=rule></style>
-<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۱۵</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
+<header><b style="display:flex;align-items:center;gap:8px"><img width="40" height="40" alt="" src="./192.png">چاپیار <small>۱۱۶</small></b><span>پردازش اسناد روی همین دستگاه</span><button id=install>نصب چاپیار</button></header>
 <div id="upgrade" hidden role="status" style="background:#d9f6ec;text-align:center;padding:10px">نسخهٔ جدید آماده است. قبل از باز کردن، صفحات را ذخیره کنید. <button id="openUpgrade">باز کردن نسخهٔ جدید</button></div>
 <div id="offlineNotice" hidden role="status" style="background:#fff3d7;color:#63400b;padding:8px 16px;text-align:center;font-size:14px">آفلاین هستید. برای اولین بارگیری ابزارهای تشخیص متن و کادر، اینترنت لازم است.</div><script>function updateConnectivity(){document.getElementById("offlineNotice").hidden=navigator.onLine}addEventListener("online",updateConnectivity);addEventListener("offline",updateConnectivity);updateConnectivity()</script>
 <main><aside><div class="studio">
@@ -539,6 +539,7 @@ main:not(:has(article)) nav,main.editing nav{flex-wrap:wrap}
 <button value=cancel autofocus id=cancelRestore>بستن بدون تغییر</button>
 <button value=add id=commitRestore class=primary></button>
 </form></dialog>
+<dialog id=pdfProgress aria-labelledby=pdfStep><p id=pdfStep></p><button id=cancelPDF>لغو ساخت PDF</button></dialog>
 <dialog id=choose aria-labelledby=outputTitle><div id=outputPrefs><h3 id=outputTitle></h3><label>اندازهٔ کاغذ<select id=size dir=ltr></select></label><label>جهت <select id=dirn><option>خودکار</option><option>عمودی</option><option>افقی</option></select></label>
 <label>حاشیه <select id=margin><option value=6>۶ میلی‌متر</option><option value=10>۱۰ میلی‌متر</option><option value=15>۱۵ میلی‌متر</option></select></label>
 
@@ -980,7 +981,7 @@ chooser.onclose=()=>{
 $('cancelOutput').onclick=()=>chooser.close();
 $('confirmOutput').onclick=()=>finishOutput(false);
 $('sharePDF').onclick=()=>finishOutput(true);
-function finishOutput(share){
+async function finishOutput(share){
  const batch=selectedPages();
  if(!batch.length)return;
  for(const page of batch){
@@ -996,7 +997,9 @@ function finishOutput(share){
  if(outputType==='pdf'){
   const name='Print-'+$('size').value+'.pdf';
   try{
-   const pdf=makePDF(batch,monoOutput(),count);
+   // Sharing needs the original user activation in some browsers.
+   const pdf=share||batch.length<2?makePDF(batch,monoOutput(),count):await buildPDF(batch,monoOutput(),count);
+   if(!pdf){applySheet(pages);return}
    if(share)shareOutputFile(new File([pdf],name,{type:'application/pdf'}),Math.ceil(batch.length/count));
    else downloadFile(pdf,name)
   }catch{alert('ساخت PDF انجام نشد. تعداد صفحه‌های کمتری انتخاب کنید.')}
@@ -1981,7 +1984,27 @@ function outputJPEG(c,mono){
  copy.width=copy.height=1;
  return jpeg
 }
-function makePDF(batch=pages,mono=false,count=1){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
+function makePDF(batch=pages,mono=false,count=1){
+ const steps=pdfSteps(batch,mono,count);
+ let step;
+ do{step=steps.next()}while(!step.done);
+ return step.value
+}
+$('cancelPDF').onclick=()=>$('pdfProgress').close();
+async function buildPDF(batch,mono,count){
+ const dialog=$('pdfProgress'),steps=pdfSteps(batch,mono,count);
+ dialog.showModal();
+ try{
+  for(let i=0;i<batch.length;i++){
+   $('pdfStep').textContent='ساخت PDF • تصویر '+fa(i+1)+' از '+fa(batch.length);
+   await new Promise(resolve=>setTimeout(resolve,0));
+   if(!dialog.open)return null;
+   steps.next()
+  }
+  return steps.next().value
+ }finally{steps.return();dialog.close()}
+}
+function* pdfSteps(batch,mono,count){if(batch===pages)flushTone();let X=W*72/25.4,Y=H*72/25.4;
 let parts=[],pos=0,offset=[0];
 function add(v){parts.push(v);pos+=v.length}
 function obj(n,v){offset[n]=pos;add(n+' 0 obj\n'+v+'\nendobj\n')}
@@ -2002,7 +2025,7 @@ sheets.forEach((cells,i)=>{
  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+X+' '+Y+'] /Resources << /XObject << '+resources+'>> >> /Contents '+(n+1)+' 0 R >>');
  obj(n+1,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream')
 });
-batch.forEach(({c},i)=>{
+for(const [i,{c}] of batch.entries()){
 const n=3+2*sheets.length+i,w=c.width,h=c.height;
 const encoded=outputJPEG(c,mono).split(',')[1];
 let jpg;
@@ -2011,13 +2034,13 @@ else{
  const bytes=atob(encoded);jpg=new Uint8Array(bytes.length);
  for(let j=0;j<bytes.length;j++)jpg[j]=bytes.charCodeAt(j)
 }
-offset[n]=pos;add(n+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n')});
+offset[n]=pos;add(n+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n');yield;}
 let start=pos;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');
 offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
 add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 $('diagnose').onclick=async()=>{
- const log=$('diagnosis'),lines=['چاپیار ۱۱۵ • آزمون محلی'];
+ const log=$('diagnosis'),lines=['چاپیار ۱۱۶ • آزمون محلی'];
  $('diagnose').disabled=true;
  async function check(name,test){try{await test();lines.push('✓ '+name)}catch{lines.push('× '+name)}log.textContent=lines.join('\n')}
  await check('ذخیره و خواندن محلی',async()=>{

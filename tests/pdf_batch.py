@@ -46,13 +46,26 @@ with sync_playwright() as pw:
             g.putImageData(tile,0,220)
           }
         }""")
+    # A queued cancellation must run before the second image is encoded.
+    assert page.evaluate("""async()=>{
+      const encode=outputJPEG
+      let calls=0
+      outputJPEG=(...args)=>{
+        if(++calls===1)setTimeout(()=>document.querySelector('#cancelPDF')?.click(),0)
+        return encode(...args)
+      }
+      try{
+        const pdf=await buildPDF(batch,false,1)
+        return !pdf && calls===1 && batch.length===24
+      }finally{outputJPEG=encode}
+    }""")
     session=page.context.new_cdp_session(page)
     for count in (1,4):
         session.send('HeapProfiler.collectGarbage')
         before=session.send('Runtime.getHeapUsage')
-        elapsed=page.evaluate("""count=>{
+        elapsed=page.evaluate("""async count=>{
           const start=performance.now()
-          window.outputBlob=makePDF(batch,false,count)
+          window.outputBlob=await buildPDF(batch,false,count)
           return performance.now()-start
         }""",count)
         after=session.send('Runtime.getHeapUsage')

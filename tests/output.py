@@ -135,6 +135,25 @@ with sync_playwright() as pw:
       originals.forEach((c,i)=>{const ctx=c.getContext("2d");ctx.fillStyle=i?"blue":"red";ctx.fillRect(15,15,120,90)})
       window.parents=originals.map(c=>c.parentNode)
     }""")
+    page.click('#save')
+    cancelled=page.evaluate("""async()=>{
+      const download=downloadFile
+      let calls=0
+      downloadFile=()=>calls++
+      try{
+        const done=$('confirmOutput').onclick()
+        if(!$('pdfProgress').open)return false
+        $('cancelPDF').click()
+        await done
+        return !calls && pages.length===2 && originals.every((c,i)=>pages[i].c===c)
+      }finally{downloadFile=download}
+    }""")
+    assert cancelled
+    page.click('#save')
+    with page.expect_download() as retry:
+        page.click('#confirmOutput')
+    assert retry.value.path().read_bytes().count(b'/Type /Page /Parent')==2
+    page.evaluate("window.parents=originals.map(c=>c.parentNode)")
     page.emulate_media(media='print')
     for _ in range(2):
         page.evaluate('onbeforeprint();onbeforeprint()')
