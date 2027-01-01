@@ -1,15 +1,18 @@
 """Run from web or extracted APK root with Playwright, Chromium and PyMuPDF."""
 import base64
 import fitz
+import sys
 import threading
 import http.server
 import shutil
 from playwright.sync_api import sync_playwright
 
+stress = "--stress" in sys.argv
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0), http.server.SimpleHTTPRequestHandler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
+    browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
+        args=["--js-flags=--max-old-space-size=64"] if stress else [])
     page=browser.new_page(has_touch=True,viewport={"width":390,"height":844})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -26,6 +29,23 @@ with sync_playwright() as pw:
         return {c}
       })
     }""")
+    if stress:
+        # Deterministic high-frequency detail below the text and color markers.
+        page.evaluate("""()=>{
+          let seed=37
+          for(const {c} of batch){
+            const g=c.getContext('2d'), tile=g.createImageData(720,200)
+            for(let j=0;j<tile.data.length;j+=4){
+              seed=(Math.imul(seed,1664525)+1013904223)>>>0
+              tile.data[j]=seed>>>24
+              tile.data[j+1]=(seed>>>16)&255
+              tile.data[j+2]=(seed>>>8)&255
+              tile.data[j+3]=255
+            }
+            g.putImageData(tile,0,760)
+            g.putImageData(tile,0,220)
+          }
+        }""")
     session=page.context.new_cdp_session(page)
     for count in (1,4):
         session.send('HeapProfiler.collectGarbage')
@@ -36,12 +56,22 @@ with sync_playwright() as pw:
           return performance.now()-start
         }""",count)
         after=session.send('Runtime.getHeapUsage')
-        data=page.evaluate("""()=>new Promise(resolve=>{
-          const reader=new FileReader()
-          reader.onload=()=>resolve(reader.result.split(',')[1])
-          reader.readAsDataURL(outputBlob)
-        })""")
-        raw=base64.b64decode(data)
+        # Avoid copying the complete PDF into a Base64 string in the renderer.
+        with page.expect_download() as pending:
+            page.evaluate("""()=>{
+              const a=document.createElement('a')
+              a.href=URL.createObjectURL(outputBlob)
+              a.download='batch.pdf'
+              a.click()
+              setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+            }""")
+        download=pending.value
+        raw=download.path().read_bytes()
+        download.delete()
+        assert len(raw)==page.evaluate('outputBlob.size')
+        if stress:
+            assert len(raw)>8_000_000
+        page.evaluate('window.outputBlob=null')
         print(count,round(elapsed,1),len(raw),after['usedSize']-before['usedSize'])
         with fitz.open(stream=raw,filetype='pdf') as doc:
             assert not doc.is_repaired and len(doc)==24//count
