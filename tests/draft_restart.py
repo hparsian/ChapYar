@@ -158,6 +158,28 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
         }""")
         page.get_by_text('ذخیره نشد. پیش از خروج',exact=False).wait_for()
         assert page.is_visible('#draftRetry')
+        # Repeated retries while full must retain edits and allow another retry.
+        before_retry = page.evaluate(snapshot)
+        page.evaluate("""()=>{
+          window.quotaFailures=0
+          const transaction=IDBDatabase.prototype.transaction
+          IDBDatabase.prototype.transaction=function(...args){
+            const tx=transaction.apply(this,args)
+            if(this.name==='chapyar-draft' && tx.mode==='readwrite')
+              tx.addEventListener('abort',()=>{
+                if(tx.error?.name==='QuotaExceededError') window.quotaFailures++
+              })
+            return tx
+          }
+        }""")
+        for attempt in range(1, 4):
+            page.click('#draftRetry')
+            page.wait_for_function('n=>window.quotaFailures===n', arg=attempt)
+            page.wait_for_selector('#draftRetry:enabled')
+            assert not page.is_checked('#draftOn')
+            assert page.evaluate(snapshot) == before_retry
+        # The successful retry must include changes made after the failures.
+        page.evaluate('pages[0].light=41;paint(pages[0]);show()')
         session.send("Storage.overrideQuotaForOrigin", {"origin": origin})
         updated = page.evaluate(snapshot)
         assert len(updated) == 3
@@ -169,7 +191,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
         proc, page = launch()
         page.click("#draftRestore")
         page.locator("#thumbs button").nth(2).wait_for()
-        assert page.evaluate("pages[0].light") == 35
+        assert page.evaluate("pages[0].light") == 41
         assert page.evaluate(snapshot) == updated
         assert not errors, errors
         proc.terminate()
