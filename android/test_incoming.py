@@ -46,6 +46,16 @@ with sync_playwright() as pw:
     }""")
     pdf=bytes(page.evaluate('async()=>Array.from(new Uint8Array(await sample.arrayBuffer()))'))
     png=page.screenshot()
+    # Work can start between the picker opening and WebView delivering files.
+    page.evaluate('window.pending=true;chapIncoming()')
+    with page.expect_file_chooser() as delayed:
+        page.click('#incomingShare button:first-of-type')
+    page.evaluate("window.pending=false;busy=true;$('msg').textContent=''")
+    delayed.value.set_files([dict(name='delayed.png',mimeType='image/png',buffer=png)])
+    assert page.evaluate('busy && pages.length===1 && pages[0]===firstPage')
+    assert 'دوباره' in page.inner_text('#msg')
+    page.evaluate('busy=false')
+
     def receive(files,count):
         page.evaluate('window.pending=true;chapIncoming()')
         with page.expect_file_chooser() as picker:

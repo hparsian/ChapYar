@@ -92,7 +92,7 @@ window.chapIncoming=()=>{
  pick.oncancel=e=>{e.stopPropagation();failed()};
  pick.onchange=()=>{
   const files=Array.from(pick.files);
-  if(!files.length){failed();return}
+  if(busy||live.open||!files.length){failed();return}
   panel.remove();
   load(files)
  };
