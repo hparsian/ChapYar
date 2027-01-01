@@ -56,11 +56,24 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
           for(const color of ['blue','red']){
             const c=canvas(220,320),g=c.getContext('2d')
             g.fillStyle=color;g.fillRect(0,0,220,320)
+            g.fillStyle='white';g.font='18px sans-serif'
+            g.fillText('فاکتور ۱۲۳ / 456',35,80)
+            g.strokeStyle='black';g.strokeRect(10,100,200,90)
+            g.beginPath();g.arc(160,230,32,0,2*Math.PI);g.stroke()
             add(c,color)
           }
           pages[0].light=12;paint(pages[0]);show()
         }""")
         page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.', exact=True).wait_for()
+        # Compare every original RGBA byte, including page order and dimensions.
+        snapshot = """async()=>Promise.all(pages.map(async({raw})=>{
+          const {width,height}=raw
+          const pixels=raw.getContext('2d').getImageData(0,0,width,height).data
+          return [width,height,Array.from(new Uint8Array(
+            await crypto.subtle.digest('SHA-256',pixels)))]
+        }))"""
+        expected = page.evaluate(snapshot)
+        assert len(expected) == 2
         page.evaluate("""()=>{
           pages[0].light=25
           add(canvas(240,320),'unfinished')
@@ -76,9 +89,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
         page.click("#draftRestore")
         page.locator("#thumbs button").nth(1).wait_for()
         assert page.evaluate("pages[0].light") == 12
-        assert page.evaluate("""pages.map(p=>Array.from(
-          p.raw.getContext('2d').getImageData(30,40,1,1).data))""") == [
-            [0, 0, 255, 255], [255, 0, 0, 255]]
+        assert page.evaluate(snapshot) == expected
         assert not errors, errors
         proc.terminate()
         proc.wait(timeout=10)
