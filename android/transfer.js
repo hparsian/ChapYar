@@ -7,16 +7,29 @@ window.chapSaveResult=ok=>{
 };
 async function downloadFile(blob,name,print=false,shareNative=false){
  let started=false;
+ let message='عملیات قبلی هنوز تمام نشده است. ابتدا ذخیره یا چاپ قبلی را تمام یا لغو کنید.';
  try{
   const type=blob.type.split(';')[0];
-  if(pendingSave||!device.start(name,type))throw Error();
-  started=true;
-  for(let i=0;i<blob.size;i+=98304){
-   const bytes=new Uint8Array(await blob.slice(i,i+98304).arrayBuffer());
-   let text='';
-   for(let j=0;j<bytes.length;j+=8192)text+=String.fromCharCode(...bytes.subarray(j,j+8192));
-   if(!device.append(btoa(text)))throw Error();
+  if(pendingSave)throw Error();
+  if(!device.start(name,type)){
+   if(!device.isExporting())message='ساخت فایل موقت انجام نشد. فضای خالی دستگاه را بررسی کنید.';
+   throw Error();
   }
+  started=true;
+  // Keep each Base64 bridge call at or below 32 KiB.
+  const chunk=24576;
+  for(let i=0;i<blob.size;i+=chunk){
+   message='خواندن داده برای ذخیره انجام نشد. دوباره تلاش کنید.';
+   const data=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reader.onabort=reject;
+    reader.readAsDataURL(blob.slice(i,i+chunk));
+   });
+   message='نوشتن فایل موقت انجام نشد. فضای خالی دستگاه را بررسی کنید.';
+   if(!device.append(data.slice(data.indexOf(',')+1)))throw Error();
+  }
+  message='انتقال فایل به اندروید انجام نشد. دوباره تلاش کنید.';
   if(shareNative)device.share();
   else if(print)device.finish(true,W>H,$('size').value);
   else{
@@ -26,7 +39,7 @@ async function downloadFile(blob,name,print=false,shareNative=false){
   }
  }catch{
   if(started){device.abort();window.chapSaveResult(false)}
-  alert('صدور فایل انجام نشد. عملیات قبلی و فضای خالی دستگاه را بررسی کنید.');
+  alert(message);
   return false
  }
 }

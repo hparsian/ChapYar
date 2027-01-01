@@ -73,6 +73,20 @@ with sync_playwright() as pw:
       await shareOutputFile(new File(['sample'],'example.pdf',{type:'application/pdf'}),0);
     }""")
     assert page.evaluate('calls')==['text/plain',False,'text/plain',False,'','abort','application/pdf','share']
+    # Simulate a WebView with a limited bridge and no Blob.arrayBuffer.
+    assert page.evaluate("""async()=>{
+      const old=Blob.prototype.arrayBuffer, append=device.append, finish=device.finish;
+      const bytes=new Uint8Array(200003);
+      for(let i=0;i<bytes.length;i++)bytes[i]=i%251;
+      let output='';
+      try{
+        Blob.prototype.arrayBuffer=undefined;
+        device.append=s=>{if(s.length>32768)return false;output+=atob(s);return true};
+        device.finish=()=>chapSaveResult(true);
+        return await downloadFile(new Blob([bytes],{type:'image/png'}),'scan.png')
+          && output.length===bytes.length && bytes.every((b,i)=>b===output.charCodeAt(i));
+      }finally{Blob.prototype.arrayBuffer=old;device.append=append;device.finish=finish}
+    }""")
     # Verify that native diagnostics never receive exception text or file names.
     page.evaluate("""()=>{
       window.eventsSent=[];

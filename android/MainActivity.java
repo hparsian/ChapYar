@@ -266,6 +266,9 @@ public final class MainActivity extends Activity {
    });
   }
   @JavascriptInterface public void abort(){if(sink!=null)reset();}
+  @JavascriptInterface public boolean isExporting(){
+   synchronized(MainActivity.this){return exporting;}
+  }
   @JavascriptInterface public boolean start(String name,String type){
    synchronized(MainActivity.this){
     if(exporting||!("text/plain".equals(type)||"image/png".equals(type)||"application/pdf".equals(type)||"application/zip".equals(type)||"application/octet-stream".equals(type)))return false;
