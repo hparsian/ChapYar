@@ -9,6 +9,7 @@ async function downloadFile(blob,name,print=false,shareNative=false){
  let started=false;
  let message='عملیات قبلی هنوز تمام نشده است. ابتدا ذخیره یا چاپ قبلی را تمام یا لغو کنید.';
  try{
+  const landscape=print&&W>H, paper=print?$('size').value:null;
   const type=blob.type.split(';')[0];
   if(pendingSave)throw Error();
   if(!device.start(name,type)){
@@ -38,7 +39,7 @@ async function downloadFile(blob,name,print=false,shareNative=false){
   }
   message='انتقال فایل به اندروید انجام نشد. دوباره تلاش کنید.';
   if(shareNative)device.share();
-  else if(print)device.finish(true,W>H,$('size').value);
+  else if(print)device.finish(true,landscape,paper);
   else{
    const result=new Promise(resolve=>{pendingSave=resolve});
    device.finish(false,false,'');

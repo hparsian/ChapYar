@@ -135,6 +135,43 @@ with sync_playwright() as pw:
     }""")
     page.get_by_text('گزارش اشکال',exact=True).click()
     assert page.evaluate('eventsSent')==[[False],[True],'preview']
+    assert page.evaluate("""async()=>{
+      const finish=device.finish;
+      let settings;
+      device.finish=(...args)=>settings=args;
+      W=297;H=210;$('size').value='A4';
+      const done=downloadFile(new Blob(['test'],{type:'application/pdf'}),'test.pdf',true);
+      W=210;H=297;$('size').value='A5';
+      await done;
+      device.finish=finish;
+      return settings[1] && settings[2]==='A4';
+    }""")
+    page.reload()
+    page.evaluate("""()=>{
+      $('edges').checked=false;
+      for(let i=0;i<3;i++)add(canvas(180,240),'scan-'+i);
+      show();
+    }""")
+    for share in (False,True):
+        result=page.evaluate("""async share=>{
+          calls.length=0;
+          const type=share?'pdf':'print', originals=pages.map(p=>p.raw);
+          outputDialog(type);
+          const done=finishOutput(share);
+          if(!$('pdfProgress').open)return 'no progress';
+          if(share)$('cancelPDF').click();
+          else chapBack();
+          await done;
+          if(calls.length||pages.length!==3||!pages.every((p,i)=>p.raw===originals[i]))return 'cancel';
+          outputDialog(type);
+          await finishOutput(share);
+          return 'retry';
+        }""",share)
+        assert result=='retry',result
+        for _ in range(100):
+            if page.evaluate('calls.length>=2'): break
+            page.wait_for_timeout(20)
+        assert page.evaluate('calls')==['application/pdf','share' if share else True]
     assert not errors,errors
     browser.close()
 server.shutdown()
