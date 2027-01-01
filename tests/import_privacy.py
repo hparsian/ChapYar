@@ -56,8 +56,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Host) as server, sync_pla
         wait_for('pages.length===2 && !busy')
         assert not suspect and not received, (suspect, received)
     context.set_offline(False)
-    # Positive control using a separate, uncontrolled localhost client.
+    # Exercise a real browser multipart request without a controlling worker.
+    # Only the loopback fixture receives the synthetic PDF marker.
     probe = browser.new_context(service_workers='block')
-    probe.request.post(origin+'probe', multipart={'file': marker})
-    assert received == [True]
+    client = probe.new_page()
+    client.goto(origin)
+    assert client.evaluate("navigator.serviceWorker.controller === null")
+    status = client.evaluate("""async marker=>{
+      const form = new FormData()
+      form.append('files',new File([marker],'fixture.pdf',{type:'application/pdf'}))
+      return (await fetch('./receive',{method:'POST',body:form,redirect:'error'})).status
+    }""", marker)
+    assert status == 204 and received == [True]
     browser.close()

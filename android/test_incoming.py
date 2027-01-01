@@ -59,8 +59,18 @@ with sync_playwright() as pw:
         assert page.evaluate('(firstPage===null || pages[0]===firstPage) && pages.length')==count
         assert not page.evaluate('busy')
 
-    receive([dict(name=f'{i}.png',mimeType='image/png',buffer=png) for i in range(2)],3)
-    receive([dict(name='test.pdf',mimeType='application/pdf',buffer=pdf)],4)
+    # Track attempted transmissions even when the simulated network is offline.
+    requests=[]
+    def audit(request):
+        if request.url.startswith(('http:', 'https:')):
+            if request.method!='GET' or not request.url.startswith(url) or 'private-fixture' in request.url:
+                requests.append(request.method)
+    page.context.on('request',audit)
+    page.context.set_offline(True)
+    receive([dict(name=f'private-fixture-{i}.png',mimeType='image/png',buffer=png) for i in range(2)],3)
+    receive([dict(name='private-fixture.pdf',mimeType='application/pdf',buffer=pdf)],4)
+    page.context.set_offline(False)
+    assert not requests,requests
     # Some WebViews report cancellation instead of an empty change event.
     page.evaluate("""()=>{
       window.pending=true;chapIncoming();window.pending=false
