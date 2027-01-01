@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
         session.send('HeapProfiler.collectGarbage')
         return session.send('Runtime.getHeapUsage')['usedSize']
     before=heap()
-    result=page.evaluate("""async()=>{
+    batch="""async()=>{
       const c=canvas(600,800),g=c.getContext('2d')
       const files=[]
       for(let i=0;i<24;i++){
@@ -33,10 +33,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
       await load(files)
       return [pages.map(p=>p.name),busy,$('msg').textContent,
               pages[0].raw.toDataURL()===pages.at(-1).raw.toDataURL()]
-    }""")
-    print('JS heap bytes after GC',before,heap())
-    assert result[0]==[f'{i}.png' for i in range(10,34)]+['50.png'],result
-    assert not result[1] and '40.pdf' in result[2] and result[3],result
+    }"""
+    print('Initial JS heap bytes after GC',before)
+    for cycle in range(3):
+        result=page.evaluate(batch)
+        assert result[0]==[f'{i}.png' for i in range(10,34)]+['50.png'],result
+        assert not result[1] and '40.pdf' in result[2] and result[3],result
+        loaded=heap()
+        page.evaluate("window.sources=pages.map(p=>new WeakRef(p.raw)); void 0")
+        if cycle==0:
+            page.once('dialog',lambda d:d.dismiss())
+            page.evaluate("$('clear').click()")
+            assert page.evaluate("pages.length===25 && pages.every((p,i)=>sources[i].deref()===p.raw)")
+        page.once('dialog',lambda d:d.accept())
+        page.evaluate("$('clear').click()")
+        assert page.evaluate("pages.length===0 && !busy")
+        cleared=heap()
+        retained=page.evaluate("sources.filter(ref=>ref.deref()).length")
+        print('Loaded, cleared JS bytes and retained sources',loaded,cleared,retained)
+        assert retained==0
     assert not errors,errors
     browser.close()
     server.shutdown()
