@@ -87,6 +87,20 @@ with sync_playwright() as pw:
           && output.length===bytes.length && bytes.every((b,i)=>b===output.charCodeAt(i));
       }finally{Blob.prototype.arrayBuffer=old;device.append=append;device.finish=finish}
     }""")
+    # A cancelled Android picker must never suggest looking in Downloads.
+    page.evaluate("""()=>{
+      viewing={c:document.createElement('canvas')};
+      pages.push(viewing);
+    }""")
+    for ok in (False,True):
+        page.evaluate("()=>{const save=document.getElementById('saveView');save.onclick();save.onclick()}")
+        for _ in range(100):
+            if page.evaluate('!!pendingSave'): break
+            page.wait_for_timeout(20)
+        assert page.evaluate('!!pendingSave')
+        page.evaluate('ok=>chapSaveResult(ok)',ok)
+        assert page.inner_text('#axisHint')==('تصویر ذخیره شد.' if ok else 'تصویر ذخیره نشد.')
+    page.evaluate('pages.pop();viewing=null')
     # Verify that native diagnostics never receive exception text or file names.
     page.evaluate("""()=>{
       window.eventsSent=[];
