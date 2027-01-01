@@ -85,5 +85,40 @@ with sync_playwright() as pw:
     page.click('#draftRestore')
     page.locator('#thumbs button').nth(1).wait_for()
     assert page.evaluate('pages.length===2') and not errors,errors
+    # Late capacity failures must release originals and render buffers on every retry.
+    page.evaluate("""()=>{
+      $('edges').checked=false
+      for(let i=2;i<24;i++){
+        const c=canvas(220,320),g=c.getContext('2d')
+        g.fillStyle='white';g.fillRect(0,0,220,320)
+        g.fillStyle='blue';g.fillText('رسید '+i,50,80)
+        add(c,'receipt-'+i)
+      }
+      show()
+    }""")
+    page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
+    expected=page.evaluate("pages.map(p=>[p.name,p.raw.toDataURL()])")
+    assert len(expected)==24
+    page.reload()
+    page.wait_for_selector('#draftRestore:enabled')
+    page.evaluate("""()=>{
+      const make=canvas, check=checkCapacity
+      window.buffers=[]
+      canvas=(...args)=>{const c=make(...args);buffers.push(c);return c}
+      checkCapacity=n=>{if(n>23*220*320)throw Error('capacity');check(n)}
+      window.resetBudget=()=>{canvas=make;checkCapacity=check}
+    }""")
+    for _ in range(3):
+        page.evaluate('buffers.length=0')
+        page.click('#draftRestore')
+        page.wait_for_selector('#draftRestore:enabled')
+        assert 'حافظه' in page.inner_text('#draftStatus')
+        assert page.evaluate("""pages.length===0 && !draftOn.checked &&
+          buffers.length>=46 && buffers.every(c=>!c.width && !c.height)""")
+    page.evaluate('resetBudget()')
+    page.click('#draftRestore')
+    page.locator('#thumbs button').nth(23).wait_for()
+    assert page.evaluate("pages.map(p=>[p.name,p.raw.toDataURL()])")==expected
+    assert page.is_checked('#draftOn') and not errors,errors
     browser.close()
 server.shutdown()
