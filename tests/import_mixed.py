@@ -52,12 +52,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
         page.once('dialog',lambda d:d.accept())
         page.evaluate("$('clear').click()")
         assert page.evaluate("pages.length===0 && !busy")
+        # Let pending paint callbacks finish before probing weak references.
+        page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))")
         cleared=heap()
         retained=page.evaluate("sources.filter(ref=>ref.deref()).length")
         print('Loaded, cleared JS bytes and retained sources',loaded,cleared,retained)
         assert retained==0
         assert page.evaluate("related.every(ref=>!ref.deref())")
-        print('After clear',session.send('Memory.getDOMCounters'),
+        counters=session.send('Memory.getDOMCounters')
+        if cycle==0:
+            baseline=counters['nodes']
+        # Allow small transient DOM changes, never a whole batch of stale images.
+        assert counters['nodes'] < baseline+25,counters
+        print('After clear',counters,
               session.send('Runtime.getHeapUsage')['backingStorageSize'])
     assert not errors,errors
     browser.close()
