@@ -113,6 +113,36 @@ with sync_playwright() as pw:
       delete document.hidden;
       navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>window.grantLate=resolve)
     }""")
+    # A previous permission request can resolve after a new preview starts.
+    original=page.evaluate("pages[0].raw.toDataURL()")
+    for cycle in range(6):
+        page.click('#cam')
+        page.evaluate("""()=>{
+          window.oldGrant=grantLate;
+          Object.defineProperty(document,'hidden',{value:true,configurable:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+          delete document.hidden;
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""")
+        assert page.evaluate('!live.open && !stream && !video.srcObject')
+        page.click('#cam')
+        page.evaluate("""()=>{
+          window.feed=canvas(320,320);
+          window.currentFeed=feed.captureStream(5);
+          grantLate(currentFeed);
+          feed.getContext('2d').fillRect(0,0,320,320);
+        }""")
+        page.wait_for_selector('#snap:enabled')
+        assert page.evaluate("""async()=>{
+          const stale=canvas(320,320).captureStream(1);
+          oldGrant(stale);
+          await new Promise(resolve=>setTimeout(resolve,50));
+          return !stale.active && currentFeed.active && stream===currentFeed &&
+            video.srcObject===currentFeed && live.open && !$('snap').disabled
+        }""")
+        page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        assert page.evaluate('!currentFeed.active && !stream && !video.srcObject && !live.open')
+        assert page.evaluate('pages.length===1 && pages[0].raw.toDataURL()')==original
     page.click('#cam')
     page.keyboard.press('Escape')
     page.wait_for_selector('#live',state='hidden')
