@@ -22,9 +22,16 @@ async function downloadFile(blob,name,print=false,shareNative=false){
    message='خواندن داده برای ذخیره انجام نشد. دوباره تلاش کنید.';
    const data=await new Promise((resolve,reject)=>{
     const reader=new FileReader();
+    // Bound only local reads. The destination picker can stay open indefinitely.
+    const timer=setTimeout(()=>{
+     reject();
+     reader.abort();
+    },30000);
+    reader.onloadend=()=>clearTimeout(timer);
     reader.onload=()=>resolve(reader.result);
     reader.onerror=reader.onabort=reject;
-    reader.readAsDataURL(blob.slice(i,i+chunk));
+    try{reader.readAsDataURL(blob.slice(i,i+chunk))}
+    catch(error){clearTimeout(timer);reject(error)}
    });
    message='نوشتن فایل موقت انجام نشد. فضای خالی دستگاه را بررسی کنید.';
    if(!device.append(data.slice(data.indexOf(',')+1)))throw Error();

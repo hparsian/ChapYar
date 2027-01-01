@@ -101,6 +101,30 @@ with sync_playwright() as pw:
         page.evaluate('ok=>chapSaveResult(ok)',ok)
         assert page.inner_text('#axisHint')==('تصویر ذخیره شد.' if ok else 'تصویر ذخیره نشد.')
     page.evaluate('pages.pop();viewing=null')
+    # Simulate stalled reading, then storage exhaustion halfway through a retry.
+    assert page.evaluate("""async()=>{
+      const original=window.FileReader, timer=window.setTimeout;
+      const {append,finish,abort}=device;
+      let resets=0, stopped=0, count=0, received=0;
+      const file=new Blob([new Uint8Array(8388611)],{type:'image/png'});
+      try{
+        device.abort=()=>resets++;
+        device.finish=()=>chapSaveResult(true);
+        window.FileReader=class{readAsDataURL(){} abort(){stopped++}};
+        window.setTimeout=(fn,ms)=>timer(fn,ms===30000?5:ms);
+        const result=await Promise.race([downloadFile(file,'scan.png'),
+          new Promise(resolve=>timer(()=>resolve('stuck'),500))]);
+        if(result!==false||resets!==1||stopped!==1)return false;
+        window.FileReader=original;window.setTimeout=timer;
+        device.append=()=>++count!==171;
+        if(await downloadFile(file,'scan.png')!==false||resets!==2||pendingSave)return false;
+        device.append=s=>{received+=atob(s).length;return true};
+        return await downloadFile(file,'scan.png') && received===file.size && !pendingSave;
+      }finally{
+        window.FileReader=original;window.setTimeout=timer;
+        Object.assign(device,{append,finish,abort});
+      }
+    }""")
     # Verify that native diagnostics never receive exception text or file names.
     page.evaluate("""()=>{
       window.eventsSent=[];
