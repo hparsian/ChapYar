@@ -90,6 +90,37 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
         page.locator("#thumbs button").nth(1).wait_for()
         assert page.evaluate("pages[0].light") == 12
         assert page.evaluate(snapshot) == expected
+        # Exercise Chromium's own IndexedDB quota enforcement after recovery.
+        session = page.context.new_cdp_session(page)
+        session.send("Storage.overrideQuotaForOrigin", {
+            "origin": url.rstrip("/"), "quotaSize": 1024,
+        })
+        page.evaluate("""()=>{
+          const transaction=IDBDatabase.prototype.transaction
+          IDBDatabase.prototype.transaction=function(...args){
+            const tx=transaction.apply(this,args)
+            if(this.name==='chapyar-draft' && tx.mode==='readwrite')
+              tx.addEventListener('abort',()=>{window.abortReason=tx.error?.name})
+            return tx
+          }
+          const c=canvas(1024,1024),g=c.getContext('2d')
+          const image=g.createImageData(c.width,c.height)
+          for(let i=0;i<image.data.length;i+=65536)
+            crypto.getRandomValues(image.data.subarray(i,i+65536))
+          g.putImageData(image,0,0)
+          pages[0].light=35
+          add(c,'over-quota');show()
+        }""")
+        page.get_by_text('ذخیره نشد. پیش از خروج',exact=False).wait_for()
+        assert page.evaluate("window.abortReason") == "QuotaExceededError"
+        assert page.evaluate("pages.length===3 && !draftOn.checked")
+        proc.kill()
+        assert proc.wait(timeout=10) < 0
+        proc, page = launch()
+        page.click("#draftRestore")
+        page.locator("#thumbs button").nth(1).wait_for()
+        assert page.evaluate("pages[0].light") == 12
+        assert page.evaluate(snapshot) == expected
         assert not errors, errors
         proc.terminate()
         proc.wait(timeout=10)
