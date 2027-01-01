@@ -90,6 +90,33 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPReq
         page.locator("#thumbs button").nth(1).wait_for()
         assert page.evaluate("pages[0].light") == 12
         assert page.evaluate(snapshot) == expected
+        # Kill after a successful put but before the transaction can commit.
+        page.evaluate("""()=>{
+          const put=IDBObjectStore.prototype.put
+          IDBObjectStore.prototype.put=function(...args){
+            const request=put.apply(this,args)
+            if(this.name==='work' && this.transaction.db.name==='chapyar-draft'){
+              request.addEventListener('success',()=>{
+                // Keep a read pending until the disposable browser exits.
+                const hold=()=>{this.count().onsuccess=hold}
+                hold()
+                document.body.dataset.write='pending'
+              })
+            }
+            return request
+          }
+          pages[0].light=29
+          add(canvas(240,320),'uncommitted');show()
+        }""")
+        page.wait_for_selector('body[data-write=pending]')
+        proc.kill()
+        assert proc.wait(timeout=10) < 0
+        proc, page = launch()
+        page.click("#draftRestore")
+        page.locator("#thumbs button").nth(1).wait_for()
+        assert page.evaluate("pages[0].light") == 12
+        assert page.evaluate(snapshot) == expected
+
         # Exercise Chromium's own IndexedDB quota enforcement after recovery.
         session = page.context.new_cdp_session(page)
         session.send("Storage.overrideQuotaForOrigin", {

@@ -23,7 +23,7 @@ with sync_playwright() as pw:
       add(c,'sample');add(c,'two');pages[0].turn=1;pages[0].light=8;paint(pages[0]);show()
     }""")
     page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
-    page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    page.wait_for_function('() => !!navigator.serviceWorker.controller', timeout=12000)
     page.context.set_offline(True)
     # Close a second tab while the new page is still being encoded.
     # The last committed snapshot must remain intact, including its pixels.
