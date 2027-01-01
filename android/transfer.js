@@ -92,7 +92,27 @@ window.chapIncoming=()=>{
  pick.oncancel=e=>{e.stopPropagation();failed()};
  pick.onchange=()=>{
   const files=Array.from(pick.files);
-  if(busy||live.open||!files.length){failed();return}
+  if(!files.length){failed();return}
+  if(busy||live.open){
+   // WebView consumed this batch. A later native share belongs to a new request.
+   panel.close();
+   pick.remove();
+   pick.onchange=pick.oncancel=null;
+   const finish=addFiles=>{
+    if(!panel.isConnected)return;
+    panel.remove();
+    if(addFiles)load(files);
+    window.chapIncoming()
+   };
+   cancel.onclick=panel.oncancel=()=>finish(false);
+   accept.textContent='افزودن فایل‌های منتظر به سند فعلی';
+   accept.onclick=()=>{
+    if(busy||live.open){panel.close();present();return}
+    finish(true)
+   };
+   present();
+   return
+  }
   panel.remove();
   load(files)
  };
