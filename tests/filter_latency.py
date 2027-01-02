@@ -38,19 +38,32 @@ with sync_playwright() as pw:
             samples.push([mode,Math.round(performance.now()-start),Math.round(await tick)])
           }
           // Isolated candidate for the filter stage. No production UI changes.
-          const script=balance.toString()+';const clamp='+clamp.toString()+';'+`
+          const script=renderGeometry.toString()+';'+balance.toString()+';const clamp='+clamp.toString()+';'+`
             let shadow
             const $=()=>({checked:shadow})
             onmessage=({data})=>{
-              const {img,light,contrast,mode}=data
+              const {bitmap,light,contrast,mode}=data
+              let img=data.img
+              const begin=performance.now()
+              if(bitmap){
+                try{
+                  const target=new OffscreenCanvas(1,1)
+                  const ctx=renderGeometry({...data,src:bitmap},target)
+                  img=ctx.getImageData(0,0,target.width,target.height)
+                }finally{bitmap.close()}
+              }
+              const ready=performance.now()
               shadow=data.shadow
               balance(img,img.width,img.height,light,mode,contrast)
-              postMessage(img,[img.data.buffer])
+              postMessage({output:img,read:ready-begin,filter:performance.now()-ready},
+                          [img.data.buffer])
             }`
           const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
           const worker=new Worker(url)
           try{
-            for(const mode of [0,3]){
+            // Reverse order on the second filter to reduce warm-up bias.
+            for(const [mode,offscreen] of [[0,false],[0,true],[3,true],[3,false]]){
+              p.turn=mode===3?1:0
               p.filter=mode
               paint(p)
               const {width:w,height:h}=p.c
@@ -58,24 +71,30 @@ with sync_playwright() as pw:
               await frame()
               const start=performance.now()
               const tick=new Promise(resolve=>setTimeout(()=>resolve(performance.now()-start),0))
-              const ctx=renderGeometry(p,p.c)
-              const img=ctx.getImageData(0,0,w,h)
-              const output=await new Promise((resolve,reject)=>{
+              const ctx=offscreen?p.c.getContext('2d'):renderGeometry(p,p.c)
+              const bitmap=offscreen?await createImageBitmap(p.src):null
+              const img=offscreen?null:ctx.getImageData(0,0,w,h)
+              const prepared=performance.now()
+              const {output,read,filter}=await new Promise((resolve,reject)=>{
                 const timer=setTimeout(()=>reject(Error('worker timeout')),5000)
                 worker.onmessage=e=>{clearTimeout(timer);resolve(e.data)}
                 worker.onerror=e=>{clearTimeout(timer);reject(Error(e.message))}
-                worker.postMessage({img,mode,light:p.light,contrast:p.contrast||0,
-                                    shadow:$('shadow').checked},[img.data.buffer])
+                worker.postMessage({img,bitmap,turn:p.turn,fine:p.fine,mode,light:p.light,contrast:p.contrast||0,
+                                    shadow:$('shadow').checked},[bitmap||img.data.buffer])
               })
+              const received=performance.now()
               ctx.putImageData(output,0,0)
-              samples.push(['worker',mode,Math.round(performance.now()-start),Math.round(await tick)])
-              if(!output.data.every((value,i)=>value===expected[i]))throw Error('pixel mismatch')
+              samples.push({path:offscreen?'bitmap':'buffer',mode,
+                total:Math.round(performance.now()-start),tick:Math.round(await tick),
+                prepare:Math.round(prepared-start),workerRead:Math.round(read),
+                filter:Math.round(filter),dispatchAndWait:Math.round(received-prepared-read-filter)})
+              if(output.data.length!==expected.length||!output.data.every((value,i)=>value===expected[i]))throw Error('pixel mismatch')
             }
           }finally{worker.terminate();URL.revokeObjectURL(url)}
           return [samples,p.c.width,p.c.height,p.raw.toDataURL()===raw]
         }""")
         print(width,measurements)
-        assert measurements[1:]==[1600,2300,True]
+        assert measurements[1:]==[2300,1600,True]
     assert not errors,errors
     browser.close()
 server.shutdown()
