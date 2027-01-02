@@ -1,5 +1,7 @@
 """Touch viewport, real pixel budget and Chromium JS heap snapshots."""
 import http.server
+import json
+from collections import Counter
 import os
 import shutil
 import threading
@@ -19,6 +21,28 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
     def heap():
         session.send('HeapProfiler.collectGarbage')
         return session.send('Runtime.getHeapUsage')['usedSize']
+    def heap_by_type():
+        # Keep synthetic snapshots in memory and report only aggregate sizes.
+        chunks=[]
+        def collect(event):
+            chunks.append(event['chunk'])
+        session.on('HeapProfiler.addHeapSnapshotChunk',collect)
+        try:
+            session.send('HeapProfiler.takeHeapSnapshot')
+        finally:
+            session.remove_listener('HeapProfiler.addHeapSnapshotChunk',collect)
+        data=json.loads(''.join(chunks))
+        meta=data['snapshot']['meta']
+        fields=meta['node_fields']
+        kind=fields.index('type')
+        size=fields.index('self_size')
+        names=meta['node_types'][kind]
+        nodes=data['nodes']
+        totals=Counter()
+        for i in range(0,len(nodes),len(fields)):
+            totals[names[nodes[i+kind]]]+=nodes[i+size]
+        return dict(totals)
+
     before=heap()
     batch="""async()=>{
       const c=canvas(600,800),g=c.getContext('2d')
@@ -36,7 +60,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
               pages[0].raw.toDataURL()===pages.at(-1).raw.toDataURL()]
     }"""
     print('Initial JS heap bytes after GC',before)
-    for cycle in range(int(os.environ.get('CHAPYAR_CYCLES','3'))):
+    cycles=int(os.environ.get('CHAPYAR_CYCLES','3'))
+    assert cycles>0
+    for cycle in range(cycles):
         result=page.evaluate(batch)
         assert result[0]==[f'{i}.png' for i in range(10,34)]+['50.png'],result
         assert not result[1] and '40.pdf' in result[2] and result[3],result
@@ -66,6 +92,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
         assert counters['nodes'] < baseline+25,counters
         print('After clear',counters,
               session.send('Runtime.getHeapUsage')['backingStorageSize'])
+        if os.getenv('CHAPYAR_PROFILE')=='1' and cycle in (0,cycles//2,cycles-1):
+            print('Heap self bytes',cycle+1,heap_by_type())
     assert not errors,errors
     browser.close()
     server.shutdown()
