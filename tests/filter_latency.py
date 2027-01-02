@@ -39,7 +39,7 @@ with sync_playwright() as pw:
           }
           // Isolated candidate for the filter stage. No production UI changes.
           const script=renderGeometry.toString()+';'+balance.toString()+';const clamp='+clamp.toString()+';'+`
-            let shadow,held
+            let shadow
             const $=()=>({checked:shadow})
             onmessage=({data})=>{
               const {bitmap,light,contrast,mode}=data
@@ -56,24 +56,25 @@ with sync_playwright() as pw:
               }
               const ready=performance.now()
               shadow=data.shadow
+              if(data.fault==='active')postMessage({id:data.id,started:true})
               balance(img,img.width,img.height,light,mode,contrast)
               const result={id:data.id,output:img,read:ready-begin,filter:performance.now()-ready}
-              if(data.fault==='hold'){held=result;return}
-              if(held){
-                postMessage(held,[held.output.data.buffer])
-                held=null
-              }
+              // Simulate a reply already queued before the old worker stopped.
+              if(data.fault==='stale')postMessage({id:data.id-1})
               postMessage(result,[img.data.buffer])
             }`
           const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
           let worker=new Worker(url),pending,serial=0,ignored=0
           function cancel(){
             if(!pending)return
+            worker.terminate()
+            worker=null
             pending.finish(null)
           }
-          function run(data,timeout=5000){
+          function run(data,timeout=5000,onStart){
             cancel()
             return new Promise((resolve,reject)=>{
+              worker??=new Worker(url)
               const id=++serial
               function finish(result){
                 if(pending?.id!==id)return
@@ -84,6 +85,7 @@ with sync_playwright() as pw:
               function fail(reason){
                 if(pending?.id!==id)return
                 worker.terminate()
+                worker=null
                 clearTimeout(timer)
                 pending=null
                 reject(Error('filter '+reason))
@@ -92,6 +94,7 @@ with sync_playwright() as pw:
               pending={id,finish}
               worker.onmessage=e=>{
                 if(e.data.id!==id){ignored++;return}
+                if(e.data.started){onStart();return}
                 finish(e.data)
               }
               worker.onerror=e=>{e.preventDefault();fail('error')}
@@ -130,8 +133,8 @@ with sync_playwright() as pw:
               light:p.light,mode,contrast:p.contrast||0,shadow:$('shadow').checked,fault
             })
             const reference=p.c.toDataURL()
-            const old=run(await request('hold',0))
-            const next=run(await request(null))
+            const old=run(await request('hang',0))
+            const next=run(await request('stale'))
             if(await old!==null)throw Error('stale result applied')
             const current=await next
             if(ignored!==1)throw Error('missing stale response')
@@ -140,6 +143,17 @@ with sync_playwright() as pw:
             const stopped=run(await request('hang'))
             cancel()
             if(await stopped!==null||pending)throw Error('cancel failed')
+            let busy
+            let started=false
+            const interrupted=await run(await request('active',0),5000,()=>{
+              started=true
+              busy=worker
+              cancel()
+            })
+            if(!started||interrupted!==null||pending||worker===busy)throw Error('active cancel failed')
+            const recovered=await run(await request(null))
+            p.c.getContext('2d').putImageData(recovered.output,0,0)
+            if(p.c.toDataURL()!==reference)throw Error('restart output mismatch')
             for(const fault of ['error','hang']){
               const job=await request(fault)
               p.c.getContext('2d').clearRect(0,0,p.c.width,p.c.height)
@@ -151,10 +165,9 @@ with sync_playwright() as pw:
                 paint(p)
               }
               if(!failed||pending||p.c.toDataURL()!==reference)throw Error('fallback failed: '+fault)
-              worker=new Worker(url)
             }
             if(!(await run(await request(null))))throw Error('restart failed')
-          }finally{worker.terminate();URL.revokeObjectURL(url)}
+          }finally{worker?.terminate();URL.revokeObjectURL(url)}
           return [samples,p.c.width,p.c.height,p.raw.toDataURL()===raw]
         }""")
         print(width,measurements)
