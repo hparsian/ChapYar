@@ -49,6 +49,33 @@ with sync_playwright() as pw:
         assert page.evaluate('pages.length===2 && pages[0].turn===1 && pages[0].light===19')
         if value==2.5:
             assert page.evaluate('pages[0].fine===2.5')
+    # Hold an encode, then hide with a newer edit and suspended timers.
+    page.evaluate("""()=>{
+      const raw=pages[0].src=canvas(220,320)
+      raw.getContext("2d").drawImage(pages[0].raw,0,0)
+      raw.toBlob=(...args)=>{
+        delete raw.toBlob
+        document.body.dataset.held='yes'
+        window.resumeEncode=()=>raw.toBlob(...args)
+      }
+      pages[0].contrast=5
+      paint(pages[0])
+    }""")
+    page.wait_for_selector('body[data-held=yes]')
+    page.evaluate("""()=>{
+      const schedule=window.setTimeout
+      window.setTimeout=(fn,ms,...args)=>ms===500?0:schedule(fn,ms,...args)
+      pages[0].contrast=27
+      paint(pages[0])
+      Object.defineProperty(document,'hidden',{value:true,configurable:true})
+      document.dispatchEvent(new Event('visibilitychange'))
+      resumeEncode()
+    }""")
+    page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for(timeout=4000)
+    page.reload()
+    page.click('#draftRestore')
+    page.locator('#thumbs button').nth(1).wait_for()
+    assert page.evaluate('pages[0].contrast===27')
     # Crash only this disposable Chromium renderer during the next encode.
     # A fresh renderer must recover the committed background edit.
     context=page.context
