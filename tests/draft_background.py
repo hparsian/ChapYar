@@ -25,26 +25,30 @@ with sync_playwright() as pw:
       add(c,'sample');add(c,'two');pages[0].turn=1;pages[0].light=8;paint(pages[0]);show()
     }""")
     page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
-    # Suspend the debounce timer to isolate the visibility handler.
-    page.evaluate("""()=>{
-      const schedule=window.setTimeout
-      window.setTimeout=(fn,ms,...args)=>{
-        if(ms===500){window.deferred=true;return 0}
-        return schedule(fn,ms,...args)
-      }
-      try {
-        pages[0].light=19
-        paint(pages[0]);show()
-      } finally {window.setTimeout=schedule}
-      Object.defineProperty(document,'hidden',{value:true,configurable:true})
-      document.dispatchEvent(new Event('visibilitychange'))
-    }""")
-    assert page.evaluate('window.deferred===true')
-    page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
-    page.reload()
-    page.click('#draftRestore')
-    page.locator('#thumbs button').nth(1).wait_for()
-    assert page.evaluate('pages.length===2 && pages[0].turn===1 && pages[0].light===19')
+    for selector,value in [('.tones input',19),('details input[min="-12"]',2.5)]:
+        # Suspend the debounce timer to isolate the visibility handler.
+        page.evaluate("""([selector,value])=>{
+          const schedule=window.setTimeout
+          window.setTimeout=(fn,ms,...args)=>{
+            if([90,100,500].includes(ms)){window.deferred=true;return 0}
+            return schedule(fn,ms,...args)
+          }
+          try {
+            const slider=document.querySelector(selector)
+            slider.value=value
+            slider.dispatchEvent(new Event('input'))
+          } finally {window.setTimeout=schedule}
+          Object.defineProperty(document,'hidden',{value:true,configurable:true})
+          document.dispatchEvent(new Event('visibilitychange'))
+        }""",[selector,value])
+        assert page.evaluate('window.deferred===true')
+        page.get_by_text('پیش‌نویس روی دستگاه ذخیره شد.',exact=True).wait_for()
+        page.reload()
+        page.click('#draftRestore')
+        page.locator('#thumbs button').nth(1).wait_for()
+        assert page.evaluate('pages.length===2 && pages[0].turn===1 && pages[0].light===19')
+        if value==2.5:
+            assert page.evaluate('pages[0].fine===2.5')
     # Crash only this disposable Chromium renderer during the next encode.
     # A fresh renderer must recover the committed background edit.
     context=page.context
