@@ -1,5 +1,50 @@
 """Run from project root with Python Playwright and Chromium."""
 import threading
+import sys
+from pathlib import Path
+from contextlib import contextmanager
+
+
+@contextmanager
+def renderer_memory(browser, label):
+    """Optional Linux measurement of all renderers in this test browser."""
+    if '--memory' not in sys.argv:
+        yield
+        return
+    session=browser.new_browser_cdp_session()
+    processes=session.send('SystemInfo.getProcessInfo')['processInfo']
+    session.detach()
+    paths=[Path('/proc')/str(p['id'])/'smaps_rollup'
+           for p in processes if p['type']=='renderer']
+    assert paths
+
+    def pss():
+        total=0
+        for path in paths:
+            try:
+                lines=path.read_text().splitlines()
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            total+=sum(int(line.split()[1]) for line in lines if line.startswith('Pss:'))
+        return total
+
+    samples=[pss()]
+    assert samples[0]>0
+    stop=threading.Event()
+    def sample():
+        while not stop.wait(0.05):
+            samples.append(pss())
+    worker=threading.Thread(target=sample)
+    worker.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        worker.join()
+    samples.append(pss())
+    print(label, len(samples), 'renderer PSS MiB start/peak/end',
+          [round(n/1024,1) for n in (samples[0],max(samples),samples[-1])])
+
 import http.server
 import shutil
 from playwright.sync_api import sync_playwright
@@ -51,7 +96,8 @@ with sync_playwright() as pw:
           p.raw.getContext('2d').getImageData(10,10,1,1).data[0]===30+i)""",count)
 
     reopen(True)
-    verify(10)
+    with renderer_memory(browser,'touch limit'):
+        verify(10)
     reopen(False)
     verify(10)
     page.evaluate("()=>{add(canvas(1,1),'extra');show()}")
@@ -62,8 +108,9 @@ with sync_playwright() as pw:
       window.calls=0
       window.createImageBitmap=(...args)=>{calls++;return decode(...args)}
     }""")
-    page.click('#draftRestore')
-    page.wait_for_selector('#draftRestore:enabled')
+    with renderer_memory(browser,'touch over limit'):
+        page.click('#draftRestore')
+        page.wait_for_selector('#draftRestore:enabled')
     assert 'حافظه' in page.inner_text('#draftStatus')
     assert page.evaluate('[calls,pages.length,draftOn.checked]')==[10,0,False]
     reopen(False)
