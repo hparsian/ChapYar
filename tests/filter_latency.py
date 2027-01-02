@@ -39,10 +39,12 @@ with sync_playwright() as pw:
           }
           // Isolated candidate for the filter stage. No production UI changes.
           const script=renderGeometry.toString()+';'+balance.toString()+';const clamp='+clamp.toString()+';'+`
-            let shadow
+            let shadow,held
             const $=()=>({checked:shadow})
             onmessage=({data})=>{
               const {bitmap,light,contrast,mode}=data
+              if(data.fault==='hang'){bitmap.close();return}
+              if(data.fault==='error'){bitmap.close();throw Error('synthetic')}
               let img=data.img
               const begin=performance.now()
               if(bitmap){
@@ -55,11 +57,49 @@ with sync_playwright() as pw:
               const ready=performance.now()
               shadow=data.shadow
               balance(img,img.width,img.height,light,mode,contrast)
-              postMessage({output:img,read:ready-begin,filter:performance.now()-ready},
-                          [img.data.buffer])
+              const result={id:data.id,output:img,read:ready-begin,filter:performance.now()-ready}
+              if(data.fault==='hold'){held=result;return}
+              if(held){
+                postMessage(held,[held.output.data.buffer])
+                held=null
+              }
+              postMessage(result,[img.data.buffer])
             }`
           const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
-          const worker=new Worker(url)
+          let worker=new Worker(url),pending,serial=0,ignored=0
+          function cancel(){
+            if(!pending)return
+            pending.finish(null)
+          }
+          function run(data,timeout=5000){
+            cancel()
+            return new Promise((resolve,reject)=>{
+              const id=++serial
+              function finish(result){
+                if(pending?.id!==id)return
+                clearTimeout(timer)
+                pending=null
+                resolve(result)
+              }
+              function fail(reason){
+                if(pending?.id!==id)return
+                worker.terminate()
+                clearTimeout(timer)
+                pending=null
+                reject(Error('filter '+reason))
+              }
+              const timer=setTimeout(()=>fail('timeout'),timeout)
+              pending={id,finish}
+              worker.onmessage=e=>{
+                if(e.data.id!==id){ignored++;return}
+                finish(e.data)
+              }
+              worker.onerror=e=>{e.preventDefault();fail('error')}
+              worker.onmessageerror=()=>fail('message')
+              try{worker.postMessage({...data,id},[data.bitmap||data.img.data.buffer])}
+              catch{data.bitmap?.close();fail('send')}
+            })
+          }
           try{
             // Reverse order on the second filter to reduce warm-up bias.
             for(const [mode,offscreen] of [[0,false],[0,true],[3,true],[3,false]]){
@@ -75,13 +115,8 @@ with sync_playwright() as pw:
               const bitmap=offscreen?await createImageBitmap(p.src):null
               const img=offscreen?null:ctx.getImageData(0,0,w,h)
               const prepared=performance.now()
-              const {output,read,filter}=await new Promise((resolve,reject)=>{
-                const timer=setTimeout(()=>reject(Error('worker timeout')),5000)
-                worker.onmessage=e=>{clearTimeout(timer);resolve(e.data)}
-                worker.onerror=e=>{clearTimeout(timer);reject(Error(e.message))}
-                worker.postMessage({img,bitmap,turn:p.turn,fine:p.fine,mode,light:p.light,contrast:p.contrast||0,
-                                    shadow:$('shadow').checked},[bitmap||img.data.buffer])
-              })
+              const {output,read,filter}=await run({img,bitmap,turn:p.turn,fine:p.fine,
+                mode,light:p.light,contrast:p.contrast||0,shadow:$('shadow').checked})
               const received=performance.now()
               ctx.putImageData(output,0,0)
               samples.push({path:offscreen?'bitmap':'buffer',mode,
@@ -90,6 +125,35 @@ with sync_playwright() as pw:
                 filter:Math.round(filter),dispatchAndWait:Math.round(received-prepared-read-filter)})
               if(output.data.length!==expected.length||!output.data.every((value,i)=>value===expected[i]))throw Error('pixel mismatch')
             }
+            const request=async(fault,mode=3)=>({
+              bitmap:await createImageBitmap(p.src),turn:p.turn,fine:p.fine,
+              light:p.light,mode,contrast:p.contrast||0,shadow:$('shadow').checked,fault
+            })
+            const reference=p.c.toDataURL()
+            const old=run(await request('hold',0))
+            const next=run(await request(null))
+            if(await old!==null)throw Error('stale result applied')
+            const current=await next
+            if(ignored!==1)throw Error('missing stale response')
+            p.c.getContext('2d').putImageData(current.output,0,0)
+            if(p.c.toDataURL()!==reference)throw Error('wrong response')
+            const stopped=run(await request('hang'))
+            cancel()
+            if(await stopped!==null||pending)throw Error('cancel failed')
+            for(const fault of ['error','hang']){
+              const job=await request(fault)
+              p.c.getContext('2d').clearRect(0,0,p.c.width,p.c.height)
+              let failed=false
+              try{await run(job,fault==='hang'?100:5000)}
+              catch(error){
+                if(error.message!=='filter '+(fault==='hang'?'timeout':'error'))throw error
+                failed=true
+                paint(p)
+              }
+              if(!failed||pending||p.c.toDataURL()!==reference)throw Error('fallback failed: '+fault)
+              worker=new Worker(url)
+            }
+            if(!(await run(await request(null))))throw Error('restart failed')
           }finally{worker.terminate();URL.revokeObjectURL(url)}
           return [samples,p.c.width,p.c.height,p.raw.toDataURL()===raw]
         }""")
